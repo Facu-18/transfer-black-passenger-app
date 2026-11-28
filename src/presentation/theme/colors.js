@@ -6,19 +6,19 @@
  * (iconos, `placeholderTextColor`, `ActivityIndicator`). Esta en JavaScript y
  * CommonJS porque `tailwind.config.js` la carga con `require`.
  *
- * Debe ser identica en la app de conductores.
+ * Passenger app colors follow the Figma design foundations.
  */
 const colors = {
   // Paleta base
-  obsidian: '#0A0A0C',
-  gold: '#D4AF37',
-  platinum: '#E4E4E5',
-  ash: '#8E8E93',
-  charcoal: '#2C2C2E',
+  obsidian: '#0A090C',
+  gold: '#DFBE6A',
+  platinum: '#F1F2F6',
+  ash: '#9CA1B5',
+  charcoal: '#2E2B38',
 
   // Superficies y estados
-  surface: '#141416',
-  field: '#1A1A1C',
+  surface: '#16141C',
+  field: '#211E29',
   danger: '#F87171',
 };
 
