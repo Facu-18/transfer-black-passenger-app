@@ -4,7 +4,8 @@ import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 
-import { BrandLogo } from '@/presentation/components/BrandLogo';
+import { AuthMark } from '@/presentation/components/AuthMark';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { Screen } from '@/presentation/components/Screen';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
@@ -22,30 +23,16 @@ export function RegisterPassengerScreen() {
   } = form;
 
   return (
-    <Screen scrollable contentClassName="gap-8">
-      <View className="items-center gap-4">
-        <View className="flex-row items-center gap-2 rounded-full border border-gold/40 px-4 py-1.5">
-          <View className="h-1.5 w-1.5 rounded-full bg-gold" />
-          <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
-            Membresía exclusiva
-          </Typography>
-        </View>
-
-        <BrandLogo size="md" />
-
-        <View className="items-center gap-2">
-          <Typography variant="h2">Crear Cuenta</Typography>
-          <View className="flex-row items-center gap-3">
-            <View className="h-px w-6 bg-charcoal" />
-            <Typography variant="caption" weight="medium" tone="secondary" className="uppercase tracking-wider">
-              Membresía y traslados privados VIP
-            </Typography>
-            <View className="h-px w-6 bg-charcoal" />
-          </View>
+    <Screen scrollable contentClassName="gap-5">
+      <View className="flex-row items-center gap-3.5">
+        <AuthMark size={56} />
+        <View className="flex-1 gap-0.5">
+          <Typography variant="h2">Crear cuenta</Typography>
+          <Typography variant="caption" tone="secondary">Tus traslados privados, en orden.</Typography>
         </View>
       </View>
 
-      <View className="w-full gap-4 rounded-3xl border border-charcoal bg-surface/90 p-6">
+      <GlassSurface className="w-full gap-4 rounded-3xl px-4 py-5">
         <Controller
           control={control}
           name="fullName"
@@ -194,8 +181,8 @@ export function RegisterPassengerScreen() {
           </Typography>
         ) : null}
 
-        <VIPButton title="Registrarme e Iniciar" loading={isSubmitting} onPress={() => void submit()} className="mt-2" />
-      </View>
+        <VIPButton title="Crear cuenta" loading={isSubmitting} onPress={() => void submit()} />
+      </GlassSurface>
 
       <View className="gap-6">
         <View className="flex-row flex-wrap items-center justify-center gap-1">

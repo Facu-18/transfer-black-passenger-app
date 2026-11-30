@@ -9,6 +9,7 @@ import { VIPButton } from '@/presentation/components/VIPButton';
 import { VERIFICATION_CODE_LENGTH, useVerifyEmail } from '@/presentation/hooks/useVerifyEmail';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 
 function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -74,7 +75,7 @@ export function VerifyEmailScreen() {
         </View>
       </View>
 
-      <View className="gap-4">
+      <GlassSurface className="gap-4 rounded-2xl px-3 py-5">
         <OtpCodeInput
           ref={otpRef}
           length={VERIFICATION_CODE_LENGTH}
@@ -90,7 +91,7 @@ export function VerifyEmailScreen() {
             {feedback.message}
           </Typography>
         ) : null}
-      </View>
+      </GlassSurface>
 
       <View className="gap-6">
         <VIPButton

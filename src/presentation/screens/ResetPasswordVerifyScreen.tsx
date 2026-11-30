@@ -8,6 +8,7 @@ import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
 import { RESET_CODE_LENGTH, useResetPasswordVerify } from '@/presentation/hooks/useResetPasswordVerify';
 import { colors } from '@/presentation/theme/colors';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 
 function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -69,7 +70,7 @@ export function ResetPasswordVerifyScreen() {
         </View>
       </View>
 
-      <View className="gap-4">
+      <GlassSurface className="gap-4 rounded-2xl px-3 py-5">
         <OtpCodeInput
           ref={otpRef}
           length={RESET_CODE_LENGTH}
@@ -83,7 +84,7 @@ export function ResetPasswordVerifyScreen() {
             {feedback.message}
           </Typography>
         ) : null}
-      </View>
+      </GlassSurface>
 
       <View className="gap-6">
         <VIPButton

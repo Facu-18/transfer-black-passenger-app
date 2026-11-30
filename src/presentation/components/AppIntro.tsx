@@ -12,10 +12,8 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Typography } from '@/presentation/components/Typography';
+import { AUTH_ISOTYPE } from './AuthMark';
 
-const SPLASH_ICON = require('../../../assets/splash-icon.png');
-
-/** Mismo ancho que `imageWidth` del plugin `expo-splash-screen` en `app.json`: arranca calcado. */
 const ICON_SIZE = 200;
 const EASE_OUT = Easing.out(Easing.cubic);
 
@@ -24,10 +22,7 @@ interface AppIntroProps {
 }
 
 /**
- * Animacion de apertura. Arranca igual que la splash nativa (fondo obsidian y
- * el mismo mapa centrado), asi el relevo no se nota: el mapa late, aparece la
- * marca debajo, y todo se desvanece agrandandose para dejar ver la app (~1 s en total: cada arranque la paga), que ya
- * esta montada detras. Con "reducir movimiento" activado solo se desvanece.
+ * In-app opening overlay. The native splash configuration is unchanged.
  */
 export function AppIntro({ onFinish }: AppIntroProps) {
   const reduceMotion = useReducedMotion();
@@ -78,17 +73,24 @@ export function AppIntro({ onFinish }: AppIntroProps) {
       style={[StyleSheet.absoluteFill, overlayStyle]}
     >
       <View className="flex-1 items-center justify-center">
-        <Animated.Image source={SPLASH_ICON} style={[{ width: ICON_SIZE, height: ICON_SIZE }, iconStyle]} />
+        <Animated.Image source={AUTH_ISOTYPE} resizeMode="contain"
+          style={[{ width: ICON_SIZE, height: ICON_SIZE, marginTop: -120 }, iconStyle]} />
       </View>
-      {/* Fuera del flujo: el mapa queda exactamente donde lo dejo la splash nativa. */}
       <Animated.View
-        className="absolute left-0 right-0 items-center"
-        style={[{ top: '50%', marginTop: ICON_SIZE / 2 + 8 }, brandStyle]}
+        className="absolute left-0 right-0 items-center gap-4"
+        style={[{ top: '56%' }, brandStyle]}
       >
         <Typography variant="h3" tone="accent" className="tracking-[6px]">
           TRANSFER BLACK
         </Typography>
+        <Typography variant="caption" tone="secondary" className="uppercase tracking-widest">
+          Traslados privados · Córdoba
+        </Typography>
       </Animated.View>
+      <View className="absolute bottom-[9%] left-0 right-0 items-center gap-3">
+        <View className="h-0.5 w-28 bg-charcoal"><View className="h-full w-12 bg-gold" /></View>
+        <Typography variant="caption" tone="secondary">Preparando tu sesión</Typography>
+      </View>
     </Animated.View>
   );
 }
