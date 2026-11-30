@@ -1,10 +1,12 @@
 import { router } from 'expo-router';
-import { Ban, CalendarClock, CarFront, CheckCircle2, ListFilter, type LucideIcon } from 'lucide-react-native';
+import { Ban, CalendarClock, Car, CircleCheckBig, ListFilter, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
 
 import type { TripHistoryFilter, TripHistoryItem } from '@/infrastructure/interfaces/trips';
 import { FINISHED_TRIP_STATUSES } from '@/infrastructure/interfaces/trips';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
+import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { Skeleton } from '@/presentation/components/Skeleton';
 import { TripHistoryCard } from '@/presentation/components/TripHistoryCard';
 import { Typography } from '@/presentation/components/Typography';
@@ -19,7 +21,7 @@ const TAB_BAR_SPACE = 112;
 const FILTERS: { value: TripHistoryFilter; label: string; icon: LucideIcon }[] = [
   { value: 'all', label: 'Todos', icon: ListFilter },
   { value: 'scheduled', label: 'Reservados', icon: CalendarClock },
-  { value: 'completed', label: 'Completados', icon: CheckCircle2 },
+  { value: 'completed', label: 'Completados', icon: CircleCheckBig },
   { value: 'cancelled', label: 'Cancelados', icon: Ban },
 ];
 
@@ -32,13 +34,13 @@ const EMPTY_COPY: Record<TripHistoryFilter, string> = {
 
 function FilterChips({ value, onChange }: { value: TripHistoryFilter; onChange: (filter: TripHistoryFilter) => void }) {
   return (
-    <View className="rounded-2xl border border-charcoal bg-surface/90 p-1.5">
+    <View>
       {/*
         Cuatro pestañas del mismo ancho, con el icono arriba del texto: en fila
         con scroll, "Cancelados" quedaba cortado en el borde y no se notaba que
         habia mas.
       */}
-      <View className="flex-row gap-1">
+      <View className="flex-row gap-1.5">
         {FILTERS.map((option) => {
           const selected = option.value === value;
           const Icon = option.icon;
@@ -48,15 +50,16 @@ function FilterChips({ value, onChange }: { value: TripHistoryFilter; onChange: 
               accessibilityRole="tab"
               accessibilityState={{ selected }}
               onPress={() => onChange(option.value)}
-              className={`h-14 flex-1 items-center justify-center gap-1 rounded-xl px-1 active:opacity-80 ${
-                selected ? 'bg-gold' : 'bg-transparent'
+               className={`min-h-12 flex-1 items-center justify-center gap-0.5 overflow-hidden rounded-full border px-1 active:opacity-80 ${
+                 selected ? 'border-gold/60 bg-surface' : 'border-charcoal bg-surface/60'
               }`}
             >
-              <Icon size={16} color={selected ? colors.obsidian : colors.ash} strokeWidth={2.2} />
+              {selected ? <VisualGradient /> : null}
+              <Icon size={14} color={selected ? colors.gold : colors.ash} />
               <Typography
                 variant="caption"
                 weight="semibold"
-                tone={selected ? 'inverse' : 'secondary'}
+                tone={selected ? 'accent' : 'secondary'}
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.8}
@@ -73,9 +76,9 @@ function FilterChips({ value, onChange }: { value: TripHistoryFilter; onChange: 
 
 function EmptyState({ filter }: { filter: TripHistoryFilter }) {
   return (
-    <View className="items-center gap-4 rounded-2xl border border-charcoal bg-surface px-6 py-10">
+    <GlassSurface className="items-center gap-4 rounded-2xl px-6 py-10">
       <View className="h-14 w-14 items-center justify-center rounded-full border border-gold/40 bg-gold/10">
-        <CarFront size={26} color={colors.gold} />
+        <Car size={26} color={colors.gold} />
       </View>
       <Typography className="text-center" tone="secondary">
         {EMPTY_COPY[filter]}
@@ -86,7 +89,7 @@ function EmptyState({ filter }: { filter: TripHistoryFilter }) {
           <VIPButton title="Pedir un viaje" onPress={() => router.push('/home')} />
         </View>
       ) : null}
-    </View>
+    </GlassSurface>
   );
 }
 
@@ -111,9 +114,10 @@ export function TripHistoryScreen() {
 
   return (
     <View className="flex-1 bg-obsidian px-5" style={{ paddingTop: insets.top + 16 }}>
-      <Typography variant="h2" className="mb-4">
-        Tus viajes
-      </Typography>
+      <View className="mb-4 gap-1">
+        <Typography variant="h2">Tus viajes</Typography>
+        <Typography variant="caption" tone="secondary">Recorridos, pagos y comprobantes.</Typography>
+      </View>
 
       <FilterChips value={filter} onChange={setFilter} />
 
@@ -125,12 +129,12 @@ export function TripHistoryScreen() {
             <Skeleton className="h-24 w-full" />
           </View>
         ) : error && items.length === 0 ? (
-          <View className="gap-4 rounded-2xl border border-charcoal bg-surface px-6 py-10">
+          <GlassSurface className="gap-4 rounded-2xl px-6 py-10">
             <Typography tone="danger" className="text-center">
               {error}
             </Typography>
             <VIPButton title="Reintentar" onPress={retry} />
-          </View>
+          </GlassSurface>
         ) : (
           <FlatList
             data={items}

@@ -19,9 +19,12 @@ export function toPaymentMethod(option: PaymentOption): PaymentMethod {
   return PAYMENT_METHOD_BY_OPTION[option];
 }
 
+/** Opcion elegida si el pasajero no trae una preferencia: efectivo, la mas comun. */
+export const DEFAULT_PAYMENT_OPTION: PaymentOption = 'cash';
+
 /** Opcion con la que arranca la cotizacion segun el medio preferido (p. ej. "Viaje corporativo" del Home). */
 export function toPaymentOption(method: PaymentMethod | null): PaymentOption {
   if (method === 'corporate') return 'corporate';
-  if (method === 'cash') return 'cash';
-  return 'mercado_pago';
+  if (method === 'account_money') return 'mercado_pago';
+  return DEFAULT_PAYMENT_OPTION;
 }

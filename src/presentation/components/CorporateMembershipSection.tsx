@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Building2, KeyRound, ShieldCheck } from 'lucide-react-native';
+import { Briefcase, Building2, KeyRound, ShieldCheck } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import type { CorporateMembership } from '@/infrastructure/interfaces/corporate';
@@ -47,7 +47,7 @@ export function CorporateMembershipSection({
     <View className="gap-4 rounded-3xl border border-charcoal bg-surface/90 p-5">
       <View className="flex-row items-center gap-3">
         <View className="h-11 w-11 items-center justify-center rounded-2xl bg-gold/10">
-          <BriefcaseBusiness size={21} color={colors.gold} />
+          <Briefcase size={21} color={colors.gold} />
         </View>
         <View className="flex-1 gap-1">
           <Typography variant="h3">Cuenta empresarial</Typography>

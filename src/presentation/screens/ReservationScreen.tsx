@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { CheckCircle2, ChevronLeft, ChevronRight, MessageCircle, Users } from 'lucide-react-native';
+import { CircleCheckBig, ChevronLeft, ChevronRight, MessageCircle, Users } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { Screen } from '@/presentation/components/Screen';
 import { ReservationScheduleField } from '@/presentation/components/ReservationScheduleField';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { useReservationForm } from '@/presentation/hooks/useReservationForm';
 import { colors } from '@/presentation/theme/colors';
@@ -53,9 +54,9 @@ export function ReservationScreen() {
   if (sent) {
     return (
       <Screen>
-        <View className="flex-1 items-center justify-center gap-5 px-2">
+        <GlassSurface className="my-auto items-center gap-5 rounded-3xl p-5">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-gold/15">
-            <CheckCircle2 size={32} color={colors.gold} />
+            <CircleCheckBig size={32} color={colors.gold} />
           </View>
           <Typography variant="h2" className="text-center">
             Ya te contactamos por WhatsApp
@@ -65,7 +66,7 @@ export function ReservationScreen() {
             confirme.
           </Typography>
           <VIPButton title="Volver al inicio" onPress={goHome} className="mt-2" />
-        </View>
+        </GlassSurface>
       </Screen>
     );
   }
@@ -92,7 +93,7 @@ export function ReservationScreen() {
         </Typography>
       </View>
 
-      <View className="overflow-hidden rounded-2xl border border-charcoal bg-surface">
+      <GlassSurface className="rounded-2xl">
         <ReservationStopRow
           label="Origen"
           placeholder="Elegir punto de partida"
@@ -106,7 +107,7 @@ export function ReservationScreen() {
           value={destination?.name ?? null}
           onPress={() => router.push({ pathname: '/search', params: { mode: 'reserve', field: 'destination' } })}
         />
-      </View>
+      </GlassSurface>
 
       <ReservationScheduleField value={scheduledAt} onChange={setScheduledAt} />
 

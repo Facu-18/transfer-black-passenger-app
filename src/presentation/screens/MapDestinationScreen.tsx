@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { ChevronLeft, MapPin, RefreshCw } from 'lucide-react-native';
+import { ArrowRight, ChevronLeft, Map, MapPin, RefreshCw } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 
 import { SecondaryButton } from '@/presentation/components/SecondaryButton';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
 import { useMapDestinationPicker } from '@/presentation/hooks/useMapDestinationPicker';
@@ -59,7 +60,7 @@ export function MapDestinationScreen() {
         <MapPin size={PIN_SIZE} color={colors.gold} fill={colors.obsidian} strokeWidth={2} />
       </View>
 
-      <View className="absolute left-5" style={{ top: insets.top + 12 }}>
+      <View pointerEvents="box-none" className="absolute left-5 right-5 flex-row items-center gap-2.5" style={{ top: insets.top + 12 }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Volver"
@@ -69,13 +70,18 @@ export function MapDestinationScreen() {
         >
           <ChevronLeft size={22} color={colors.platinum} />
         </Pressable>
+        <GlassSurface className="shrink flex-row items-center gap-2 rounded-full px-3 py-2.5">
+          <Map size={15} color={colors.gold} />
+          <Typography variant="caption" weight="medium" className="shrink">Mové el mapa para ubicar el punto</Typography>
+        </GlassSurface>
       </View>
 
-      <View
-        className="absolute bottom-0 left-0 right-0 gap-4 rounded-t-3xl border border-charcoal bg-surface px-5 pt-5"
-        style={{ paddingBottom: insets.bottom + 16 }}
+      <GlassSurface tone="sheet"
+        className="bottom-0 left-0 right-0 gap-3 rounded-t-3xl px-5 pt-3"
+        style={{ position: 'absolute', paddingBottom: insets.bottom + 16 }}
         onLayout={(event) => setCardHeight(Math.round(event.nativeEvent.layout.height))}
       >
+        <View className="h-1 w-9 self-center rounded-full bg-charcoal" />
         <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">
           {picker.targetLabel}
         </Typography>
@@ -118,10 +124,11 @@ export function MapDestinationScreen() {
         <VIPButton
           title={`Confirmar ${picker.targetLabel.toLowerCase()}`}
           accessibilityLabel={`Confirmar ${picker.targetLabel.toLowerCase()}`}
+          trailingIcon={ArrowRight}
           disabled={picker.status !== 'ready' || picker.isConfirming || picker.blockedMessage !== null}
           onPress={picker.confirm}
         />
-      </View>
+      </GlassSurface>
     </View>
   );
 }

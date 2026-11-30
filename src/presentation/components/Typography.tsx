@@ -10,7 +10,7 @@ type TypographyTone = 'primary' | 'secondary' | 'accent' | 'inverse' | 'danger';
 const VARIANTS = {
   h1: { size: 'text-4xl', weight: 'bold' },
   h2: { size: 'text-2xl', weight: 'bold' },
-  h3: { size: 'text-lg', weight: 'semibold' },
+  h3: { size: 'text-lg', weight: 'bold' },
   bodyLarge: { size: 'text-base', weight: 'medium' },
   body: { size: 'text-sm', weight: 'regular' },
   caption: { size: 'text-xs', weight: 'regular' },
@@ -42,7 +42,7 @@ interface TypographyProps extends TextProps {
 }
 
 /**
- * Texto de la app con Montserrat ya aplicada.
+ * Syne for display text, DM Sans for everything else.
  *
  * Peso y color van por props y no por `className`: dos clases que pisan la misma
  * propiedad se resuelven por el orden de la hoja generada, no por el orden en
@@ -57,7 +57,8 @@ export function Typography({
   ...props
 }: TypographyProps) {
   const { size, weight: defaultWeight } = VARIANTS[variant];
-  const classes = [size, WEIGHT_CLASSES[weight ?? defaultWeight], TONE_CLASSES[tone], className];
+  const display = variant === 'h1' || variant === 'h2' || variant === 'h3';
+  const classes = [size, display ? 'font-display' : WEIGHT_CLASSES[weight ?? defaultWeight], TONE_CLASSES[tone], className];
 
   return (
     <Text className={classes.filter(Boolean).join(' ')} maxFontSizeMultiplier={maxFontSizeMultiplier} {...props} />

@@ -16,6 +16,8 @@ import { useCancelReservedTrip } from '@/presentation/hooks/useCancelReservedTri
 import { useTripDetail } from '@/presentation/hooks/useTripDetail';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
+import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { CANCELLATION_REASON_LABELS } from '@/presentation/utils/cancellation-copy';
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from '@/presentation/utils/payment-labels';
 import { contactWhatsAppRefundClaim } from '@/presentation/utils/refund-claim-whatsapp';
@@ -53,12 +55,12 @@ const dateTimeFormatter = new Intl.DateTimeFormat('es-AR', {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <View className="gap-3 rounded-2xl border border-charcoal bg-surface p-5">
+    <GlassSurface className="gap-3 rounded-2xl p-4">
       <Typography variant="caption" tone="secondary" className="uppercase tracking-widest">
         {title}
       </Typography>
       {children}
-    </View>
+    </GlassSurface>
   );
 }
 
@@ -138,8 +140,9 @@ export function TripDetailScreen() {
           accessibilityLabel="Volver"
           hitSlop={8}
           onPress={() => router.back()}
-          className="h-11 w-11 items-center justify-center rounded-full border border-charcoal bg-surface active:opacity-80"
+          className="h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-charcoal bg-surface active:opacity-80"
         >
+          <VisualGradient />
           <ChevronLeft size={22} color={colors.platinum} />
         </Pressable>
         <View className="flex-1 gap-1">

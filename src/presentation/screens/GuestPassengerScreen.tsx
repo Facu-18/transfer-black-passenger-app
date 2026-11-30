@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, Mail, Phone, UserRound } from 'lucide-react-native';
+import { ChevronLeft, Mail, Phone, User } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { VIPButton } from '@/presentation/components/VIPButton';
 import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { useGuestPassengerForm } from '@/presentation/hooks/useGuestPassengerForm';
 import { colors } from '@/presentation/theme/colors';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { ARGENTINE_MOBILE_PREFIX } from '@/presentation/utils/phone';
 
 export function GuestPassengerScreen() {
@@ -50,14 +51,14 @@ export function GuestPassengerScreen() {
         </Typography>
       </View>
 
-      <View className="gap-4 rounded-3xl border border-charcoal bg-surface/90 p-6">
+      <GlassSurface className="gap-4 rounded-2xl p-5">
         <Controller
           control={control}
           name="name"
           render={({ field: { onChange, onBlur, value } }) => (
             <VIPTextInput
               label="Nombre completo del pasajero"
-              icon={UserRound}
+              icon={User}
               placeholder="ej. Martina Gómez"
               autoCapitalize="words"
               autoComplete="name"
@@ -130,7 +131,7 @@ export function GuestPassengerScreen() {
           onPress={() => void submit()}
           className="mt-2"
         />
-      </View>
+      </GlassSurface>
     </Screen>
   );
 }

@@ -14,7 +14,7 @@ import { handleExpiredSession } from '@/presentation/utils/expired-session';
 import { handleIncompleteProfile } from '@/presentation/utils/incomplete-profile';
 import { openCheckout } from '@/presentation/utils/open-checkout';
 import { appAlert } from '@/presentation/utils/app-alert';
-import { toPaymentMethod, toPaymentOption, type PaymentOption } from '@/presentation/utils/payment-options';
+import { DEFAULT_PAYMENT_OPTION, toPaymentMethod, toPaymentOption, type PaymentOption } from '@/presentation/utils/payment-options';
 
 interface UseConfirmRideOptions {
   quote: RideQuote | null;
@@ -47,7 +47,7 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
 
   useEffect(() => {
     if (!isCorporateEligibilityLoading && paymentMethod === 'corporate' && !canUseCorporate) {
-      setPaymentOption('mercado_pago');
+      setPaymentOption(DEFAULT_PAYMENT_OPTION);
     }
   }, [isCorporateEligibilityLoading, canUseCorporate, paymentMethod]);
 
@@ -111,6 +111,11 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
     }
 
     setIsConfirming(true);
+    // Tras `router.replace` esta pantalla esta saliendo: si cambia su estado en
+    // ese mismo momento, Fabric en Android puede mover vistas dentro de una
+    // pantalla en transicion de salida y cierra la app ("View already has a
+    // parent", react-native-screens#4677). Por eso no se vuelve a habilitar.
+    let leftScreen = false;
 
     try {
       const trip = await confirmRideAction({
@@ -139,6 +144,7 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
 
       // Entra de una al seguimiento, que ya consulta el estado real al montarse:
       // no hace falta un refetch aparte, vuelva el navegador con exito, cancelado o sin volver.
+      leftScreen = true;
       router.replace({ pathname: '/trip/[tripId]', params: { tripId: trip.tripId } });
     } catch (error: unknown) {
       if (error instanceof ApiRequestError) {
@@ -167,12 +173,12 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
 
         const corporateMessage = getCorporateErrorMessage(error);
         if (corporateMessage) {
-          // El medio elegido no funciono: se vuelve a Mercado Pago para no
+          // El medio elegido no funciono: se vuelve a efectivo para no
           // dejar seleccionado un pago que va a fallar de nuevo, y se
           // descarta el cache: el limite, el estado de la empresa o el
           // centro de costo cambiaron y la proxima consulta tiene que
           // traerlos de nuevo en vez de repetir lo que ya sabemos que esta mal.
-          setPaymentOption('mercado_pago');
+          setPaymentOption(DEFAULT_PAYMENT_OPTION);
           invalidateCorporateEligibility();
           appAlert('No pudimos cobrar con tu cuenta corporativa', corporateMessage, [{ text: 'Entendido' }]);
           return;
@@ -183,7 +189,7 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
         { text: 'Entendido' },
       ]);
     } finally {
-      setIsConfirming(false);
+      if (!leftScreen) setIsConfirming(false);
     }
   };
 

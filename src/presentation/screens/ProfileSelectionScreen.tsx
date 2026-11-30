@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import { ArrowRight, Building2, UserRound } from 'lucide-react-native';
+import { ArrowRight, Building2, User } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
-import { BrandLogo } from '@/presentation/components/BrandLogo';
+import { AuthMark } from '@/presentation/components/AuthMark';
 import { ProfileOptionCard } from '@/presentation/components/ProfileOptionCard';
 import { Screen } from '@/presentation/components/Screen';
 import { Typography } from '@/presentation/components/Typography';
@@ -16,10 +16,10 @@ export function ProfileSelectionScreen() {
   const goToRegister = () => router.push('/register');
 
   return (
-    <Screen contentClassName="justify-between">
-      <View className="flex-1 justify-center gap-10">
+    <Screen scrollable contentClassName="grow justify-between gap-8">
+      <View className="gap-7 pt-12">
         <View className="items-center gap-4">
-          <BrandLogo />
+          <AuthMark size={104} />
           <View className="items-center gap-2">
             <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
               Transfer Black
@@ -30,7 +30,7 @@ export function ProfileSelectionScreen() {
 
         <View className="gap-3">
           <ProfileOptionCard
-            icon={UserRound}
+            icon={User}
             title="Soy Pasajero"
             description="Traslados ejecutivos y privados"
             selected
@@ -44,10 +44,10 @@ export function ProfileSelectionScreen() {
           />
         </View>
 
-        <VIPButton title="Ingresar como pasajero" uppercase trailingIcon={ArrowRight} onPress={goToRegister} />
+        <VIPButton title="Ingresar como pasajero" trailingIcon={ArrowRight} onPress={goToRegister} />
       </View>
 
-      <View className="flex-row items-center justify-center gap-1 pt-6">
+      <View className="flex-row flex-wrap items-center justify-center gap-1 pt-6">
         <Typography tone="secondary">¿Ya tienes una cuenta?</Typography>
         <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push('/login')}>
           <Typography weight="semibold" tone="accent" className="underline">

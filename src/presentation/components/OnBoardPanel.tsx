@@ -7,6 +7,7 @@ import { colors } from '@/presentation/theme/colors';
 
 import { PlatePill } from './PlatePill';
 import { Typography } from './Typography';
+import { GlassSurface } from './GlassSurface';
 
 interface OnBoardPanelProps {
   trip: Trip;
@@ -36,14 +37,16 @@ function QuickAction({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="relative flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-charcoal bg-field py-3 active:opacity-80"
+      className="relative flex-1 items-center justify-center gap-2 active:opacity-80"
     >
-      <Icon size={16} color={colors.gold} />
-      <Typography variant="caption" weight="medium">
+      <GlassSurface className="h-[52px] w-[52px] items-center justify-center rounded-full">
+        <Icon size={21} color={colors.platinum} />
+      </GlassSurface>
+      <Typography variant="caption" weight="medium" tone="secondary" className="text-center">
         {label}
       </Typography>
       {badgeCount > 0 ? (
-        <View className="absolute -right-1 -top-1 min-w-[18px] items-center justify-center rounded-full bg-gold px-1 py-0.5">
+        <View className="absolute left-1/2 top-0 ml-3 min-w-[18px] items-center justify-center rounded-full bg-gold px-1 py-0.5">
           <Typography variant="caption" weight="bold" tone="inverse">
             {badgeCount > 9 ? '9+' : badgeCount}
           </Typography>
@@ -60,7 +63,7 @@ export function OnBoardPanel({ trip, etaMinutes, unreadChatCount = 0, onFocusDes
 
   return (
     <View className="gap-5">
-      <View className="items-center gap-2">
+      <View className="items-start gap-2">
         <View className="flex-row items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3 py-1">
           <View className="h-1.5 w-1.5 rounded-full bg-gold" />
           <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
@@ -70,7 +73,7 @@ export function OnBoardPanel({ trip, etaMinutes, unreadChatCount = 0, onFocusDes
 
         <Typography variant="h1">{etaMinutes !== null ? `${etaMinutes} min` : 'Calculando…'}</Typography>
 
-        <View className="flex-row flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
           {arrivalTime ? (
             <Typography weight="semibold" tone="accent">
               Llegada {arrivalTime}
@@ -85,7 +88,7 @@ export function OnBoardPanel({ trip, etaMinutes, unreadChatCount = 0, onFocusDes
         </View>
       </View>
 
-      <View className="flex-row items-center gap-3 rounded-xl border border-charcoal bg-field p-4">
+      <GlassSurface className="flex-row items-center gap-3 rounded-2xl p-3.5">
         {driver?.avatarUrl ? (
           <Image source={{ uri: driver.avatarUrl }} className="h-12 w-12 rounded-full" />
         ) : (
@@ -118,7 +121,7 @@ export function OnBoardPanel({ trip, etaMinutes, unreadChatCount = 0, onFocusDes
         </View>
 
         {vehicle ? <PlatePill plate={vehicle.plate} /> : null}
-      </View>
+      </GlassSurface>
 
       <View className="flex-row gap-2">
         <QuickAction

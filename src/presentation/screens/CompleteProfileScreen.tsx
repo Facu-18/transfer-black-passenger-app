@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FileText, Info, MapPin, Phone, UserRound } from 'lucide-react-native';
+import { FileText, Info, MapPin, Phone, User } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
@@ -13,6 +13,7 @@ import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { useCompleteProfileForm } from '@/presentation/hooks/useCompleteProfileForm';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { ARGENTINE_MOBILE_PREFIX } from '@/presentation/utils/phone';
 
 interface Choice<T extends string> {
@@ -111,14 +112,14 @@ export function CompleteProfileScreen({ footer, reason, onSaved }: CompleteProfi
         </View>
       ) : null}
 
-      <View className="gap-4 rounded-3xl border border-charcoal bg-surface/90 p-5">
+      <GlassSurface className="gap-4 rounded-2xl p-5">
         <Controller control={control} name="firstName" render={({ field: { onChange, onBlur, value } }) => (
-          <VIPTextInput label="Nombre" icon={UserRound} value={value} onChangeText={onChange} onBlur={onBlur}
+          <VIPTextInput label="Nombre" icon={User} value={value} onChangeText={onChange} onBlur={onBlur}
             autoCapitalize="words" autoComplete="given-name" error={errors.firstName?.message} editable={!isSubmitting} />
         )} />
 
         <Controller control={control} name="lastName" render={({ field: { onChange, onBlur, value } }) => (
-          <VIPTextInput label="Apellido" icon={UserRound} value={value} onChangeText={onChange} onBlur={onBlur}
+          <VIPTextInput label="Apellido" icon={User} value={value} onChangeText={onChange} onBlur={onBlur}
             autoCapitalize="words" autoComplete="family-name" error={errors.lastName?.message} editable={!isSubmitting} />
         )} />
 
@@ -171,7 +172,7 @@ export function CompleteProfileScreen({ footer, reason, onSaved }: CompleteProfi
           loading={isSubmitting}
           onPress={() => void submit()}
         />
-      </View>
+      </GlassSurface>
 
       {footer}
       <View className="h-20" />

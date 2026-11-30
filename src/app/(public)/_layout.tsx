@@ -49,7 +49,10 @@ export default function PublicLayout() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.obsidian },
-        animation: 'slide_from_right',
+        // Empuje nativo (la pantalla anterior se corre un poco, como en iOS) y
+        // volver deslizando desde el borde.
+        animation: 'ios_from_right',
+        gestureEnabled: true,
       }}
     />
   );

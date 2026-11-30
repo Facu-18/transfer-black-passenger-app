@@ -4,9 +4,12 @@ import { Fragment, type ReactNode, type RefObject } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { PlaceRow } from '@/presentation/components/PlaceRow';
+import { RoutePreviewMap } from '@/presentation/components/RoutePreviewMap';
 import { ReorderableList } from '@/presentation/components/ReorderableList';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
+import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { stopField, usePlanTrip, type TripField } from '@/presentation/hooks/usePlanTrip';
 import { colors } from '@/presentation/theme/colors';
 import { MAX_FONT_SCALE } from '@/presentation/theme/font-scale';
@@ -120,6 +123,9 @@ export function PlanTripScreen() {
   const openMapPicker = () => router.push({ pathname: '/search-map', params: { field: activeField } });
   // Con al menos dos puntos con direccion despues del origen, vale la pena contar que se pueden reordenar.
   const canReorder = trip.stops.length > 0 && [...trip.stops, trip.destination].filter(Boolean).length > 1;
+  // Recorrido completo y nadie editando: se muestra en el mapa antes de cotizar.
+  const showRoute = trip.isReviewing && trip.isRouteComplete && !search.isActive;
+  const routeStops = trip.stops.flatMap((stop) => (stop ? [stop.coordinates] : []));
 
   return (
     <View className="flex-1 bg-obsidian" style={{ paddingTop: insets.top + 12 }}>
@@ -136,8 +142,8 @@ export function PlanTripScreen() {
 
         {/* Mientras se escribe, sin titulo ni selectores: mas lugar para las sugerencias. */}
         {!search.isActive ? (
-          <Typography variant="h2" className="text-3xl">
-            {trip.isReserveMode ? 'Reservá tu viaje' : 'Planificá tu viaje'}
+          <Typography variant="h2">
+            {trip.isReserveMode ? 'Reservá tu viaje' : showRoute ? 'Tu recorrido' : 'Planificá tu viaje'}
           </Typography>
         ) : null}
 
@@ -174,7 +180,7 @@ export function PlanTripScreen() {
         </View>
         ) : null}
 
-        <View className="flex-row gap-3 rounded-2xl border border-charcoal bg-surface p-3">
+        <GlassSurface className="flex-row gap-3 rounded-2xl p-3">
           {/* Línea de tiempo: punto gold (origen), aro gold por parada y cuadrado (destino). */}
           <View className="items-center py-5">
             <View className="h-2.5 w-2.5 rounded-full bg-gold" />
@@ -256,7 +262,7 @@ export function PlanTripScreen() {
               }}
             />
           </View>
-        </View>
+        </GlassSurface>
 
         {trip.canAddStop || trip.isRouteComplete ? (
           <View className="flex-row items-center justify-between gap-3">
@@ -293,6 +299,21 @@ export function PlanTripScreen() {
         ) : null}
       </View>
 
+      {showRoute && trip.origin && trip.destination ? (
+        <View
+          className="mx-5 mt-5 flex-1 overflow-hidden rounded-3xl border border-charcoal"
+          style={{ marginBottom: insets.bottom + 16 }}
+        >
+          <RoutePreviewMap
+            origin={trip.origin.coordinates}
+            destination={trip.destination.coordinates}
+            stops={routeStops}
+            points={[]}
+            bottomInset={0}
+            topInset={48}
+          />
+        </View>
+      ) : (
       <ScrollView
         className="mt-5 flex-1"
         contentContainerClassName="gap-3 px-5"
@@ -312,7 +333,7 @@ export function PlanTripScreen() {
             {search.error ? (
               <Typography tone="danger">{search.error}</Typography>
             ) : search.results.length > 0 ? (
-              <View className="overflow-hidden rounded-2xl border border-charcoal bg-surface">
+              <View className="border-t border-charcoal">
                 {search.results.map((suggestion, index) => (
                   <PlaceRow
                     key={suggestion.placeId}
@@ -348,10 +369,11 @@ export function PlanTripScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Elegir ${mapPickerTarget} en el mapa`}
                 onPress={openMapPicker}
-                className="flex-row items-center gap-3 rounded-2xl border border-gold/60 bg-gold/10 p-4 active:opacity-80"
+                className="flex-row items-center gap-3 overflow-hidden rounded-2xl border border-charcoal bg-surface p-4 active:opacity-80"
               >
-                <View className="h-11 w-11 items-center justify-center rounded-full bg-gold">
-                  <MapIcon size={20} color={colors.obsidian} />
+                <VisualGradient />
+                <View className="h-11 w-11 items-center justify-center rounded-xl border border-charcoal bg-field">
+                  <MapIcon size={20} color={colors.gold} />
                 </View>
                 <View className="flex-1 gap-0.5">
                   <Typography weight="bold">¿No encontrás la dirección?</Typography>
@@ -386,6 +408,7 @@ export function PlanTripScreen() {
           </>
         )}
       </ScrollView>
+      )}
     </View>
   );
 }

@@ -44,7 +44,7 @@ export function SecondaryButton({
         <ActivityIndicator color={color} />
       ) : (
         <View className="flex-row items-center gap-2">
-          {Icon ? <Icon size={18} color={color} strokeWidth={2.25} /> : null}
+          {Icon ? <Icon size={18} color={color} /> : null}
           <Typography variant="bodyLarge" weight="semibold" tone={tone === 'danger' ? 'danger' : 'primary'}>
             {title}
           </Typography>

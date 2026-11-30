@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, ChevronLeft, X } from 'lucide-react-native';
+import { Briefcase, ChevronLeft, X } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -19,6 +19,7 @@ import { VIPButton } from '@/presentation/components/VIPButton';
 import { useCorporateMembership } from '@/presentation/hooks/useCorporateMembership';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 import { colors } from '@/presentation/theme/colors';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { contactWhatsAppCompanyRegistration } from '@/presentation/utils/whatsapp-services';
 
 function Instruction({ number, children }: { number: string; children: React.ReactNode }) {
@@ -63,16 +64,16 @@ export default function TransferBlackEmpresasRoute() {
           />
         </View>
 
-        <View className="gap-3">
+        <GlassSurface tone="benefit" className="gap-3 rounded-2xl p-5" style={{ borderColor: `${colors.gold}66` }}>
           <View className="self-start rounded-full bg-gold/10 px-3 py-1">
             <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
               Beneficio empresa
             </Typography>
           </View>
           <Typography variant="h2">¡Descubrí la experiencia exclusiva de Transfer Black Empresas!</Typography>
-        </View>
+        </GlassSurface>
 
-        <View className="gap-5 rounded-3xl border border-charcoal bg-surface/90 p-5">
+        <GlassSurface className="gap-4 rounded-2xl p-5">
           <Typography variant="bodyLarge" weight="bold">Si ya contás con este beneficio en tu empresa:</Typography>
           <Instruction number="1">
             Pedí en tu trabajo tu PIN de identificación. Ingresalo una sola vez y quedará guardado en tu perfil empresa.
@@ -80,12 +81,12 @@ export default function TransferBlackEmpresasRoute() {
           <Instruction number="2">
             Solicitá o agendá tu viaje. Seleccioná el “modo empresa” en el medio de pago antes de confirmar.
           </Instruction>
-        </View>
+        </GlassSurface>
 
         <View className="gap-3">
           <VIPButton
             title={corporateMembership.membership ? 'Ver empresa vinculada' : 'Activar'}
-            trailingIcon={BriefcaseBusiness}
+            trailingIcon={Briefcase}
             onPress={() => setIsActivationOpen(true)}
           />
           <Pressable
@@ -113,7 +114,7 @@ export default function TransferBlackEmpresasRoute() {
           className="flex-1 justify-end bg-black/70"
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <View className="max-h-[88%] rounded-t-[32px] border-t border-charcoal bg-obsidian" style={{ paddingBottom: insets.bottom }}>
+          <GlassSurface tone="sheet" className="max-h-[88%] rounded-t-3xl" style={{ paddingBottom: insets.bottom }}>
             <View className="flex-row items-center justify-between border-b border-charcoal px-6 py-5">
               <View className="flex-1 gap-1">
                 <Typography variant="h3">Activar perfil empresa</Typography>
@@ -143,7 +144,7 @@ export default function TransferBlackEmpresasRoute() {
                 onRetry={() => void corporateMembership.retry()}
               />
             </ScrollView>
-          </View>
+          </GlassSurface>
         </KeyboardAvoidingView>
       </Modal>
     </>

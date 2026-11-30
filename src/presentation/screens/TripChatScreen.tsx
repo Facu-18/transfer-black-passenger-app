@@ -19,6 +19,8 @@ import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
 import { useTripChat } from '@/presentation/hooks/useTripChat';
 import { colors } from '@/presentation/theme/colors';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
+import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { MAX_FONT_SCALE } from '@/presentation/theme/font-scale';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 
@@ -78,11 +80,11 @@ function ChatHeader({
 
 function Banner({ text }: { text: string }) {
   return (
-    <View className="mx-4 mt-3 rounded-xl border border-charcoal bg-surface px-4 py-2.5">
+    <GlassSurface className="mx-4 mt-3 rounded-2xl px-4 py-2.5">
       <Typography variant="caption" tone="secondary" className="text-center">
         {text}
       </Typography>
-    </View>
+    </GlassSurface>
   );
 }
 
@@ -225,7 +227,7 @@ export function TripChatScreen() {
 
         {!isChatClosed ? (
           <View
-            className="flex-row items-end gap-3 border-t border-charcoal bg-obsidian px-4 pt-3"
+            className="flex-row items-end gap-3 border-t border-charcoal bg-surface px-4 pt-3"
             style={{ paddingBottom: (isKeyboardVisible ? 0 : insets.bottom) + 12 }}
           >
             <View className="max-h-28 flex-1 justify-center rounded-2xl border border-charcoal bg-field px-4 py-2.5">
@@ -251,10 +253,11 @@ export function TripChatScreen() {
               accessibilityState={{ disabled: composerDisabled || composerText.trim().length === 0 }}
               disabled={composerDisabled || composerText.trim().length === 0}
               onPress={send}
-              className={`h-11 w-11 items-center justify-center rounded-full bg-gold active:opacity-80 ${
+              className={`h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-gold active:opacity-80 ${
                 composerDisabled || composerText.trim().length === 0 ? 'opacity-40' : ''
               }`}
             >
+              <VisualGradient tone="electrum" />
               <Send size={18} color={colors.obsidian} />
             </Pressable>
           </View>

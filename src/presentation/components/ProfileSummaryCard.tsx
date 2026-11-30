@@ -1,5 +1,5 @@
-import { ChevronRight, Star, UserRound } from 'lucide-react-native';
-import { Image, Pressable, View } from 'react-native';
+import { ChevronRight, Plus, Star, Upload, User } from 'lucide-react-native';
+import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 
 import type { AuthUser } from '@/infrastructure/interfaces/auth';
 import { colors } from '@/presentation/theme/colors';
@@ -9,10 +9,13 @@ import { Typography } from './Typography';
 interface ProfileSummaryCardProps {
   user: AuthUser;
   onEdit: () => void;
+  /** Elegir, cambiar o quitar la foto (opcional). */
+  onEditAvatar: () => void;
+  isUpdatingAvatar?: boolean;
 }
 
 /** Acceso principal a los datos personales y la reputacion del pasajero. */
-export function ProfileSummaryCard({ user, onEdit }: ProfileSummaryCardProps) {
+export function ProfileSummaryCard({ user, onEdit, onEditAvatar, isUpdatingAvatar = false }: ProfileSummaryCardProps) {
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Tu perfil';
   const rating = user.ratingCount > 0 ? user.ratingAverage.toFixed(1) : 'Nuevo';
 
@@ -25,13 +28,32 @@ export function ProfileSummaryCard({ user, onEdit }: ProfileSummaryCardProps) {
     >
       <View className="h-1 bg-gold" />
       <View className="flex-row items-center gap-4 p-5">
-        <View className="h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-gold/60 bg-gold/10">
-          {user.avatarUrl ? (
-            <Image source={{ uri: user.avatarUrl }} className="h-full w-full" resizeMode="cover" />
-          ) : (
-            <UserRound size={36} color={colors.gold} strokeWidth={1.7} />
-          )}
-        </View>
+        {/* Boton propio: tocar la foto la cambia; el resto de la tarjeta edita los datos. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={user.avatarUrl ? 'Cambiar foto de perfil' : 'Agregar foto de perfil (opcional)'}
+          accessibilityState={{ busy: isUpdatingAvatar }}
+          disabled={isUpdatingAvatar}
+          hitSlop={6}
+          onPress={onEditAvatar}
+          className="active:opacity-80"
+        >
+          <View className="h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-gold/60 bg-gold/10">
+            {user.avatarUrl ? (
+              <Image source={{ uri: user.avatarUrl }} className="h-full w-full" resizeMode="cover" />
+            ) : (
+              <User size={36} color={colors.gold} />
+            )}
+            {isUpdatingAvatar ? (
+              <View className="absolute inset-0 items-center justify-center bg-obsidian/60">
+                <ActivityIndicator color={colors.gold} />
+              </View>
+            ) : null}
+          </View>
+          <View className="absolute -bottom-0.5 -right-0.5 h-7 w-7 items-center justify-center rounded-full border-2 border-surface bg-gold">
+            {user.avatarUrl ? <Upload size={13} color={colors.obsidian} /> : <Plus size={15} color={colors.obsidian} />}
+          </View>
+        </Pressable>
 
         <View className="flex-1 gap-2">
           <View className="gap-0.5">

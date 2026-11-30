@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import type { TextInput } from 'react-native';
+import { Keyboard, type TextInput } from 'react-native';
 
 import { resolvePlaceDetailsAction } from '@/core/actions/resolve-place-details.action';
 import type { Place, PlaceSuggestion } from '@/infrastructure/interfaces/places';
@@ -98,6 +98,9 @@ export function usePlanTrip() {
   const [destinationQuery, setDestinationQuery] = useState('');
   const [stopQueries, setStopQueries] = useState<string[]>(() => Array.from({ length: MAX_TRIP_STOPS }, () => ''));
   const [hint, setHint] = useState<string | null>(null);
+  // Recorrido completo a la vista (mapa + direcciones) antes de cotizar; se
+  // deja de mostrar en cuanto el pasajero vuelve a editar un campo.
+  const [isReviewing, setIsReviewing] = useState(false);
   // Mientras se resuelve el detalle de una sugerencia elegida (pide las coordenadas).
   const [isResolvingSuggestion, setIsResolvingSuggestion] = useState(false);
 
@@ -151,7 +154,15 @@ export function usePlanTrip() {
       return;
     }
 
-    goToPricing();
+    // Sin paradas se va directo a la tarifa, como siempre. Con paradas se
+    // muestra primero el recorrido completo para revisarlo antes de cotizar.
+    // Desde la cotizacion o la reserva siempre se vuelve a esa pantalla.
+    if (isReserveMode || returnTo === 'pricing' || next.stops.length === 0) {
+      goToPricing();
+      return;
+    }
+    Keyboard.dismiss();
+    setIsReviewing(true);
   };
 
   /** Ya resuelto (recientes, ubicacion actual): tiene coordenadas, se usa directo. */
@@ -201,6 +212,7 @@ export function usePlanTrip() {
   const addStop = () => {
     if (isReserveMode || stops.length >= MAX_TRIP_STOPS) return;
     setHint(null);
+    setIsReviewing(false);
     addTripStop();
     // El campo nuevo se monta con autofoco por estar activo.
     setActiveField(stopField(stops.length));
@@ -211,7 +223,7 @@ export function usePlanTrip() {
     setHint(null);
     // Las busquedas de las paradas siguientes se corren un lugar, como las paradas.
     setStopQueries((previous) => [...previous.filter((_, current) => current !== index), '']);
-    if (activeStopIndex === index) {
+    if (activeStopIndex === index && !isReviewing) {
       setActiveField('destination');
       // Al desmontarse el campo, Android pasa el foco al primero (el origen): se lo lleva al destino.
       requestAnimationFrame(() => destinationInputRef.current?.focus());
@@ -286,7 +298,12 @@ export function usePlanTrip() {
     currentPlace,
     recentPlaces,
     activeField,
-    setActiveField,
+    /** Al enfocar un campo se sale de la vista del recorrido. */
+    setActiveField: (target: TripField) => {
+      setIsReviewing(false);
+      setActiveField(target);
+    },
+    isReviewing,
     originQuery,
     setOriginQuery,
     destinationQuery,

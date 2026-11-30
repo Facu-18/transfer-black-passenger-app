@@ -1,12 +1,7 @@
 import '../../global.css';
 
-// Import por peso y no desde el indice del paquete: el indice arrastra al
-// bundle los 18 archivos de Montserrat (~6 MB) aunque se usen cuatro.
-import { Montserrat_400Regular } from '@expo-google-fonts/montserrat/400Regular';
-import { Montserrat_500Medium } from '@expo-google-fonts/montserrat/500Medium';
-import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat/600SemiBold';
-import { Montserrat_700Bold } from '@expo-google-fonts/montserrat/700Bold';
 import { useFonts } from 'expo-font';
+import { LucideProvider } from 'lucide-react-native';
 import * as Notifications from 'expo-notifications';
 import { router, Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -19,6 +14,7 @@ import { captureRenderError, initSentry, wrapWithSentry } from '@/core/monitorin
 import { ensureDefaultNotificationChannel } from '@/core/notifications/notification-channel';
 import { AppDialogHost } from '@/presentation/components/AppDialogHost';
 import { AppIntro } from '@/presentation/components/AppIntro';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { RouteErrorFallback } from '@/presentation/components/RouteErrorFallback';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
@@ -27,6 +23,9 @@ import { colors } from '@/presentation/theme/colors';
 
 // En scope global: dentro del componente llegaria tarde y el splash ya se habria ocultado.
 void SplashScreen.preventAutoHideAsync();
+
+/** Trazo de los iconos de linea del Figma (`icon/*`): mas fino que el 2 por defecto de lucide. */
+const ICON_STROKE_WIDTH = 1.5;
 
 // Tambien en scope global, antes de cualquier render: sin DSN (o en
 // desarrollo sin pedirlo a mano) queda desactivado y estas llamadas no hacen nada.
@@ -53,10 +52,11 @@ Notifications.setNotificationHandler({
 function RootLayout() {
   // Las claves son los nombres de familia que usa `fontFamily` en tailwind.config.js.
   const [fontsLoaded, fontError] = useFonts({
-    Montserrat_400Regular,
-    Montserrat_500Medium,
-    Montserrat_600SemiBold,
-    Montserrat_700Bold,
+    DMSans_400Regular: require('../../assets/fonts/DMSans_400Regular.ttf'),
+    DMSans_500Medium: require('../../assets/fonts/DMSans_500Medium.ttf'),
+    DMSans_600SemiBold: require('../../assets/fonts/DMSans_600SemiBold.ttf'),
+    DMSans_700Bold: require('../../assets/fonts/DMSans_700Bold.ttf'),
+    Syne_700Bold: require('../../assets/fonts/Syne_700Bold.ttf'),
   });
   const { status: restoreStatus, retry: retryRestore } = useSessionRestore();
 
@@ -83,23 +83,28 @@ function RootLayout() {
   // ofrece reintentar en vez de entrar sin saber si sigue siendo valida.
   if (restoreStatus === 'retry') {
     return (
+      <LucideProvider strokeWidth={ICON_STROKE_WIDTH}>
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <View className="flex-1 items-center justify-center gap-4 bg-obsidian px-8">
-          <Typography variant="h3" className="text-center">
+        <View className="flex-1 justify-center bg-obsidian px-5">
+          <GlassSurface className="gap-4 rounded-3xl p-6">
+          <Typography variant="h2" className="text-center">
             No pudimos restaurar tu sesión
           </Typography>
           <Typography tone="secondary" className="text-center">
             Revisá tu conexión e intentá de nuevo.
           </Typography>
           <VIPButton title="Reintentar" onPress={() => void retryRestore()} />
+          </GlassSurface>
         </View>
         {intro}
         <StatusBar style="light" />
       </GestureHandlerRootView>
+      </LucideProvider>
     );
   }
 
   return (
+    <LucideProvider strokeWidth={ICON_STROKE_WIDTH}>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <Stack
         screenOptions={{
@@ -113,6 +118,7 @@ function RootLayout() {
       {intro}
       <StatusBar style="light" />
     </GestureHandlerRootView>
+    </LucideProvider>
   );
 }
 

@@ -1,21 +1,21 @@
 import { router, useFocusEffect } from 'expo-router';
 import {
-  BriefcaseBusiness,
-  CalendarClock,
-  CarFront,
+  Briefcase,
+  CalendarCheck,
+  Car,
   Clock,
   MapPin,
   Search,
   ShieldCheck,
   UserPlus,
-  UserRound,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 
 import type { Place } from '@/infrastructure/interfaces/places';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
+import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { MotionPressable } from '@/presentation/components/MotionPressable';
 import { PlaceRow } from '@/presentation/components/PlaceRow';
 import { Skeleton } from '@/presentation/components/Skeleton';
@@ -206,9 +206,26 @@ export function HomeScreen() {
         )}
 
         <View className="absolute left-0 right-0 top-0 gap-3 px-4" style={{ paddingTop: insets.top + 8 }}>
-          <GlassSurface className="flex-row items-center justify-between rounded-3xl px-4 py-3">
+          <GlassSurface className="flex-row items-center justify-between rounded-2xl px-3 py-2.5">
             <View className="flex-1 flex-row items-center gap-3">
-              <ShieldCheck size={22} color={colors.gold} />
+              {/* El avatar es el acceso al perfil (no hay otro boton de cuenta arriba). */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Ver mi perfil"
+                hitSlop={6}
+                onPress={() => router.navigate('/account')}
+                className="h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-gold active:opacity-70"
+              >
+                {/* La foto es opcional: sin ella, la inicial del nombre. */}
+                {user?.avatarUrl ? (
+                  <Image
+                    source={{ uri: user.avatarUrl }}
+                    className="h-full w-full"
+                    resizeMode="cover"
+                    accessibilityIgnoresInvertColors
+                  />
+                ) : firstName ?<Typography variant="h3" tone="accent">{firstName.charAt(0).toUpperCase()}</Typography> : <ShieldCheck size={20} color={colors.gold} />}
+              </Pressable>
               <View className="flex-1 gap-1">
                 <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
                   Inicio
@@ -221,16 +238,6 @@ export function HomeScreen() {
                   </Typography>
                 )}
               </View>
-            </View>
-            <View className="flex-row items-center gap-2">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Mi cuenta"
-                onPress={() => router.navigate('/account')}
-                className="h-10 w-10 items-center justify-center rounded-full border border-platinum/25 bg-gold active:opacity-80"
-              >
-                <UserRound size={18} color={colors.obsidian} />
-              </Pressable>
             </View>
           </GlassSurface>
 
@@ -249,8 +256,8 @@ export function HomeScreen() {
       </View>
 
       <ScrollView
-        className="-mt-6 flex-1 rounded-t-3xl border-t border-platinum/10 bg-obsidian"
-        contentContainerClassName="gap-5 px-5 pt-3"
+        className="-mt-6 flex-1 overflow-hidden rounded-t-3xl border-t border-charcoal bg-surface"
+        contentContainerClassName="gap-3.5 px-5 pt-3"
         contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
@@ -258,7 +265,7 @@ export function HomeScreen() {
 
         {crashedTripId ? (
           <GlassSurface className="flex-row items-center gap-3 rounded-2xl px-4 py-3">
-            <CarFront size={20} color={colors.gold} />
+            <Car size={20} color={colors.gold} />
             <View className="flex-1 gap-0.5">
               <Typography weight="semibold">Tenés un viaje en curso</Typography>
               <Typography variant="caption" tone="secondary">
@@ -282,18 +289,17 @@ export function HomeScreen() {
           accessibilityRole="search"
           accessibilityLabel="¿A dónde vamos? Buscar destino"
           onPress={startSearch}
-          className="relative overflow-hidden flex-row items-center gap-3 rounded-2xl border border-platinum/15 bg-surface/90 px-4 py-4 active:opacity-80"
+          className="relative flex-row items-center gap-3 overflow-hidden rounded-2xl border border-charcoal bg-surface px-4 py-2 active:opacity-80"
         >
-          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="absolute left-4 right-4 top-0 h-px bg-platinum/25" />
+          <VisualGradient />
           <Search size={20} color={colors.gold} />
           <Typography variant="bodyLarge" weight="semibold" className="flex-1">
             ¿A dónde vamos?
           </Typography>
-          <View className="h-6 w-px bg-charcoal" />
-          <Clock size={16} color={colors.ash} />
-          <Typography variant="caption" tone="secondary">
-            Ahora
-          </Typography>
+          <View className="flex-row items-center gap-2 rounded-lg border border-charcoal bg-field px-3 py-2">
+            <Clock size={16} color={colors.ash} />
+            <Typography variant="caption" weight="medium">Ahora</Typography>
+          </View>
         </MotionPressable>
 
         {nextTrip ? (
@@ -303,32 +309,41 @@ export function HomeScreen() {
           />
         ) : null}
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3">
+        <View className="flex-row gap-2.5">
           <MotionPressable
             accessibilityRole="button"
             onPress={startCorporateTrip}
-            className="flex-row items-center gap-2 rounded-full border border-platinum/15 bg-surface/85 px-4 py-2.5 active:opacity-80"
+            accessibilityLabel="Viaje corporativo"
+            containerStyle={{ flex: 1 }}
+            className="items-start gap-2 overflow-hidden rounded-2xl border border-charcoal bg-surface p-3 active:opacity-80"
           >
-            <BriefcaseBusiness size={16} color={colors.gold} />
-            <Typography weight="medium">Viaje corporativo</Typography>
+            <VisualGradient />
+            <View className="h-9 w-9 items-center justify-center rounded-full border border-charcoal bg-field"><Briefcase size={17} color={colors.gold} /></View>
+            <Typography variant="caption" weight="semibold">Empresa</Typography>
           </MotionPressable>
           <MotionPressable
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/guest', params: { from: 'home' } })}
-            className="flex-row items-center gap-2 rounded-full border border-platinum/15 bg-surface/85 px-4 py-2.5 active:opacity-80"
+            accessibilityLabel="Para un invitado"
+            containerStyle={{ flex: 1 }}
+            className="items-start gap-2 overflow-hidden rounded-2xl border border-charcoal bg-surface p-3 active:opacity-80"
           >
-            <UserPlus size={16} color={colors.gold} />
-            <Typography weight="medium">Para un invitado</Typography>
+            <VisualGradient />
+            <View className="h-9 w-9 items-center justify-center rounded-full border border-charcoal bg-field"><UserPlus size={17} color={colors.gold} /></View>
+            <Typography variant="caption" weight="semibold">Invitado</Typography>
           </MotionPressable>
           <MotionPressable
             accessibilityRole="button"
             onPress={() => router.push('/reserve')}
-            className="flex-row items-center gap-2 rounded-full border border-platinum/15 bg-surface/85 px-4 py-2.5 active:opacity-80"
+            accessibilityLabel="Reservar viaje"
+            containerStyle={{ flex: 1 }}
+            className="items-start gap-2 overflow-hidden rounded-2xl border border-charcoal bg-surface p-3 active:opacity-80"
           >
-            <CalendarClock size={16} color={colors.gold} />
-            <Typography weight="medium">Reservar viaje</Typography>
+            <VisualGradient />
+            <View className="h-9 w-9 items-center justify-center rounded-full border border-charcoal bg-field"><CalendarCheck size={17} color={colors.gold} /></View>
+            <Typography variant="caption" weight="semibold">Reservar</Typography>
           </MotionPressable>
-        </ScrollView>
+        </View>
 
         <View className="gap-3">
           <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">
