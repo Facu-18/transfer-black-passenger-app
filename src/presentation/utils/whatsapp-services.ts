@@ -1,4 +1,4 @@
-import { Bus, Construction, Ellipsis, Truck, type LucideIcon } from 'lucide-react-native';
+import { Bus, Ellipsis, Truck, Wrench, type LucideIcon } from 'lucide-react-native';
 import { Linking } from 'react-native';
 
 import { formatClockTime, formatReservationDate } from '@/presentation/utils/format-date';
@@ -12,13 +12,15 @@ export interface WhatsAppService {
   id: string;
   name: string;
   icon: LucideIcon;
+  /** Que cubre el servicio, en una linea. */
+  description: string;
 }
 
 export const WHATSAPP_SERVICES: WhatsAppService[] = [
-  { id: 'tow', name: 'Grúa', icon: Construction },
-  { id: 'bus', name: 'Colectivo', icon: Bus },
-  { id: 'freight', name: 'Flete', icon: Truck },
-  { id: 'other', name: 'Otros', icon: Ellipsis },
+  { id: 'tow', name: 'Grúa', icon: Wrench, description: 'Auxilio mecánico y remolque' },
+  { id: 'bus', name: 'Colectivo', icon: Bus, description: 'Grupos, eventos y excursiones' },
+  { id: 'freight', name: 'Flete', icon: Truck, description: 'Mudanzas, cargas y envíos' },
+  { id: 'other', name: 'Otros', icon: Ellipsis, description: 'Contanos qué necesitás' },
 ];
 
 /** Lineas de atencion. `number` va en formato internacional para wa.me (54 9 + area + numero). */

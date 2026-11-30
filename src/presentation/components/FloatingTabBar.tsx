@@ -1,5 +1,5 @@
 import type { Tabs } from 'expo-router';
-import { Navigation, History, UserRound, type LucideIcon } from 'lucide-react-native';
+import { History, LayoutGrid, Navigation, User, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { cancelAnimation, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -15,8 +15,9 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>
 
 const TAB_ICONS: Record<string, LucideIcon> = {
   home: Navigation,
+  services: LayoutGrid,
   activity: History,
-  account: UserRound,
+  account: User,
 };
 
 /** Barra inferior flotante (píldora) del diseño, en lugar de la barra estándar de React Navigation. */

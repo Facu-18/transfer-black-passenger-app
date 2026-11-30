@@ -11,9 +11,13 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.obsidian },
+        // Cambio de pestaña con un desplazamiento corto, como las apps nativas.
+        animation: 'shift',
+        transitionSpec: { animation: 'timing', config: { duration: 220 } },
       }}
     >
       <Tabs.Screen name="home" options={{ title: 'Inicio' }} />
+      <Tabs.Screen name="services" options={{ title: 'Servicios' }} />
       <Tabs.Screen name="activity" options={{ title: 'Viajes' }} />
       <Tabs.Screen name="account" options={{ title: 'Cuenta' }} />
     </Tabs>
