@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, ChevronRight, CircleHelp, FileText, ShieldCheck, Trash2 } from 'lucide-react-native';
+import { ChevronRight, CircleHelp, FileText, MessageCircle, ShieldCheck, Trash2 } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, View } from 'react-native';
@@ -9,6 +9,8 @@ import { revokePushDeviceAction } from '@/core/actions/revoke-push-device.action
 import { pushDeviceStorage } from '@/infrastructure/storage/push-device-storage';
 import { refreshTokenStorage } from '@/infrastructure/storage/refresh-token-storage';
 import { ProfileSummaryCard } from '@/presentation/components/ProfileSummaryCard';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
+import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { SecondaryButton } from '@/presentation/components/SecondaryButton';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
@@ -19,6 +21,7 @@ import { useTripStore } from '@/presentation/store/useTripStore';
 import { colors } from '@/presentation/theme/colors';
 import { PRIVACY_URL, TERMS_URL } from '@/presentation/utils/legal-links';
 import { contactWhatsAppHelp } from '@/presentation/utils/whatsapp-services';
+import { useProfileAvatar } from '@/presentation/hooks/useProfileAvatar';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 
 const LOGO = require('../../../../assets/splash-icon.png');
@@ -36,8 +39,9 @@ function AccountAction({ title, description, icon: Icon, onPress }: AccountActio
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={onPress}
-      className="flex-row items-center gap-4 rounded-3xl border border-charcoal bg-surface/90 p-5 active:opacity-80"
+      className="flex-row items-center gap-4 overflow-hidden rounded-2xl border border-charcoal bg-surface p-4 active:opacity-80"
     >
+      <VisualGradient />
       <View className="h-12 w-12 items-center justify-center rounded-2xl bg-gold/10">
         <Icon size={23} color={colors.gold} />
       </View>
@@ -57,8 +61,9 @@ function DestructiveAccountAction({ title, description, icon: Icon, onPress }: A
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={onPress}
-      className="flex-row items-center gap-4 rounded-3xl border border-danger/30 bg-surface/90 p-5 active:opacity-80"
+      className="flex-row items-center gap-4 overflow-hidden rounded-2xl border border-danger/30 bg-surface p-4 active:opacity-80"
     >
+      <VisualGradient tone="sheet" />
       <View className="h-12 w-12 items-center justify-center rounded-2xl bg-danger/10">
         <Icon size={23} color={colors.danger} />
       </View>
@@ -76,6 +81,7 @@ export default function AccountRoute() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const user = useAuthStore((state) => state.user);
+  const { editAvatar, isUpdating: isUpdatingAvatar } = useProfileAvatar();
   const clearSession = useAuthStore((state) => state.clearSession);
   const resetTrip = useTripStore((state) => state.resetTrip);
   const permission = usePushNotificationsStore((state) => state.permission);
@@ -130,44 +136,60 @@ export default function AccountRoute() {
       <View className="bg-obsidian" style={{ height: insets.top }} />
       <ScrollView
         className="flex-1"
-        contentContainerClassName="gap-6 px-6"
+        contentContainerClassName="gap-4 px-5"
         contentContainerStyle={{ paddingTop: 16, paddingBottom: insets.bottom + 16 }}
         showsVerticalScrollIndicator={false}
       >
-      <View className="items-center gap-3">
-        {/* La imagen de la marca con fondo transparente se ve nitida a este tamano; el
-            sello JPEG recortado en cuadrado salia pixelado y descentrado. */}
+      <View className="flex-row items-center gap-3 border-b border-gold/30 pb-4">
+        <View className="flex-1 gap-1">
+          <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-wider">Transfer Black</Typography>
+          <Typography variant="h2">Mi cuenta</Typography>
+          <Typography variant="caption" tone="secondary">Gestioná tu perfil y accedé a nuestros canales exclusivos.</Typography>
+        </View>
         <Image
           source={LOGO}
           accessibilityRole="image"
           accessibilityLabel="Transfer Black"
           resizeMode="contain"
-          className="h-28 w-28"
+          className="h-12 w-12"
         />
-        <Typography variant="h2" className="text-center">Mi cuenta</Typography>
-        <Typography tone="secondary" className="text-center">
-          Gestioná tu perfil y accedé a nuestros canales exclusivos.
-        </Typography>
       </View>
 
-      <ProfileSummaryCard user={user} onEdit={() => setIsEditing(true)} />
+      <ProfileSummaryCard
+        user={user}
+        onEdit={() => setIsEditing(true)}
+        onEditAvatar={editAvatar}
+        isUpdatingAvatar={isUpdatingAvatar}
+      />
 
-      <View className="gap-3">
-        <AccountAction
-          title="Ayuda"
-          description="Contactanos por WhatsApp"
-          icon={CircleHelp}
-          onPress={contactWhatsAppHelp}
-        />
-        <AccountAction
-          title="Activar Transfer Black Empresas"
-          description="Vinculá tu perfil con el beneficio de tu empresa"
-          icon={BriefcaseBusiness}
+      <GlassSurface tone="benefit" className="gap-3 rounded-2xl p-5" style={{ borderColor: `${colors.gold}66` }}>
+        <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-wider">Beneficio empresa</Typography>
+        <Typography variant="h2">Activá Transfer Black Empresas</Typography>
+        <Typography tone="secondary">Vinculá tu perfil con el beneficio de tu empresa.</Typography>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Activar Transfer Black Empresas"
           onPress={() => router.push('/transfer-black-empresas')}
-        />
-      </View>
+          className="min-h-12 items-center justify-center rounded-full bg-platinum px-4 py-2 active:opacity-80"
+        >
+          <Typography tone="inverse" weight="semibold">Vincular empresa</Typography>
+        </Pressable>
+      </GlassSurface>
 
-      <View className="gap-3 rounded-3xl border border-charcoal bg-surface/90 p-5">
+      <GlassSurface className="gap-4 rounded-2xl p-4">
+        <View className="flex-row items-center gap-3">
+          <GlassSurface className="h-11 w-11 items-center justify-center rounded-xl">
+            <MessageCircle size={20} color={colors.gold} />
+          </GlassSurface>
+          <View className="flex-1 gap-1">
+            <Typography variant="bodyLarge" weight="semibold">Ayuda</Typography>
+            <Typography variant="caption" tone="secondary">Contactanos por WhatsApp</Typography>
+          </View>
+        </View>
+        <SecondaryButton title="Escribir al soporte" accessibilityLabel="Ayuda" icon={MessageCircle} onPress={contactWhatsAppHelp} />
+      </GlassSurface>
+
+      <GlassSurface className="gap-3 rounded-2xl p-5">
         <Typography variant="h3">Notificaciones</Typography>
         <Typography tone={registration === 'error' ? 'danger' : 'secondary'}>
           {notificationStatusMessage(permission, registration, notificationError)}
@@ -185,7 +207,7 @@ export default function AccountRoute() {
             }}
           />
         ) : null}
-      </View>
+      </GlassSurface>
 
       <View className="gap-3">
         <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">
