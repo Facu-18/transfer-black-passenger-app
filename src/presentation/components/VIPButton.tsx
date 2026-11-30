@@ -5,6 +5,7 @@ import { colors } from '@/presentation/theme/colors';
 
 import { Typography } from './Typography';
 import { MotionPressable } from './MotionPressable';
+import { VisualGradient } from './VisualGradient';
 
 interface VIPButtonProps extends Omit<PressableProps, 'children'> {
   title: string;
@@ -32,21 +33,22 @@ export function VIPButton({
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
-      style={{ elevation: 2, shadowColor: colors.charcoal, shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}
-      className={`h-14 w-full flex-row items-center justify-center gap-2 rounded-full border border-platinum/20 bg-gold active:opacity-80 ${
+      style={{ elevation: 3, shadowColor: colors.gold, shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}
+      className={`min-h-14 w-full flex-row items-center justify-center gap-2 overflow-hidden rounded-full border border-platinum/20 bg-gold px-4 py-3 active:opacity-80 ${
         isDisabled ? 'opacity-50' : ''
       } ${className ?? ''}`}
       {...props}
     >
+      <VisualGradient tone="electrum" />
       {loading ? (
         <ActivityIndicator color={colors.obsidian} />
       ) : (
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row items-center justify-center gap-2">
           <Typography
             variant="bodyLarge"
             weight="bold"
             tone="inverse"
-            className={uppercase ? 'uppercase tracking-widest' : undefined}
+            className={uppercase ? 'shrink text-center uppercase tracking-widest' : 'shrink text-center'}
           >
             {title}
           </Typography>

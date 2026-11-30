@@ -32,7 +32,7 @@ export function VIPTextInput({
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
-  const borderClass = error ? 'border-danger' : focused ? 'border-gold/60' : 'border-charcoal';
+  const borderClass = error ? 'border-danger bg-danger/10' : focused ? 'border-gold bg-field' : 'border-charcoal bg-field';
   const iconColor = error ? colors.danger : focused ? colors.gold : colors.ash;
 
   return (
@@ -41,7 +41,7 @@ export function VIPTextInput({
         {label}
       </Typography>
 
-      <View className={`h-14 flex-row items-center gap-3 rounded-2xl border bg-field px-4 ${borderClass}`}>
+      <View className={`min-h-[52px] flex-row items-center gap-3 rounded-2xl border px-4 ${borderClass}`}>
         <Icon size={18} color={iconColor} />
         {prefix ? (
           <View className="flex-row items-center border-r border-charcoal pr-3">

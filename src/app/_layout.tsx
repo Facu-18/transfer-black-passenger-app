@@ -1,11 +1,5 @@
 import '../../global.css';
 
-// Import por peso y no desde el indice del paquete: el indice arrastra al
-// bundle los 18 archivos de Montserrat (~6 MB) aunque se usen cuatro.
-import { Montserrat_400Regular } from '@expo-google-fonts/montserrat/400Regular';
-import { Montserrat_500Medium } from '@expo-google-fonts/montserrat/500Medium';
-import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat/600SemiBold';
-import { Montserrat_700Bold } from '@expo-google-fonts/montserrat/700Bold';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { router, Stack, type ErrorBoundaryProps } from 'expo-router';
@@ -19,6 +13,7 @@ import { captureRenderError, initSentry, wrapWithSentry } from '@/core/monitorin
 import { ensureDefaultNotificationChannel } from '@/core/notifications/notification-channel';
 import { AppDialogHost } from '@/presentation/components/AppDialogHost';
 import { AppIntro } from '@/presentation/components/AppIntro';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { RouteErrorFallback } from '@/presentation/components/RouteErrorFallback';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
@@ -53,10 +48,11 @@ Notifications.setNotificationHandler({
 function RootLayout() {
   // Las claves son los nombres de familia que usa `fontFamily` en tailwind.config.js.
   const [fontsLoaded, fontError] = useFonts({
-    Montserrat_400Regular,
-    Montserrat_500Medium,
-    Montserrat_600SemiBold,
-    Montserrat_700Bold,
+    DMSans_400Regular: require('../../assets/fonts/DMSans_400Regular.ttf'),
+    DMSans_500Medium: require('../../assets/fonts/DMSans_500Medium.ttf'),
+    DMSans_600SemiBold: require('../../assets/fonts/DMSans_600SemiBold.ttf'),
+    DMSans_700Bold: require('../../assets/fonts/DMSans_700Bold.ttf'),
+    Syne_700Bold: require('../../assets/fonts/Syne_700Bold.ttf'),
   });
   const { status: restoreStatus, retry: retryRestore } = useSessionRestore();
 
@@ -84,14 +80,16 @@ function RootLayout() {
   if (restoreStatus === 'retry') {
     return (
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <View className="flex-1 items-center justify-center gap-4 bg-obsidian px-8">
-          <Typography variant="h3" className="text-center">
+        <View className="flex-1 justify-center bg-obsidian px-5">
+          <GlassSurface className="gap-4 rounded-3xl p-6">
+          <Typography variant="h2" className="text-center">
             No pudimos restaurar tu sesión
           </Typography>
           <Typography tone="secondary" className="text-center">
             Revisá tu conexión e intentá de nuevo.
           </Typography>
           <VIPButton title="Reintentar" onPress={() => void retryRestore()} />
+          </GlassSurface>
         </View>
         {intro}
         <StatusBar style="light" />

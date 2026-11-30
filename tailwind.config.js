@@ -3,8 +3,7 @@ const { colors } = require('./src/presentation/theme/colors');
 /**
  * Design Tokens de Transfer Black.
  *
- * Este archivo y `src/presentation/theme/colors.js` deben ser identicos en la
- * app de pasajeros y en la de conductores: si cambia un valor aca, cambia en las dos.
+ * Passenger typography and palette are derived from the passenger Figma file.
  *
  * @type {import('tailwindcss').Config}
  */
@@ -19,16 +18,15 @@ module.exports = {
       ...colors,
     },
     extend: {
-      // Cada peso de Montserrat es un archivo con su propio nombre de familia
-      // (el que registra `useFonts` en App.tsx). `font-bold` elige el archivo
-      // Bold en vez de pedir un fontWeight: en Android un fontWeight sobre una
-      // fuente custom engrosa el trazo de forma sintetica.
+      // Match the aliases registered by expo-font. Each static weight avoids
+      // relying on synthetic weights or variable font support on Android.
       fontFamily: {
-        sans: ['Montserrat_400Regular'],
-        regular: ['Montserrat_400Regular'],
-        medium: ['Montserrat_500Medium'],
-        semibold: ['Montserrat_600SemiBold'],
-        bold: ['Montserrat_700Bold'],
+        sans: ['DMSans_400Regular'],
+        regular: ['DMSans_400Regular'],
+        medium: ['DMSans_500Medium'],
+        semibold: ['DMSans_600SemiBold'],
+        bold: ['DMSans_700Bold'],
+        display: ['Syne_700Bold'],
       },
     },
   },
