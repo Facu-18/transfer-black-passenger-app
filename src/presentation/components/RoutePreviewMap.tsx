@@ -17,10 +17,12 @@ interface RoutePreviewMapProps {
   points: Coordinates[];
   /** Alto del panel inferior, para que la ruta no quede debajo de el. */
   bottomInset: number;
+  /** Margen superior del encuadre: lo que tapan los controles flotantes de arriba. */
+  topInset?: number;
 }
 
 /** Mapa oscuro con la ruta del viaje, encuadrada entre origen y destino. */
-export function RoutePreviewMap({ origin, destination, stops = [], points, bottomInset }: RoutePreviewMapProps) {
+export function RoutePreviewMap({ origin, destination, stops = [], points, bottomInset, topInset = 140 }: RoutePreviewMapProps) {
   const mapRef = useRef<MapView>(null);
   const [mapReady, setMapReady] = useState(false);
   // Alto del mapa ya medido: con cada cambio de tamaño se vuelve a encuadrar.
@@ -33,13 +35,13 @@ export function RoutePreviewMap({ origin, destination, stops = [], points, botto
     // El mapa ya termina donde empieza el panel (ver `marginBottom`): solo hace
     // falta margen para la barra de arriba y un respiro abajo.
     mapRef.current?.fitToCoordinates(coordinates, {
-      edgePadding: { top: 140, right: 64, bottom: 48, left: 64 },
+      edgePadding: { top: topInset, right: 64, bottom: 48, left: 64 },
       animated: true,
     });
     // `stops` solo cuenta sin ruta todavia (llega en cada render como array nuevo): no se
     // pone como dependencia para no reencuadrar en cada render; la ruta nueva ya las incluye.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [points, origin, destination, mapReady, mapHeight]);
+  }, [points, origin, destination, mapReady, mapHeight, topInset]);
 
   return (
     <MapView
@@ -65,7 +67,15 @@ export function RoutePreviewMap({ origin, destination, stops = [], points, botto
     >
       {points.length > 0 ? (
         <Polyline coordinates={points} strokeColor={colors.gold} strokeWidth={4} />
-      ) : null}
+      ) : (
+        // Sin ruta cotizada todavia: el orden del recorrido en linea punteada.
+        <Polyline
+          coordinates={[origin, ...stops, destination]}
+          strokeColor={colors.gold}
+          strokeWidth={3}
+          lineDashPattern={[8, 8]}
+        />
+      )}
 
       {/* Partida con halo: se distingue de las paradas numeradas. */}
       <ViewMarker coordinate={origin} anchor={{ x: 0.5, y: 0.5 }}>
