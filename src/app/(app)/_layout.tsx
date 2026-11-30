@@ -57,8 +57,10 @@ export default function AppLayout() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.obsidian },
-        // Deslizamiento lateral en ambas plataformas: la busqueda "entra" sobre el Home.
-        animation: 'slide_from_right',
+        // Empuje nativo (la pantalla anterior se corre un poco, como en iOS) y
+        // volver deslizando desde el borde.
+        animation: 'ios_from_right',
+        gestureEnabled: true,
       }}
     >
       <Stack.Screen name="(tabs)" />
@@ -77,7 +79,7 @@ export default function AppLayout() {
       {/* Sin gesto de volver: mientras el viaje sigue, la pantalla no se abandona. */}
       <Stack.Screen name="trip/[tripId]" options={{ gestureEnabled: false, animation: 'fade' }} />
       {/* Chat del viaje con el chofer asignado. */}
-      <Stack.Screen name="chat/[tripId]" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="chat/[tripId]" />
       {/* Se llega con replace desde el seguimiento; salir es calificar u omitir. */}
       <Stack.Screen name="receipt/[tripId]" options={{ gestureEnabled: false, animation: 'fade' }} />
       {/* Detalle de un viaje ya terminado, desde el historial. */}

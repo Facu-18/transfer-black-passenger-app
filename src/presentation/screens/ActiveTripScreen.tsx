@@ -1,19 +1,20 @@
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import type { Coordinates } from '@/infrastructure/interfaces/places';
 import { FINISHED_TRIP_STATUSES, type Trip, type TripStatus } from '@/infrastructure/interfaces/trips';
 import { tripResumeAttemptStorage } from '@/infrastructure/storage/trip-resume-attempt-storage';
 import { ActiveTripMap } from '@/presentation/components/ActiveTripMap';
 import { BoardingPinCard } from '@/presentation/components/BoardingPinCard';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { CollapsibleTripPanel } from '@/presentation/components/CollapsibleTripPanel';
 import { CoordinatorBanner, ShareTrackingButton } from '@/presentation/components/CoordinatorBanner';
 import { DriverEnRoutePanel } from '@/presentation/components/DriverEnRoutePanel';
 import { OnBoardPanel } from '@/presentation/components/OnBoardPanel';
 import { OnBoardTopBar } from '@/presentation/components/OnBoardTopBar';
 import { RadarPulse } from '@/presentation/components/RadarPulse';
+import { FadeInView } from '@/presentation/components/FadeInView';
 import { ReconnectingBanner } from '@/presentation/components/ReconnectingBanner';
 import { TripSearchingPanel } from '@/presentation/components/TripSearchingPanel';
 import { TripStatusPanel } from '@/presentation/components/TripStatusPanel';
@@ -308,16 +309,18 @@ export function ActiveTripScreen() {
         bottomInset={insets.bottom}
       >
         {/* La clave por vista hace que cada cambio de panel entre deslizandose. */}
-        <Animated.View key={view} entering={FadeInDown.duration(220).withInitialValues({ opacity: 0, transform: [{ translateY: 12 }] })}>
+        <FadeInView key={view}>
           {view === 'searching' ? (
-            <TripSearchingPanel
-              origin={trip?.pickup?.address ?? plannedOrigin?.address ?? null}
-              destination={trip?.dropoff?.address ?? plannedDestination?.address ?? null}
-              stops={trip?.stops.map((stop) => stop.address) ?? []}
-              fare={trip?.formattedFare ?? null}
-              isCancelling={isCancelling}
-              onCancel={() => void requestCancel('searching')}
-            />
+            <GlassSurface tone="sheet" className="rounded-2xl p-3">
+              <TripSearchingPanel
+                origin={trip?.pickup?.address ?? plannedOrigin?.address ?? null}
+                destination={trip?.dropoff?.address ?? plannedDestination?.address ?? null}
+                stops={trip?.stops.map((stop) => stop.address) ?? []}
+                fare={trip?.formattedFare ?? null}
+                isCancelling={isCancelling}
+                onCancel={() => void requestCancel('searching')}
+              />
+            </GlassSurface>
           ) : (view === 'enRoute' || view === 'arrived') && trip ? (
             <DriverEnRoutePanel
               trip={trip}
@@ -349,7 +352,7 @@ export function ActiveTripScreen() {
               {...(paymentPending && checkoutUrl ? { onResumePayment: () => void resumeCheckout() } : {})}
             />
           )}
-        </Animated.View>
+        </FadeInView>
       </CollapsibleTripPanel>
     </View>
   );

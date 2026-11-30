@@ -52,7 +52,7 @@ export function VIPButton({
           >
             {title}
           </Typography>
-          {TrailingIcon ? <TrailingIcon size={18} color={colors.obsidian} strokeWidth={2.5} /> : null}
+          {TrailingIcon ? <TrailingIcon size={18} color={colors.obsidian} /> : null}
         </View>
       )}
     </MotionPressable>

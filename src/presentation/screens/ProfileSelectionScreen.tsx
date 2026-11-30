@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowRight, Building2, UserRound } from 'lucide-react-native';
+import { ArrowRight, Building2, User } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { AuthMark } from '@/presentation/components/AuthMark';
@@ -30,7 +30,7 @@ export function ProfileSelectionScreen() {
 
         <View className="gap-3">
           <ProfileOptionCard
-            icon={UserRound}
+            icon={User}
             title="Soy Pasajero"
             description="Traslados ejecutivos y privados"
             selected

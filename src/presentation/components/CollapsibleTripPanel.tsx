@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  LinearTransition,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
@@ -82,7 +81,6 @@ export function CollapsibleTripPanel({
 
   return (
     <Animated.View
-      layout={motionEnabled ? LinearTransition.damping(18).stiffness(180) : undefined}
       onLayout={(event: LayoutChangeEvent) => onHeightChange(event.nativeEvent.layout.height)}
       // Borde gold y sombra hacia arriba: el panel se despega del mapa y se
       // entiende que es una hoja aparte que se puede bajar.

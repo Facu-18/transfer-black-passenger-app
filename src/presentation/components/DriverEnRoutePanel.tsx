@@ -8,6 +8,7 @@ import { colors } from '@/presentation/theme/colors';
 import { PlatePill } from './PlatePill';
 import { TripRouteCard } from './TripRouteCard';
 import { Typography } from './Typography';
+import { GlassSurface } from './GlassSurface';
 
 interface DriverEnRoutePanelProps {
   trip: Trip;
@@ -33,6 +34,7 @@ function ActionButton({
   loading = false,
   disabled = false,
   badgeCount = 0,
+  destructive = false,
   onPress,
 }: {
   icon: LucideIcon;
@@ -40,6 +42,7 @@ function ActionButton({
   loading?: boolean;
   disabled?: boolean;
   badgeCount?: number;
+  destructive?: boolean;
   onPress: () => void;
 }) {
   const isDisabled = loading || disabled;
@@ -53,8 +56,10 @@ function ActionButton({
       onPress={onPress}
       className={`flex-1 items-center gap-2 active:opacity-80 ${disabled && !loading ? 'opacity-40' : ''}`}
     >
-      <View className="h-14 w-14 items-center justify-center rounded-full bg-charcoal">
-        {loading ? <ActivityIndicator color={colors.platinum} /> : <Icon size={22} color={colors.platinum} />}
+      <View className="relative">
+        <GlassSurface tone={destructive ? 'sheet' : 'surface'} className="h-[52px] w-[52px] items-center justify-center rounded-full" style={destructive ? { borderColor: colors.danger } : undefined}>
+          {loading ? <ActivityIndicator color={colors.platinum} /> : <Icon size={22} color={destructive ? colors.danger : colors.platinum} />}
+        </GlassSurface>
         {badgeCount > 0 ? (
           <View className="absolute -right-1 -top-1 min-w-[18px] items-center justify-center rounded-full bg-gold px-1 py-0.5">
             <Typography variant="caption" weight="bold" tone="inverse">
@@ -63,7 +68,7 @@ function ActionButton({
           </View>
         ) : null}
       </View>
-      <Typography variant="caption" weight="medium" tone="secondary">
+      <Typography variant="caption" weight="medium" tone={destructive ? 'danger' : 'secondary'}>
         {label}
       </Typography>
     </Pressable>
@@ -96,15 +101,15 @@ export function DriverEnRoutePanel({
 
   return (
     <View className="gap-5">
-      <View className="gap-1">
+      <View className="gap-1.5">
         <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
           {arrived ? 'Punto de encuentro' : 'Conductor en camino'}
         </Typography>
-        <Typography variant="h1">{headline}</Typography>
+        <Typography variant={arrived || etaMinutes === null ? 'h2' : 'h1'}>{headline}</Typography>
         <Typography tone="secondary">{subtitle}</Typography>
       </View>
 
-      <View className="gap-4 rounded-xl border border-charcoal bg-field p-4">
+      <GlassSurface className="gap-3 rounded-2xl p-3.5">
         <View className="flex-row items-center gap-3">
           {driver?.avatarUrl ? (
             <Image source={{ uri: driver.avatarUrl }} className="h-14 w-14 rounded-full" />
@@ -117,7 +122,7 @@ export function DriverEnRoutePanel({
           )}
 
           <View className="flex-1 gap-1">
-            <Typography variant="h3" numberOfLines={1}>
+            <Typography variant="bodyLarge" weight="semibold" numberOfLines={1}>
               {driver?.displayName ?? 'Tu chofer'}
             </Typography>
             {driver ? (
@@ -141,7 +146,7 @@ export function DriverEnRoutePanel({
         </View>
 
         {vehicle ? (
-          <View className="flex-row items-center justify-between gap-3 border-t border-charcoal pt-4">
+          <View className="flex-row items-center justify-between gap-3 border-t border-charcoal pt-3">
             <View className="flex-1 gap-0.5">
               <Typography weight="semibold" numberOfLines={1}>
                 {vehicle.name}
@@ -153,7 +158,7 @@ export function DriverEnRoutePanel({
             <PlatePill plate={vehicle.plate} />
           </View>
         ) : null}
-      </View>
+      </GlassSurface>
 
       <TripRouteCard
         origin={trip.pickup?.address ?? null}
@@ -170,7 +175,7 @@ export function DriverEnRoutePanel({
           badgeCount={unreadChatCount}
           onPress={() => router.push({ pathname: '/chat/[tripId]', params: { tripId: trip.id } })}
         />
-        <ActionButton icon={X} label="Cancelar" loading={isCancelling} onPress={onCancel} />
+        <ActionButton icon={X} label="Cancelar" destructive loading={isCancelling} onPress={onCancel} />
       </View>
     </View>
   );

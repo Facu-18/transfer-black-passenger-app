@@ -142,7 +142,7 @@ export function PricingScreen() {
 
       <ScrollView
         onLayout={onPanelLayout}
-        className="absolute bottom-0 left-0 right-0 rounded-t-3xl border-t border-charcoal bg-obsidian"
+        className="absolute bottom-0 left-0 right-0 overflow-hidden rounded-t-3xl border-t border-charcoal bg-surface"
         style={{ maxHeight: windowHeight - insets.top - TOP_BAR_SPACE }}
         contentContainerClassName="gap-4 px-5 pt-3"
         contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
@@ -192,14 +192,21 @@ export function PricingScreen() {
               ))}
             </View>
 
-            <WhatsAppServicesRow origin={origin.name} destination={destination.name} disabled={isConfirming} />
+            <PaymentMethodPills
+              value={paymentOption}
+              disabled={isConfirming || isStale}
+              corporateOption={corporateOption}
+              onChange={setPaymentOption}
+            />
+
+            <BoardingPinToggle value={requirePin} disabled={isConfirming || isStale} onChange={setRequirePin} />
 
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Reservar este viaje para más tarde"
               disabled={isConfirming}
               onPress={() => router.push('/reserve')}
-              className={`flex-row items-center justify-center gap-1.5 py-1 active:opacity-70 ${isConfirming ? 'opacity-50' : ''}`}
+               className={`min-h-11 flex-row flex-wrap items-center justify-center gap-1.5 rounded-full border border-charcoal bg-field px-3 py-2 active:opacity-70 ${isConfirming ? 'opacity-50' : ''}`}
             >
               <Typography variant="caption" tone="secondary">
                 ¿Es para más tarde?
@@ -217,18 +224,10 @@ export function PricingScreen() {
               onAddGuest={() => router.push('/guest')}
             />
 
-            <PaymentMethodPills
-              value={paymentOption}
-              disabled={isConfirming || isStale}
-              corporateOption={corporateOption}
-              onChange={setPaymentOption}
-            />
-
-            <BoardingPinToggle value={requirePin} disabled={isConfirming || isStale} onChange={setRequirePin} />
+            <WhatsAppServicesRow origin={origin.name} destination={destination.name} disabled={isConfirming} />
 
             <VIPButton
               title={confirmLabel}
-              uppercase
               trailingIcon={ArrowRight}
               loading={isConfirming}
               disabled={selectedFare === null || isStale}

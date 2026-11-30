@@ -1,10 +1,11 @@
-import { CarFront, CheckCircle2, CircleSlash, Clock, type LucideIcon } from 'lucide-react-native';
+import { Car, CircleCheckBig, CircleSlash, Clock, type LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import type { PaymentStatus, TripStatus } from '@/infrastructure/interfaces/trips';
 import { colors } from '@/presentation/theme/colors';
 
 import { Typography } from './Typography';
+import { GlassSurface } from './GlassSurface';
 import { VIPButton } from './VIPButton';
 
 interface StatusCopy {
@@ -49,14 +50,14 @@ function describe(status: TripStatus | null, reasonCode: string | null, paidByMp
       };
     case 'in_progress':
       return {
-        icon: CarFront,
+        icon: Car,
         title: 'Viaje en curso',
         description: 'Que disfrutes el viaje.',
         waiting: false,
       };
     case 'completed':
       return {
-        icon: CheckCircle2,
+        icon: CircleCheckBig,
         title: 'Llegaste a destino',
         description: 'Gracias por viajar con Transfer Black.',
         waiting: false,
@@ -71,7 +72,7 @@ function describe(status: TripStatus | null, reasonCode: string | null, paidByMp
       };
     default:
       return {
-        icon: CarFront,
+        icon: Car,
         title: 'Cargando tu viaje',
         description: 'Estamos consultando el estado de tu viaje.',
         waiting: true,
@@ -118,9 +119,9 @@ export function TripStatusPanel({
 
   return (
     <View className="gap-5">
-      <View className="items-center gap-4">
+      <GlassSurface className="items-center gap-4 rounded-2xl px-4 py-5">
         <View className="h-16 w-16 items-center justify-center rounded-full border border-gold/40 bg-gold/10">
-          <Icon size={30} color={status === 'cancelled' ? colors.ash : colors.gold} strokeWidth={1.75} />
+          <Icon size={30} color={status === 'cancelled' ? colors.ash : colors.gold} />
         </View>
 
         <View className="items-center gap-2">
@@ -144,7 +145,7 @@ export function TripStatusPanel({
             {error}
           </Typography>
         ) : null}
-      </View>
+      </GlassSurface>
 
       {onResumePayment || onCancelPending ? (
         <View className="gap-3">

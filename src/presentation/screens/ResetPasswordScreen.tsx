@@ -32,7 +32,7 @@ export function ResetPasswordScreen() {
     <Screen scrollable contentClassName="justify-center gap-8">
       <View className="items-center gap-6">
         <View className="h-24 w-24 items-center justify-center rounded-full border border-gold/40 bg-gold/10">
-          <ShieldCheck size={44} color={colors.gold} strokeWidth={1.75} />
+          <ShieldCheck size={44} color={colors.gold} />
         </View>
 
         <View className="items-center gap-3">

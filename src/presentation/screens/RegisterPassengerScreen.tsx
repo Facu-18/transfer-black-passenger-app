@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Check, Lock, Mail, Phone, ShieldCheck, UserRound } from 'lucide-react-native';
+import { Check, Lock, Mail, Phone, ShieldCheck, User } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
@@ -39,7 +39,7 @@ export function RegisterPassengerScreen() {
           render={({ field: { onChange, onBlur, value } }) => (
             <VIPTextInput
               label="Nombre y apellido"
-              icon={UserRound}
+              icon={User}
               placeholder="ej. Alejandro Morales"
               autoCapitalize="words"
               autoComplete="name"
@@ -140,7 +140,7 @@ export function RegisterPassengerScreen() {
                     value ? 'border-gold bg-gold' : errors.acceptedTerms ? 'border-danger' : 'border-ash'
                   }`}
                 >
-                  {value ? <Check size={14} color={colors.obsidian} strokeWidth={3} /> : null}
+                  {value ? <Check size={14} color={colors.obsidian} strokeWidth={2} /> : null}
                 </View>
                 <Typography variant="caption" tone="secondary" className="flex-1 leading-5">
                   Acepto los{' '}

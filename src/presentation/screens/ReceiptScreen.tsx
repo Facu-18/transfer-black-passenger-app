@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, Image, Pressable, ScrollView, View } from 'react-native';
 
 import type { RatingTag, Trip } from '@/infrastructure/interfaces/trips';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
+import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { RatingStars } from '@/presentation/components/RatingStars';
 import { Skeleton } from '@/presentation/components/Skeleton';
 import { Toast } from '@/presentation/components/Toast';
@@ -20,6 +22,8 @@ import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 
 /** Tiempo que se ve el agradecimiento antes de volver al Home. */
 const THANKS_DELAY_MS = 1400;
+const RECEIPT_SUCCESS = '#34D399';
+const RECEIPT_SUCCESS_BG = '#0F2922';
 
 const STAR_LABELS = ['', 'Muy malo', 'Malo', 'Regular', 'Muy bueno', 'Excelente servicio'];
 
@@ -56,7 +60,8 @@ function ReceiptCard({ trip }: { trip: Trip }) {
   const paid = trip.paymentStatus === 'paid';
 
   return (
-    <View className="gap-4 rounded-2xl border border-charcoal bg-surface p-5">
+    <>
+    <GlassSurface className="gap-4 rounded-2xl p-[18px]">
       <View className="gap-2">
         <View className="gap-1">
           <Typography variant="caption" tone="secondary" className="uppercase tracking-widest">
@@ -68,8 +73,9 @@ function ReceiptCard({ trip }: { trip: Trip }) {
         </View>
         {/* Fila propia: un medio de pago largo ("Cuenta corporativa · Pagado") no
             entra al lado del titulo sin desbordar la card. */}
-        <View className={`self-start rounded-md border px-2 py-1 ${paid ? 'border-gold/40 bg-gold/10' : 'border-charcoal'}`}>
-          <Typography variant="caption" weight="semibold" tone={paid ? 'accent' : 'secondary'} className="uppercase">
+        <View className="flex-row items-center gap-1.5 self-start rounded-full border border-charcoal px-2.5 py-1" style={paid ? { backgroundColor: RECEIPT_SUCCESS_BG, borderColor: '#34D39959' } : undefined}>
+          {paid ? <Check size={12} color={RECEIPT_SUCCESS} /> : null}
+          <Typography variant="caption" weight="semibold" tone="secondary" className="shrink uppercase" style={paid ? { color: RECEIPT_SUCCESS } : undefined}>
             {status ? `${method} · ${status}` : method}
           </Typography>
         </View>
@@ -80,14 +86,27 @@ function ReceiptCard({ trip }: { trip: Trip }) {
           Monto total
         </Typography>
         {/* El elemento de mas peso de la pantalla: lo que se cobro. */}
-        <Typography variant="h1" accessibilityLabel={`Monto total ${trip.formattedFinalFare ?? trip.formattedFare ?? ''}`}>
+        <Typography variant="h1" style={{ fontSize: 40, lineHeight: 46 }} accessibilityLabel={`Monto total ${trip.formattedFinalFare ?? trip.formattedFare ?? ''}`}>
           {trip.formattedFinalFare ?? trip.formattedFare ?? '—'}
         </Typography>
       </View>
 
-      <View className="gap-3">
+      {tripFacts(trip).length > 0 ? (
+        <Typography variant="caption" tone="secondary" className="text-center">
+          {tripFacts(trip).join('  ·  ')}
+        </Typography>
+      ) : null}
+    </GlassSurface>
+
+    <GlassSurface className="gap-3 rounded-2xl px-4 py-3.5">
+       <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">Tu recorrido</Typography>
+       <View className="gap-3">
+        <View pointerEvents="none" className="absolute bottom-4 left-[9px] top-4 w-px bg-gold/40" />
         <View className="flex-row gap-3">
-          <View className="mt-1.5 h-2 w-2 rounded-full bg-gold" />
+          <View className="mt-1.5 h-5 w-5 items-center justify-center overflow-hidden rounded-full bg-gold">
+            <VisualGradient tone="electrum" />
+            <Typography variant="caption" weight="bold" tone="inverse">A</Typography>
+          </View>
           <View className="flex-1">
             <Typography variant="caption" tone="secondary" className="uppercase tracking-widest">
               Origen
@@ -97,7 +116,9 @@ function ReceiptCard({ trip }: { trip: Trip }) {
         </View>
         {trip.stops.map((stop, index) => (
           <View key={index} className="flex-row gap-3">
-            <View className="mt-1.5 h-2 w-2 rounded-full border border-gold" />
+            <View className="mt-1.5 h-5 w-5 items-center justify-center rounded-full border border-gold bg-obsidian">
+              <Typography variant="caption" weight="semibold" tone="accent">{index + 1}</Typography>
+            </View>
             <View className="flex-1">
               <Typography variant="caption" tone="secondary" className="uppercase tracking-widest">
                 {`Parada ${index + 1}`}
@@ -107,8 +128,9 @@ function ReceiptCard({ trip }: { trip: Trip }) {
           </View>
         ))}
         <View className="flex-row gap-3">
-          {/* Cuadrado, como el destino en el resto de la app. */}
-          <View className="mt-1.5 h-2 w-2 bg-platinum" />
+          <View className="mt-1.5 h-5 w-5 items-center justify-center rounded-full bg-platinum">
+            <Typography variant="caption" weight="bold" tone="inverse">B</Typography>
+          </View>
           <View className="flex-1">
             <Typography variant="caption" tone="secondary" className="uppercase tracking-widest">
               Destino
@@ -118,12 +140,8 @@ function ReceiptCard({ trip }: { trip: Trip }) {
         </View>
       </View>
 
-      {tripFacts(trip).length > 0 ? (
-        <Typography variant="caption" tone="secondary" className="border-t border-charcoal pt-3 text-center">
-          {tripFacts(trip).join('  ·  ')}
-        </Typography>
-      ) : null}
-    </View>
+    </GlassSurface>
+    </>
   );
 }
 
@@ -188,17 +206,12 @@ export function ReceiptScreen() {
   return (
     <View className="flex-1 bg-obsidian">
       <ScrollView
-        contentContainerClassName="gap-6 px-5"
-        contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: 24 }}
+        contentContainerClassName="gap-4 px-5"
+        contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: 20 }}
       >
         <View className="items-center gap-3">
-          <View className="h-14 w-14 items-center justify-center rounded-full border border-gold/60">
-            <Check size={26} color={colors.gold} />
-          </View>
-          <View className="rounded-full border border-gold/40 bg-gold/10 px-3 py-1">
-            <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
-              Viaje finalizado
-            </Typography>
+          <View className="h-16 w-16 items-center justify-center rounded-full border" style={{ borderColor: '#34D39980', backgroundColor: RECEIPT_SUCCESS_BG }}>
+            <Check size={30} color={RECEIPT_SUCCESS} />
           </View>
           <Typography variant="h2" className="text-center">
             Viaje completado
@@ -224,7 +237,7 @@ export function ReceiptScreen() {
           <>
             <ReceiptCard trip={trip} />
 
-            <View className="gap-5 rounded-2xl border border-charcoal bg-surface p-5">
+            <GlassSurface className="gap-5 rounded-2xl p-5">
               <View className="flex-row items-center gap-3 border-b border-charcoal pb-4">
                 {driver?.avatarUrl ? (
                   <Image source={{ uri: driver.avatarUrl }} className="h-12 w-12 rounded-full" />
@@ -265,7 +278,7 @@ export function ReceiptScreen() {
                 </View>
               ) : (
                 <View className="items-center gap-4">
-                  <Typography weight="semibold">¿Cómo calificarías tu experiencia?</Typography>
+                  <Typography variant="h2" className="text-center">¿Cómo calificarías tu experiencia?</Typography>
                   <RatingStars value={stars} onChange={selectStars} />
                   <Typography weight="semibold" tone={stars > 0 ? 'accent' : 'secondary'}>
                     {stars > 0 ? `${STAR_LABELS[stars]} · ${stars}.0` : 'Tocá una estrella'}
@@ -280,10 +293,11 @@ export function ReceiptScreen() {
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked: selected }}
                           onPress={() => toggleTag(tag.value)}
-                          className={`rounded-full border px-3 py-1.5 active:opacity-80 ${
-                            selected ? 'border-gold/60 bg-gold/15' : 'border-charcoal'
+                          className={`flex-row items-center gap-1.5 rounded-lg border px-3 py-2 active:opacity-80 ${
+                            selected ? 'border-gold/60 bg-gold/15' : 'border-charcoal bg-field'
                           }`}
                         >
+                          {selected ? <Check size={13} color={colors.gold} /> : null}
                           <Typography variant="caption" weight="medium" tone={selected ? 'accent' : 'secondary'}>
                             {tag.label}
                           </Typography>
@@ -293,7 +307,7 @@ export function ReceiptScreen() {
                   </View>
                 </View>
               )}
-            </View>
+            </GlassSurface>
           </>
         )}
       </ScrollView>
@@ -327,11 +341,11 @@ export function ReceiptScreen() {
             className="flex-row items-center justify-center gap-2 active:opacity-80"
           >
             {isDownloading ? (
-              <ActivityIndicator size="small" color={colors.ash} />
+              <ActivityIndicator size="small" color={colors.gold} />
             ) : (
-              <Download size={14} color={colors.ash} />
+              <Download size={14} color={colors.gold} />
             )}
-            <Typography variant="caption" tone="secondary">
+            <Typography variant="caption" weight="semibold" tone="accent">
               {isDownloading ? 'Generando comprobante…' : 'Descargar comprobante en PDF'}
             </Typography>
           </Pressable>

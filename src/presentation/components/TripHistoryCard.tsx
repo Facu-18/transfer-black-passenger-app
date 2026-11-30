@@ -1,4 +1,4 @@
-import { CarFront, Check } from 'lucide-react-native';
+import { Car, Check } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import type { TripHistoryItem } from '@/infrastructure/interfaces/trips';
@@ -35,7 +35,7 @@ export function TripHistoryCard({ item, now, onPress }: TripHistoryCardProps) {
       className="flex-row items-center gap-3 rounded-2xl border border-platinum/10 bg-surface/85 p-4 active:opacity-80"
     >
       <View className="h-11 w-11 items-center justify-center rounded-full border border-charcoal bg-obsidian">
-        <CarFront size={20} color={colors.ash} />
+        <Car size={20} color={colors.ash} />
       </View>
 
       <View className="flex-1 gap-1">

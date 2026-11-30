@@ -1,6 +1,7 @@
 import '../../global.css';
 
 import { useFonts } from 'expo-font';
+import { LucideProvider } from 'lucide-react-native';
 import * as Notifications from 'expo-notifications';
 import { router, Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -22,6 +23,9 @@ import { colors } from '@/presentation/theme/colors';
 
 // En scope global: dentro del componente llegaria tarde y el splash ya se habria ocultado.
 void SplashScreen.preventAutoHideAsync();
+
+/** Trazo de los iconos de linea del Figma (`icon/*`): mas fino que el 2 por defecto de lucide. */
+const ICON_STROKE_WIDTH = 1.5;
 
 // Tambien en scope global, antes de cualquier render: sin DSN (o en
 // desarrollo sin pedirlo a mano) queda desactivado y estas llamadas no hacen nada.
@@ -79,6 +83,7 @@ function RootLayout() {
   // ofrece reintentar en vez de entrar sin saber si sigue siendo valida.
   if (restoreStatus === 'retry') {
     return (
+      <LucideProvider strokeWidth={ICON_STROKE_WIDTH}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <View className="flex-1 justify-center bg-obsidian px-5">
           <GlassSurface className="gap-4 rounded-3xl p-6">
@@ -94,10 +99,12 @@ function RootLayout() {
         {intro}
         <StatusBar style="light" />
       </GestureHandlerRootView>
+      </LucideProvider>
     );
   }
 
   return (
+    <LucideProvider strokeWidth={ICON_STROKE_WIDTH}>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <Stack
         screenOptions={{
@@ -111,6 +118,7 @@ function RootLayout() {
       {intro}
       <StatusBar style="light" />
     </GestureHandlerRootView>
+    </LucideProvider>
   );
 }
 

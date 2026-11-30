@@ -1,4 +1,4 @@
-import { CarFront } from 'lucide-react-native';
+import { Car } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import type { FareOption } from '@/infrastructure/interfaces/trips';
@@ -40,7 +40,7 @@ export function ServiceOptionCard({
           selected ? 'border-gold/40 bg-obsidian/60' : 'border-charcoal bg-field'
         }`}
       >
-        <CarFront size={22} color={selected ? colors.gold : colors.ash} />
+        <Car size={22} color={selected ? colors.gold : colors.ash} />
       </View>
 
       <View className="flex-1 gap-1">

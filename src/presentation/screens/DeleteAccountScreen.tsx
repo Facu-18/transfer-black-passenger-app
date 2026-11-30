@@ -9,6 +9,7 @@ import { VIPButton } from '@/presentation/components/VIPButton';
 import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { useDeleteAccount } from '@/presentation/hooks/useDeleteAccount';
 import { colors } from '@/presentation/theme/colors';
+import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { appAlert } from '@/presentation/utils/app-alert';
 
 /** "Mi cuenta" → "Eliminar mi cuenta": explica las consecuencias y pide la contraseña para confirmar. */
@@ -34,7 +35,7 @@ export function DeleteAccountScreen() {
         </Typography>
       </View>
 
-      <View className="gap-3 rounded-3xl border border-charcoal bg-surface/90 p-5">
+      <GlassSurface className="gap-3 rounded-2xl p-5">
         <Typography tone="secondary">
           Se borran tus datos personales (nombre, teléfono, documento, dirección, etc.).
         </Typography>
@@ -46,7 +47,7 @@ export function DeleteAccountScreen() {
           Esta acción no se puede deshacer. Si tenés un viaje en curso o una reserva próxima, primero
           tenés que resolverla.
         </Typography>
-      </View>
+      </GlassSurface>
 
       <VIPTextInput
         label="Confirmá tu contraseña"

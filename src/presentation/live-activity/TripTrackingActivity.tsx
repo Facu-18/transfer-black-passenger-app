@@ -15,9 +15,9 @@ import type { TripTrackingProps } from '@/presentation/utils/trip-tracking-conte
  */
 const TripTrackingActivity = (props: TripTrackingProps, environment: LiveActivityEnvironment) => {
   'widget';
-  const gold = environment.isLuminanceReduced ? '#E4E4E5' : '#D4AF37';
-  const platinum = '#E4E4E5';
-  const ash = '#8E8E93';
+  const gold = environment.isLuminanceReduced ? '#F1F2F6' : '#DFBE6A';
+  const platinum = '#F1F2F6';
+  const ash = '#9CA1B5';
   const eta = props.etaEndsAt !== null && props.etaEndsAt > Date.now() ? new Date(props.etaEndsAt) : null;
   const vehicleLine = [props.vehicle, props.plate].filter(Boolean).join(' · ');
 
