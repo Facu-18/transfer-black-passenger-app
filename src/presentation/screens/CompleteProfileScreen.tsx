@@ -3,7 +3,9 @@ import { FileText, Info, MapPin, Phone, User } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
-import type { DocumentType, Gender } from '@/infrastructure/interfaces/auth';
+import type { AuthUser, DocumentType, Gender } from '@/infrastructure/interfaces/auth';
+import { AccountEmailCard } from '@/presentation/components/AccountEmailCard';
+import { AccountPhoneSection } from '@/presentation/components/AccountPhoneSection';
 import { BirthDateField } from '@/presentation/components/BirthDateField';
 import { BrandLogo } from '@/presentation/components/BrandLogo';
 import { Screen } from '@/presentation/components/Screen';
@@ -14,7 +16,7 @@ import { useCompleteProfileForm } from '@/presentation/hooks/useCompleteProfileF
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
-import { ARGENTINE_MOBILE_PREFIX } from '@/presentation/utils/phone';
+import { ARGENTINE_MOBILE_PREFIX, toLocalArgentineNumber } from '@/presentation/utils/phone';
 
 interface Choice<T extends string> {
   label: string;
@@ -82,14 +84,20 @@ interface CompleteProfileScreenProps {
   footer?: ReactNode;
   /** Explica por que se interrumpio el pedido de viaje para pedir estos datos. */
   reason?: string;
-  /** Se llama despues de guardar bien, por ejemplo para volver al pedido de viaje en curso. */
-  onSaved?: () => void;
+  /**
+   * Se llama despues de guardar bien o de verificar el correo, con el perfil
+   * actualizado: el pedido de viaje se retoma solo si `profileComplete`.
+   */
+  onSaved?: (user: AuthUser) => void;
 }
 
 export function CompleteProfileScreen({ footer, reason, onSaved }: CompleteProfileScreenProps) {
   const profileComplete = useAuthStore((state) => state.user?.profileComplete ?? false);
+  const emailVerified = useAuthStore((state) => state.user?.emailVerified ?? false);
+  const phoneVerified = useAuthStore((state) => state.user?.phoneVerified ?? false);
   const { form, submit, wasSaved } = useCompleteProfileForm({ onSaved });
   const { control, formState: { errors, isSubmitting } } = form;
+  const typedPhone = form.watch('phone');
 
   return (
     <Screen scrollable contentClassName="gap-7">
@@ -99,7 +107,7 @@ export function CompleteProfileScreen({ footer, reason, onSaved }: CompleteProfi
         <Typography tone="secondary" className="text-center">
           {profileComplete
             ? 'Mantén tus datos personales actualizados.'
-            : 'Completa estos datos para poder solicitar viajes. Tu foto de perfil es opcional.'}
+            : 'Completa estos datos y verificá tu correo para poder solicitar viajes. Tu foto de perfil es opcional.'}
         </Typography>
       </View>
 
@@ -111,6 +119,9 @@ export function CompleteProfileScreen({ footer, reason, onSaved }: CompleteProfi
           </Typography>
         </View>
       ) : null}
+
+      {/* Para pedir un viaje desde la app hace falta el correo verificado. */}
+      <AccountEmailCard onVerified={(user) => onSaved?.(user)} />
 
       <GlassSurface className="gap-4 rounded-2xl p-5">
         <Controller control={control} name="firstName" render={({ field: { onChange, onBlur, value } }) => (
@@ -126,8 +137,13 @@ export function CompleteProfileScreen({ footer, reason, onSaved }: CompleteProfi
         <Controller control={control} name="phone" render={({ field: { onChange, onBlur, value } }) => (
           <VIPTextInput label="Teléfono" icon={Phone} prefix={ARGENTINE_MOBILE_PREFIX} placeholder="351 555 0199" value={value}
             onChangeText={onChange} onBlur={onBlur} keyboardType="phone-pad" autoComplete="tel"
-            error={errors.phone?.message} editable={!isSubmitting} />
+            // Un celular verificado identifica a la cuenta: se cambia solo verificando el nuevo.
+            error={errors.phone?.message} editable={!isSubmitting && !phoneVerified} />
         )} />
+        <AccountPhoneSection
+          typedPhone={typedPhone}
+          onVerified={(phoneE164) => form.setValue('phone', toLocalArgentineNumber(phoneE164), { shouldValidate: true })}
+        />
 
         <Controller control={control} name="birthDate" render={({ field: { onChange, onBlur, value } }) => (
           <BirthDateField value={value} onChange={onChange} onBlur={onBlur}
@@ -163,7 +179,9 @@ export function CompleteProfileScreen({ footer, reason, onSaved }: CompleteProfi
 
         {wasSaved ? (
           <Typography tone="accent" className="text-center" accessibilityLiveRegion="polite">
-            Perfil actualizado correctamente.
+            {profileComplete || emailVerified
+              ? 'Perfil actualizado correctamente.'
+              : 'Datos guardados. Verificá tu correo para poder pedir viajes.'}
           </Typography>
         ) : null}
 

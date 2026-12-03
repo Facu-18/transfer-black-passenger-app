@@ -177,6 +177,12 @@ en un dispositivo. Las dependencias nativas se agregan **siempre** con `npx expo
   `SCHEDULED_TRIP_CANCEL_VIA_AGENCY` y hay que escribirle a la agencia (ella gestiona el reembolso si
   corresponde); un admin sí puede, por el mismo endpoint.
 
+- **Cuenta por celular o por correo:** `AuthUser.email` puede ser `null` (cuenta creada desde el QR de la
+  web exprés o por "Ingresar con mi celular"). La zona privada pide correo **o** celular verificado
+  (`hasVerifiedIdentity`), pero pedir un viaje exige el correo verificado: el backend lo cuenta en
+  `profile_complete`. El login de `/auth/login` no trae `phone_verified_at` (`phoneVerified` queda en
+  `false` hasta `GET /users/me`). Detalle en el README, "Una cuenta por persona".
+
 ## Estado y pendientes
 
 Terminado: registro, login, verificación por PIN, recuperación de contraseña (PIN por email), home

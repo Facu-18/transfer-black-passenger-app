@@ -6,8 +6,11 @@ export type DocumentType = 'DNI' | 'CUIL';
 
 export interface AuthUser {
   id: string;
-  email: string;
+  /** Null en una cuenta que entro con el celular y todavia no cargo su mail. */
+  email: string | null;
   emailVerified: boolean;
+  /** Celular confirmado por SMS: con el, el ingreso por celular y el QR entran a esta cuenta. */
+  phoneVerified: boolean;
   firstName: string | null;
   lastName: string | null;
   phone: string | null;

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { useSessionRestoreStore } from '@/presentation/store/useSessionRestoreStore';
 import { colors } from '@/presentation/theme/colors';
+import { hasVerifiedIdentity } from '@/presentation/utils/account-access';
 
 /**
  * Rutas sin sesión: selección de perfil, registro e inicio de sesión.
@@ -17,7 +18,7 @@ import { colors } from '@/presentation/theme/colors';
  */
 export default function PublicLayout() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const emailVerified = useAuthStore((state) => state.user?.emailVerified ?? false);
+  const verified = useAuthStore((state) => hasVerifiedIdentity(state.user));
 
   // Se lee una sola vez, sin quedar suscripto a los cambios: si siguiera
   // suscripto, limpiarlo mas abajo dispararia un segundo render con
@@ -35,7 +36,7 @@ export default function PublicLayout() {
   }, [resumeTripId]);
 
   if (isAuthenticated) {
-    if (!emailVerified) {
+    if (!verified) {
       return <Redirect href="/verify-email" />;
     }
 

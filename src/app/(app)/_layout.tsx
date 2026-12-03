@@ -6,6 +6,7 @@ import { usePushNotificationRegistration } from '@/presentation/hooks/usePushNot
 import { useTripNotificationNavigation } from '@/presentation/hooks/useTripNotificationNavigation';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
+import { hasVerifiedIdentity } from '@/presentation/utils/account-access';
 
 const PROFILE_REQUIRED_ROUTES = new Set(['/search', '/guest', '/pricing']);
 
@@ -13,15 +14,16 @@ const PROFILE_REQUIRED_ROUTES = new Set(['/search', '/guest', '/pricing']);
 const RETURN_KEY_BY_ROUTE: Record<string, string> = { '/search': 'search', '/guest': 'guest', '/pricing': 'pricing' };
 
 /**
- * Zona privada: solo con sesion y correo verificado. Sin sesion vuelve al
- * login; con el correo sin verificar, a la pantalla del PIN.
+ * Zona privada: solo con sesion y el correo o el celular verificado (ver
+ * `hasVerifiedIdentity`). Sin sesion vuelve al login; sin ninguno de los dos,
+ * a la pantalla del PIN del correo.
  */
 export default function AppLayout() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const emailVerified = useAuthStore((state) => state.user?.emailVerified ?? false);
+  const verified = useAuthStore((state) => hasVerifiedIdentity(state.user));
   const pathname = usePathname();
-  const { user, isLoading } = useCurrentUser(isAuthenticated && emailVerified);
-  usePushNotificationRegistration(isAuthenticated && emailVerified);
+  const { user, isLoading } = useCurrentUser(isAuthenticated && verified);
+  usePushNotificationRegistration(isAuthenticated && verified);
   // Solo con el perfil cargado: antes, la zona privada todavia puede redirigir al login.
   useTripNotificationNavigation(user !== null && !isLoading);
 
@@ -29,7 +31,7 @@ export default function AppLayout() {
     return <Redirect href="/login" />;
   }
 
-  if (!emailVerified) {
+  if (!verified) {
     return <Redirect href="/verify-email" />;
   }
 

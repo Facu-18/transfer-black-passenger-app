@@ -432,9 +432,29 @@ Las reglas de contraseña del formulario replican las del backend: 8 a 128 carac
 
 - El formulario solo exige contraseña no vacía, sin reglas de fortaleza: una cuenta creada antes de que cambiaran tiene que poder entrar.
 - Una cuenta sin rol `passenger` (conductor, administrador) no se guarda en el store y ve un aviso: esta app es solo para pasajeros.
-- Destino: `/home` si el correo está verificado, `/verify-email` si no.
+- Destino: `/home` si el correo o el celular están verificados (`hasVerifiedIdentity`), `/verify-email` si no.
 - "¿Olvidaste tu contraseña?" lleva a `/forgot-password`, precargando el correo si ya es válido.
 - Login y registro se enlazan entre sí con `router.replace`, para que ir y volver no apile pantallas.
+
+### Ingresar con mi celular (`/phone-login`)
+
+Para quien pidió viajes desde el QR de la web exprés (su cuenta no tiene contraseña) o se olvidó la suya. Código por SMS y sin contraseña: `POST /auth/phone/send` y `POST /auth/phone/verify` con `accepted_terms: false`, así **el login nunca crea cuentas**. Entra a la cuenta que tiene ese celular **verificado**, con sus viajes.
+
+| Respuesta | Qué muestra |
+|---|---|
+| 400 `TERMS_NOT_ACCEPTED` | No hay cuenta con ese celular: "Creá tu cuenta para empezar" |
+| 409 `PHONE_BELONGS_TO_NON_PASSENGER` / 403 `ACCOUNT_NOT_ACTIVE` | Aviso; no se abre sesión |
+| `VERIFICATION_CODE_*` | Los mismos mensajes que el PIN del correo |
+| 429 `RATE_LIMIT_EXCEEDED` | Cuenta regresiva; el reenvío espera 60 s (`PHONE_OTP_RESEND_COOLDOWN_SECONDS`) |
+
+El flujo (pedir, validar, reenviar, cambiar número) vive en `useSmsCode` y la vista en `SmsCodeVerification`; los comparte la verificación del celular de "Mi cuenta".
+
+### Una cuenta por persona: correo y celular
+
+- **Entrar a la app** pide el correo **o** el celular verificado (`hasVerifiedIdentity`, en los dos layouts). Quien entró con el celular usa la app sin correo.
+- **Pedir un viaje** pide el **correo verificado, siempre**: el backend lo incluye en `profile_complete` (y responde `PROFILE_INCOMPLETE` con `missing_fields` `email` / `email_verified`). El guard de `(app)/_layout.tsx` lleva a `/complete-profile`, donde `AccountEmailCard` carga el correo (`POST /users/me/email`) y confirma el PIN (`POST /auth/verify-email`). Con el perfil completo vuelve al pedido; si falta algo, se queda ahí.
+- **Celular de la cuenta** (`AccountPhoneSection`): sin verificar se edita como siempre y se puede verificar por SMS (opcional, `POST /users/me/phone/send|verify`). Verificado, el campo queda fijo: el backend rechaza cambiarlo por `PATCH /users/me` (`PHONE_CHANGE_REQUIRES_VERIFICATION`) y "Cambiar celular" confirma el nuevo por SMS.
+- **No se fusionan cuentas:** un correo de otra cuenta responde `EMAIL_ALREADY_EXISTS` ("ingresá con tu mail y contraseña") y un celular verificado en otra, `PHONE_ALREADY_REGISTERED` ("ingresá con tu celular").
 
 ### Verificación de correo (PIN)
 

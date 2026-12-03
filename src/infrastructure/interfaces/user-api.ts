@@ -5,12 +5,13 @@ import type { DocumentType, Gender } from './auth';
 
 export interface CurrentUserResponse {
   id: string;
-  email: string;
+  email: string | null;
   email_verified_at: string | null;
   status: 'active' | 'blocked' | 'deleted';
   first_name: string | null;
   last_name: string | null;
   phone_number: string | null;
+  phone_verified_at: string | null;
   avatar_url: string | null;
   birth_date: string | null;
   age: number | null;
@@ -22,6 +23,17 @@ export interface CurrentUserResponse {
   rating_count: number;
   profile_complete: boolean;
   roles: UserRoleResponse[];
+}
+
+/** `POST /users/me/email`: carga el mail de la cuenta y manda el PIN. */
+export interface SetEmailRequest {
+  email: string;
+}
+
+/** `POST /users/me/phone/verify`: deja el celular verificado en la cuenta. */
+export interface VerifyAccountPhoneRequest {
+  phone: string;
+  code: string;
 }
 
 /** Cuerpo de `PATCH /users/me`: parcial, `null` borra el valor. */

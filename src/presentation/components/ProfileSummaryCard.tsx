@@ -5,6 +5,7 @@ import type { AuthUser } from '@/infrastructure/interfaces/auth';
 import { colors } from '@/presentation/theme/colors';
 
 import { Typography } from './Typography';
+import { ARGENTINE_MOBILE_PREFIX, toLocalArgentineNumber } from '@/presentation/utils/phone';
 
 interface ProfileSummaryCardProps {
   user: AuthUser;
@@ -58,7 +59,10 @@ export function ProfileSummaryCard({ user, onEdit, onEditAvatar, isUpdatingAvata
         <View className="flex-1 gap-2">
           <View className="gap-0.5">
             <Typography variant="h3" numberOfLines={1}>{fullName}</Typography>
-            <Typography variant="caption" tone="secondary" numberOfLines={1}>{user.email}</Typography>
+            {/* Una cuenta que entro con el celular no tiene correo hasta que lo carga. */}
+            <Typography variant="caption" tone="secondary" numberOfLines={1}>
+              {user.email ?? (user.phone ? `${ARGENTINE_MOBILE_PREFIX} ${toLocalArgentineNumber(user.phone)}` : 'Sin correo')}
+            </Typography>
           </View>
           <View className="flex-row items-center gap-1.5">
             <Star size={16} color={colors.gold} fill={user.ratingCount > 0 ? colors.gold : 'transparent'} />
