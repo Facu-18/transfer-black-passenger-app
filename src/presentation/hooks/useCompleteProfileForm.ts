@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { updateCurrentUserAction } from '@/core/actions/update-current-user.action';
+import type { AuthUser } from '@/infrastructure/interfaces/auth';
 import { ApiRequestError } from '@/core/api/api-request-error';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { getApiErrorMessage } from '@/presentation/utils/api-error-message';
@@ -37,8 +38,8 @@ const completeProfileSchema = z
   });
 
 interface UseCompleteProfileFormOptions {
-  /** Se llama despues de guardar bien, por ejemplo para volver al pedido de viaje en curso. */
-  onSaved?: () => void;
+  /** Se llama despues de guardar bien, con el perfil actualizado (`profileComplete` incluido). */
+  onSaved?: (user: AuthUser) => void;
 }
 
 export function useCompleteProfileForm({ onSaved }: UseCompleteProfileFormOptions = {}) {
@@ -77,7 +78,7 @@ export function useCompleteProfileForm({ onSaved }: UseCompleteProfileFormOption
 
       setUser(updatedUser);
       setWasSaved(true);
-      onSaved?.();
+      onSaved?.(updatedUser);
     } catch (error: unknown) {
       if (error instanceof ApiRequestError && error.status === 401) {
         handleExpiredSession();

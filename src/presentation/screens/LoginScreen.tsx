@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Lock, Mail, ShieldCheck } from 'lucide-react-native';
+import { Lock, Mail, ShieldCheck, Smartphone } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
@@ -131,6 +131,18 @@ export function LoginScreen() {
             className="mt-2"
           />
         </GlassSurface>
+
+        {/* Para quien pidio viajes desde el QR (sin contrasena) o la olvido: codigo por SMS. */}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/phone-login')}
+          className="min-h-12 flex-row items-center justify-center gap-2 rounded-2xl border border-gold/40 bg-gold/10 px-4 active:opacity-80"
+        >
+          <Smartphone size={18} color={colors.gold} />
+          <Typography weight="semibold" tone="accent">
+            Ingresar con mi celular
+          </Typography>
+        </Pressable>
 
         <View className="gap-6">
           <View className="flex-row flex-wrap items-center justify-center gap-1">

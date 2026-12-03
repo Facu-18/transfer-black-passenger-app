@@ -5,8 +5,10 @@ export type UserRoleResponse = 'passenger' | 'driver' | 'admin';
 
 export interface AuthProfileResponse {
   id: string;
-  email: string;
+  email: string | null;
   email_verified_at: string | null;
+  /** Solo lo trae el ingreso por celular (`POST /auth/phone/verify`). */
+  phone_verified_at?: string | null;
   status: string;
   first_name: string | null;
   last_name: string | null;
@@ -27,6 +29,29 @@ export interface AuthTokensResponse {
 export interface RegisterPassengerRequest {
   email: string;
   password: string;
+}
+
+/** `POST /auth/phone/send` y `POST /users/me/phone/send`. */
+export interface PhoneSendRequest {
+  phone: string;
+}
+
+export interface PhoneSendResponse {
+  sent: boolean;
+  phone_e164: string;
+  channel: string;
+  /** Segundos de vida del codigo. */
+  expires_in: number;
+}
+
+/**
+ * `POST /auth/phone/verify`. Desde el login nunca se aceptan terminos: sin
+ * cuenta para ese celular responde 400 `TERMS_NOT_ACCEPTED` y no crea nada.
+ */
+export interface PhoneSignInRequest {
+  phone: string;
+  code: string;
+  accepted_terms: false;
 }
 
 export interface LoginRequest {

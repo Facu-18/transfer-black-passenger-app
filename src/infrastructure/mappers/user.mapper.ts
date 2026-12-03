@@ -7,6 +7,7 @@ export const UserMapper = {
       id: user.id,
       email: user.email,
       emailVerified: user.email_verified_at !== null,
+      phoneVerified: user.phone_verified_at !== null,
       firstName: user.first_name,
       lastName: user.last_name,
       phone: user.phone_number,

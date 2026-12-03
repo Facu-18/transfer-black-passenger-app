@@ -7,6 +7,7 @@ export const AuthMapper = {
       id: profile.id,
       email: profile.email,
       emailVerified: profile.email_verified_at !== null,
+      phoneVerified: profile.phone_verified_at != null,
       firstName: profile.first_name,
       lastName: profile.last_name,
       phone: profile.phone_e164,

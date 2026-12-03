@@ -17,8 +17,10 @@ function isReturnKey(value: string | undefined): value is ReturnKey {
 
 /**
  * Se llega aca cuando el perfil esta incompleto y se intenta pedir un viaje
- * (ver `(app)/_layout.tsx`). Guardar los datos retoma el pedido donde
- * quedo: origen, destino e invitado siguen en `useTripStore`.
+ * (ver `(app)/_layout.tsx`): faltan datos o el correo verificado. Cuando el
+ * perfil queda completo (al guardar o al verificar el correo) se retoma el
+ * pedido donde quedo: origen, destino e invitado siguen en `useTripStore`.
+ * Mientras falte algo se queda aca: volver al pedido lo traeria de nuevo.
  */
 export default function CompleteProfileRoute() {
   const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
@@ -26,7 +28,10 @@ export default function CompleteProfileRoute() {
   return (
     <CompleteProfileScreen
       reason="Completá tus datos para pedir tu primer viaje."
-      onSaved={() => {
+      onSaved={(user) => {
+        if (!user.profileComplete) {
+          return;
+        }
         if (isReturnKey(returnTo)) {
           router.replace(RETURN_ROUTES[returnTo]);
         } else {
