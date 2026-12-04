@@ -299,7 +299,7 @@ retiro), `prepaid_at` (si ya se acreditó el cobro por adelantado) y, mientras s
 - **Hoy hay una sola categoría, "Prioridad"** (`prioridad`): `essential` y `comfort` están desactivadas en el backend (no borradas, porque el historial las referencia) y la cotización solo devuelve las activas. La pantalla no tiene nada fijo por categoría: si el backend vuelve a ofrecer varias, se muestran solas, y el cartel "Recomendado" aparece solo cuando hay más de una.
 - **Otros servicios por WhatsApp** (Grúa, Colectivo, Flete, Otros): viven solo en el front (`presentation/utils/whatsapp-services.ts`), no se cotizan ni crean viaje. Al tocar uno se elige la línea (351 926-0326 o 351 590-1798) y se abre `wa.me` con el servicio, el origen y el destino ya escritos; el equipo coordina el resto por fuera de la app. Se muestran también si la cotización falla.
 
-`POST /rides/{tripId}/confirm` espera `{ fare_quote_id, payment: { type } }` y el header **`Idempotency-Key`** (UUID v4 de `expo-crypto`). La clave se genera una vez por borrador y se renueva si hay que recotizar o si cambia algo que forma parte del cuerpo que hashea el backend para la idempotencia (el invitado, el PIN de abordaje o el medio de pago): reintentar con el mismo cuerpo no cobra dos veces, pero cambiarlo con la clave vieja devolvería la respuesta del intento anterior.
+`POST /rides/{tripId}/confirm` espera `{ fare_quote_id, payment: { type } }` y el header **`Idempotency-Key`** (UUID v4 de `expo-crypto`). La clave se genera una vez por borrador y se renueva si hay que recotizar o si cambia algo que forma parte del cuerpo que hashea el backend para la idempotencia (el invitado o el medio de pago): reintentar con el mismo cuerpo no cobra dos veces, pero cambiarlo con la clave vieja devolvería la respuesta del intento anterior.
 
 | Medio de pago | `payment.type` | Qué pasa |
 |---|---|---|
@@ -387,7 +387,7 @@ La pestaña "Viajes" (`(app)/(tabs)/activity.tsx`, ruta `/activity`) es `TripHis
 
 ## Eliminar la cuenta
 
-"Mi cuenta" → "Eliminar mi cuenta" (`DeleteAccountScreen`, hook `useDeleteAccount`, ruta `/delete-account`) explica las consecuencias (se borran los datos personales; los viajes y comprobantes se conservan anonimizados por obligación contable; no se puede deshacer), pide la contraseña y confirma con una alerta destructiva antes de llamar a `DELETE /users/me` con `{ password }`.
+"Mi cuenta" → Ajustes → "Eliminar mi cuenta" (`DeleteAccountScreen`, hook `useDeleteAccount`, ruta `/delete-account`) explica las consecuencias (se borran los datos personales; los viajes y comprobantes se conservan anonimizados por obligación contable; no se puede deshacer), pide la contraseña y confirma con una alerta destructiva antes de llamar a `DELETE /users/me` con `{ password }`.
 
 - **No es un borrado físico**: el backend anonimiza la cuenta. Errores propios: `INVALID_PASSWORD` (401/403), `ACCOUNT_HAS_ACTIVE_TRIP` y `ACCOUNT_HAS_UPCOMING_RESERVATION` (409, con un mensaje propio cada uno); cualquier otro cae al genérico de `getApiErrorMessage`.
 - **Éxito**: el backend ya revocó la sesión y el dispositivo push; la app solo limpia lo local (revoca el dispositivo push si falla no bloquea, `clearSession()`, `resetTrip()`, reset de notificaciones) y vuelve a `/login` con un aviso de confirmación.
@@ -415,6 +415,11 @@ Con la app abierta, un access token vencido mientras está en segundo plano se r
 
 ### Registro de pasajero
 
+En pasos, con `StepProgress` arriba ("Paso N de 3"): **1 Tus datos** (nombre y celular), **2 Tu acceso**
+(correo, contraseña y términos; acá se crea la cuenta) y **3 Verificá tu correo**, que es `/verify-email`
+con `?step=3` (la misma barra; sin el parámetro, como después de un login, no la muestra). "Continuar"
+valida solo los campos del paso (`form.trigger`), y volver al paso 1 no pierde lo escrito.
+
 La ruta real es `POST /auth/register` (no `/auth/register/passenger`), y solo acepta `email` y `password`: cualquier otro campo es un 400. Por eso `registerPassengerAction` hace dos solicitudes:
 
 1. `POST /auth/register` → cuenta, perfil y tokens.
@@ -424,7 +429,7 @@ Si falla solo el paso 2, la cuenta ya existe y la sesión es válida: se sigue i
 
 Las reglas de contraseña del formulario replican las del backend: 8 a 128 caracteres, con minúscula, mayúscula y número.
 
-"Términos de Servicio" y "Política de Privacidad" (acá y en "Mi cuenta" → "Legales") abren esas páginas del panel con `expo-web-browser` (`WebBrowser.openBrowserAsync`); las URLs están en `presentation/utils/legal-links.ts` (`TERMS_URL`, `PRIVACY_URL`), overrideables por `EXPO_PUBLIC_TERMS_URL` / `EXPO_PUBLIC_PRIVACY_URL`.
+"Términos de Servicio" y "Política de Privacidad" (acá y en "Mi cuenta" → Ajustes → "Legales") abren esas páginas del panel con `expo-web-browser` (`WebBrowser.openBrowserAsync`); las URLs están en `presentation/utils/legal-links.ts` (`TERMS_URL`, `PRIVACY_URL`), overrideables por `EXPO_PUBLIC_TERMS_URL` / `EXPO_PUBLIC_PRIVACY_URL`.
 
 ### Inicio de sesión
 
@@ -471,6 +476,18 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
 - Las cajas son `react-native-otp-entry` (`OtpCodeInput`): foco automático, avance y pegado. Recibe estilos como objetos en `theme`, no `className`, por eso usa la paleta de `colors.js` y la familia `Montserrat_700Bold`. Se envía solo al completar el sexto dígito; el botón "Validar Identidad" queda para reintentar.
 - No usa `blurOnFilled` ni se deshabilita mientras valida: en Android el teclado no vuelve a abrirse con `focus()` después de un blur o de un input deshabilitado.
 - **Reenviar código**: `POST /auth/resend-verification` (202). El contador (`useCountdown`, 45 s) arranca al montar la pantalla y se reinicia con cada reenvío; coincide con el cooldown del backend. Si igual responde 429 `VERIFICATION_RECENTLY_SENT`, el contador toma `details.retry_in_seconds`. Un 409 `EMAIL_ALREADY_VERIFIED` lleva directo a `/home`.
+
+### Mi cuenta, Ajustes y PIN de abordaje
+
+- **Mi cuenta** (`AccountScreen`): el perfil sin tarjeta (foto, nombre, correo o celular, calificación) y un menú
+  corto (`MenuRow`/`MenuGroup`): datos personales, PIN de abordaje, Transfer Black Empresas y Ayuda. El
+  engranaje abre **Ajustes** (`/settings`): notificaciones, Términos, Privacidad, cerrar sesión
+  (`useLogout`) y eliminar la cuenta.
+- **PIN de abordaje** (`/boarding-pin`): como en Uber, es **fijo por cuenta**. Se activa con
+  `PATCH /users/me { boarding_pin_enabled }`; la primera vez el backend genera el PIN y no cambia más
+  (desactivarlo lo conserva). Activado, cada viaje lo exige: el backend lo copia al viaje al confirmar, así que
+  la pantalla de pedir viaje ya no tiene interruptor ni manda `require_pin`. El viaje activo lo sigue
+  mostrando (`BoardingPinCard`). Un viaje para un invitado usa uno al azar, para no compartir el fijo.
 
 ### Recuperación de contraseña (PIN por email)
 

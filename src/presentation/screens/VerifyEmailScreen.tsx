@@ -1,9 +1,10 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, ShieldCheck } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { OtpCodeInput } from '@/presentation/components/OtpCodeInput';
 import { Screen } from '@/presentation/components/Screen';
+import { REGISTER_STEPS, StepProgress } from '@/presentation/components/StepProgress';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
 import { VERIFICATION_CODE_LENGTH, useVerifyEmail } from '@/presentation/hooks/useVerifyEmail';
@@ -19,6 +20,9 @@ function formatCountdown(totalSeconds: number): string {
 
 export function VerifyEmailScreen() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  // Desde el registro es el ultimo paso del alta: se muestra la misma barra.
+  const { step } = useLocalSearchParams<{ step?: string }>();
+  const fromRegister = step === '3';
   const {
     email,
     otpRef,
@@ -51,6 +55,8 @@ export function VerifyEmailScreen() {
       >
         <ChevronLeft size={22} color={colors.platinum} />
       </Pressable>
+
+      {fromRegister ? <StepProgress current={3} steps={REGISTER_STEPS} /> : null}
 
       <View className="items-center gap-6">
         <View className="h-24 w-24 items-center justify-center rounded-full border border-gold/40 bg-gold/10">
