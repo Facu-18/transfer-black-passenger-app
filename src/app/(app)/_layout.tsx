@@ -70,6 +70,10 @@ export default function AppLayout() {
       <Stack.Screen name="complete-profile" />
       {/* "Mi cuenta" → "Eliminar mi cuenta": explica las consecuencias y pide la contraseña. */}
       <Stack.Screen name="delete-account" />
+      {/* Desde "Mi cuenta": notificaciones, legales, eliminar la cuenta y cerrar sesion. */}
+      <Stack.Screen name="settings" />
+      {/* Desde "Mi cuenta": el PIN de abordaje fijo de la cuenta. */}
+      <Stack.Screen name="boarding-pin" />
       <Stack.Screen name="transfer-black-empresas" />
       <Stack.Screen name="search" />
       {/* "Elegir en el mapa" desde la busqueda: el destino se fija moviendo el mapa. */}

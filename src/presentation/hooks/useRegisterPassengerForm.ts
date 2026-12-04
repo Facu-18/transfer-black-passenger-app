@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -40,8 +41,15 @@ function splitFullName(fullName: string): { firstName: string; lastName: string 
   return { firstName, lastName: rest.length > 0 ? rest.join(' ') : null };
 }
 
+/** Campos de cada paso del formulario; el tercero (verificar el correo) es otra pantalla. */
+const STEP_FIELDS = {
+  1: ['fullName', 'phone'],
+  2: ['email', 'password', 'acceptedTerms'],
+} as const;
+
 export function useRegisterPassengerForm() {
   const setSession = useAuthStore((state) => state.setSession);
+  const [step, setStep] = useState<1 | 2>(1);
 
   const form = useForm({
     resolver: zodResolver(registerPassengerSchema),
@@ -59,7 +67,8 @@ export function useRegisterPassengerForm() {
       });
 
       await setSession(session, user);
-      router.replace('/verify-email');
+      // El PIN del correo es el paso 3 del alta: la pantalla muestra la misma barra.
+      router.replace({ pathname: '/verify-email', params: { step: '3' } });
     } catch (error) {
       if (error instanceof ApiRequestError && error.status === 409) {
         form.setError('email', { message: 'Este correo ya tiene una cuenta. Inicia sesión.' }, { shouldFocus: true });
@@ -72,5 +81,17 @@ export function useRegisterPassengerForm() {
     }
   });
 
-  return { form, submit };
+  /** Paso 1 -> 2: valida solo los campos del paso, sin mostrar errores del siguiente. */
+  const next = async () => {
+    if (await form.trigger([...STEP_FIELDS[1]], { shouldFocus: true })) {
+      setStep(2);
+    }
+  };
+
+  const back = () => {
+    form.clearErrors();
+    setStep(1);
+  };
+
+  return { form, submit, step, next, back };
 }

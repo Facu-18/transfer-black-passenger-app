@@ -22,6 +22,8 @@ export interface CurrentUserResponse {
   rating_average: number;
   rating_count: number;
   profile_complete: boolean;
+  boarding_pin_enabled?: boolean;
+  boarding_pin?: string | null;
   roles: UserRoleResponse[];
 }
 
@@ -47,6 +49,8 @@ export interface UpdateCurrentUserRequest {
   document_type?: DocumentType | null;
   document_number?: string | null;
   address_text?: string | null;
+  /** Activa o desactiva el PIN de abordaje fijo; la primera vez el backend lo genera. */
+  boarding_pin_enabled?: boolean;
 }
 
 /** Cuerpo de `DELETE /users/me`: pide la contraseña para confirmar. */

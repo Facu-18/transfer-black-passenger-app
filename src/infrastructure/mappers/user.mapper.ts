@@ -20,6 +20,9 @@ export const UserMapper = {
       ratingAverage: user.rating_average,
       ratingCount: user.rating_count,
       profileComplete: user.profile_complete,
+      // Opcionales: un backend anterior al PIN fijo no los manda.
+      boardingPinEnabled: user.boarding_pin_enabled ?? false,
+      boardingPin: user.boarding_pin ?? null,
       roles: user.roles,
     };
   },
