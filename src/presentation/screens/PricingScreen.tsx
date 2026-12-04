@@ -4,7 +4,6 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 
 import { GuestPassengerChip } from '@/presentation/components/GuestPassengerChip';
-import { BoardingPinToggle } from '@/presentation/components/BoardingPinToggle';
 import { PaymentMethodPills, type CorporatePaymentOption } from '@/presentation/components/PaymentMethodPills';
 import { RoutePreviewMap } from '@/presentation/components/RoutePreviewMap';
 import { SecondaryButton } from '@/presentation/components/SecondaryButton';
@@ -44,7 +43,7 @@ export function PricingScreen() {
   const clearGuestPassenger = useTripStore((state) => state.clearGuestPassenger);
 
   const { quote, selectedFare, selectFare, isLoading, error, retry, hasTrip, isRateLimited, isStale, toast } = useRideQuote();
-  const { paymentOption, setPaymentOption, requirePin, setRequirePin, confirm, isConfirming } = useConfirmRide({
+  const { paymentOption, setPaymentOption, confirm, isConfirming } = useConfirmRide({
     // Una cotizacion vieja no se confirma: su borrador es del viaje anterior.
     quote: isStale ? null : quote,
     selectedFare: isStale ? null : selectedFare,
@@ -198,8 +197,6 @@ export function PricingScreen() {
               corporateOption={corporateOption}
               onChange={setPaymentOption}
             />
-
-            <BoardingPinToggle value={requirePin} disabled={isConfirming || isStale} onChange={setRequirePin} />
 
             <Pressable
               accessibilityRole="button"

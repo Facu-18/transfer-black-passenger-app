@@ -23,6 +23,10 @@ export interface AuthUser {
   ratingAverage: number;
   ratingCount: number;
   profileComplete: boolean;
+  /** El pasajero exige su PIN de abordaje fijo en cada viaje. */
+  boardingPinEnabled: boolean;
+  /** PIN fijo de la cuenta (4 digitos); null hasta activarlo la primera vez. */
+  boardingPin: string | null;
   roles: UserRole[];
 }
 

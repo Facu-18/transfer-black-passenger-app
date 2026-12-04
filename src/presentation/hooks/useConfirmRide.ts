@@ -30,7 +30,6 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
   const [paymentOption, setPaymentOption] = useState<PaymentOption>(() => toPaymentOption(preferredPaymentMethod));
   // Lo que viaja al backend: "Tarjeta" y "Mercado Pago" son el mismo `account_money`.
   const paymentMethod = toPaymentMethod(paymentOption);
-  const [requirePin, setRequirePin] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const guestPassenger = useTripStore((state) => state.guestPassenger);
   const setPendingCheckout = useTripStore((state) => state.setPendingCheckout);
@@ -73,17 +72,6 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
     }
   }, [guestPassenger]);
 
-  // El PIN forma parte del hash idempotente del backend. Si cambia, la siguiente
-  // confirmacion necesita una clave nueva para no parecer un payload reutilizado.
-  const keyOwnerRequirePin = useRef(requirePin);
-
-  useEffect(() => {
-    if (keyOwnerRequirePin.current !== requirePin) {
-      keyOwnerRequirePin.current = requirePin;
-      idempotencyKey.current = newIdempotencyKey();
-    }
-  }, [requirePin]);
-
   // El medio de pago tambien es parte del cuerpo que hashea el backend para la
   // idempotencia: cambiarlo sin renovar la clave devolveria el intento anterior.
   const keyOwnerPaymentMethod = useRef(paymentMethod);
@@ -124,7 +112,6 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
         paymentMethod,
         idempotencyKey: idempotencyKey.current,
         guestPassenger,
-        requirePin,
       });
 
       // El remanente del mes cambio: se descarta el cache para que la proxima
@@ -193,5 +180,5 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
     }
   };
 
-  return { paymentOption, setPaymentOption, requirePin, setRequirePin, confirm, isConfirming };
+  return { paymentOption, setPaymentOption, confirm, isConfirming };
 }

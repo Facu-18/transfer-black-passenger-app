@@ -12,8 +12,6 @@ export interface ConfirmRideInput {
   idempotencyKey: string;
   /** Con invitado cargado, el viaje se confirma para un tercero; el titular queda como coordinador. */
   guestPassenger?: GuestPassenger | null;
-  /** Exige que el conductor valide un PIN de cuatro digitos antes de iniciar. */
-  requirePin: boolean;
 }
 
 /**
@@ -31,8 +29,8 @@ export async function confirmRideAction(input: ConfirmRideInput): Promise<Confir
   const body: ConfirmTripRequest = {
     fare_quote_id: input.fareQuoteId,
     payment: { type: input.paymentMethod },
-    // Se omite en `false` para conservar compatibilidad con backends anteriores.
-    ...(input.requirePin ? { require_pin: true } : {}),
+    // Sin `require_pin`: el PIN de abordaje es una preferencia de la cuenta
+    // (`boarding_pin_enabled` en /users/me) y el backend lo aplica solo.
   };
 
   if (input.guestPassenger) {
