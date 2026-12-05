@@ -328,7 +328,7 @@ export function ActiveTripScreen() {
               etaMinutes={eta.minutes}
               distanceKm={eta.distanceKm}
               isCancelling={isCancelling}
-              onCancel={() => void requestCancel('driver')}
+              onCancel={() => void requestCancel(view === 'arrived' ? 'arrived' : 'driver')}
               unreadChatCount={unreadChatCount}
             />
           ) : onBoard && trip ? (

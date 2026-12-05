@@ -12,8 +12,11 @@ export const CancellationMapper = {
   toPreview(response: CancellationPreviewResponse): CancellationPreview {
     return {
       cancellable: response.cancellable,
+      policyCode: response.policy_code ?? null,
       penalty: toMoneyItem(response.penalty_amount, response.currency),
       refund: toMoneyItem(response.refund_amount, response.currency),
+      debt: toMoneyItem(response.debt_amount, response.currency),
+      companyCharge: toMoneyItem(response.company_charge_amount, response.currency),
       refundKind: response.refund_kind,
       refundMode: response.refund_mode,
       autoRefundWindowEndsAt: response.auto_refund_window_ends_at ? new Date(response.auto_refund_window_ends_at) : null,
@@ -27,7 +30,10 @@ export const CancellationMapper = {
     }
 
     return {
+      penalty: toMoneyItem(cancellation.penalty_amount, currency),
       refund: toMoneyItem(cancellation.refund_amount, currency),
+      debt: toMoneyItem(cancellation.debt_amount, currency),
+      companyCharge: toMoneyItem(cancellation.company_charge_amount, currency),
       refundKind: cancellation.refund_kind,
       refundMode: cancellation.refund_mode,
     };

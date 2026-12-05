@@ -33,6 +33,8 @@ export interface RideQuote {
   expiresAt: Date;
   route: QuotedRoute;
   options: FareOption[];
+  /** Deuda de una cancelacion anterior; se suma si se paga en efectivo o Mercado Pago. `null` sin deuda. */
+  pendingDebt: FareBreakdownItem | null;
 }
 
 /** Datos del invitado que carga el titular para pedir un viaje para un tercero. */
@@ -250,8 +252,14 @@ export interface TripRefund {
 /** Vista previa de la politica de cancelacion (`GET /rides/{tripId}/cancellation-preview`), sin ejecutarla. */
 export interface CancellationPreview {
   cancellable: boolean;
+  /** `driver_arrived_penalty` cuando el chofer ya llego; `null` con un backend que no lo manda. */
+  policyCode: string | null;
   penalty: FareBreakdownItem;
   refund: FareBreakdownItem;
+  /** Penalidad que queda como deuda (viaje en efectivo): se suma al proximo viaje. */
+  debt: FareBreakdownItem;
+  /** Penalidad que se le cobra a la empresa (viaje corporativo). */
+  companyCharge: FareBreakdownItem;
   refundKind: RefundKind;
   refundMode: RefundMode;
   /** Fin de la ventana de reembolso automatico; `null` sin pago acreditado todavia. */
@@ -260,7 +268,10 @@ export interface CancellationPreview {
 
 /** Como quedo la cancelacion recien hecha (respuesta de `POST /rides/{tripId}/cancel`). */
 export interface CancellationResult {
+  penalty: FareBreakdownItem;
   refund: FareBreakdownItem;
+  debt: FareBreakdownItem;
+  companyCharge: FareBreakdownItem;
   refundKind: RefundKind;
   refundMode: RefundMode;
 }
