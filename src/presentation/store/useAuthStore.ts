@@ -8,6 +8,7 @@ import { setSentryUser } from '@/core/monitoring/sentry';
 import type { AuthSession, AuthUser } from '@/infrastructure/interfaces/auth';
 import { refreshTokenStorage } from '@/infrastructure/storage/refresh-token-storage';
 import { invalidateCorporateEligibility } from '@/presentation/hooks/useCorporateEligibility';
+import { usePromotionsStore } from '@/presentation/store/usePromotionsStore';
 
 interface AuthState {
   /** Solo en memoria: se pierde al cerrar la app, a proposito. */
@@ -84,6 +85,8 @@ export const useAuthStore = create<AuthState>()((set) => ({
       // El proximo usuario en este dispositivo no puede heredar el vinculo
       // corporativo del anterior desde el cache compartido.
       invalidateCorporateEligibility();
+      // Los cupones emitidos son de esta cuenta: no quedan en memoria para la siguiente.
+      usePromotionsStore.getState().reset();
       setSentryUser(null);
     }
   },

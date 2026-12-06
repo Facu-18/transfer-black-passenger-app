@@ -1,5 +1,5 @@
 import type { Tabs } from 'expo-router';
-import { History, LayoutGrid, Navigation, User, type LucideIcon } from 'lucide-react-native';
+import { Gift, History, LayoutGrid, Navigation, User, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { cancelAnimation, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -16,6 +16,7 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>
 const TAB_ICONS: Record<string, LucideIcon> = {
   home: Navigation,
   services: LayoutGrid,
+  benefits: Gift,
   activity: History,
   account: User,
 };
@@ -94,7 +95,15 @@ export function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) 
               className="flex-1 items-center gap-1.5 rounded-2xl py-2.5 active:opacity-70"
             >
               <Icon size={20} color={focused ? colors.gold : colors.ash} />
-              <Typography variant="caption" weight={focused ? 'semibold' : 'medium'} tone={focused ? 'accent' : 'secondary'}>
+              {/* Con cinco pestañas el texto va justo en un teléfono chico: una línea, achicándose si hace falta. */}
+              <Typography
+                variant="caption"
+                weight={focused ? 'semibold' : 'medium'}
+                tone={focused ? 'accent' : 'secondary'}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+              >
                 {label}
               </Typography>
             </Pressable>

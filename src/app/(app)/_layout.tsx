@@ -72,6 +72,9 @@ export default function AppLayout() {
       <Stack.Screen name="delete-account" />
       {/* Desde "Mi cuenta": notificaciones, legales, eliminar la cuenta y cerrar sesion. */}
       <Stack.Screen name="settings" />
+      {/* Beneficios: detalle de una promocion y el cupon emitido (codigo + QR). */}
+      <Stack.Screen name="benefits/[promotionId]" />
+      <Stack.Screen name="voucher/[voucherId]" />
       {/* Desde "Mi cuenta": el PIN de abordaje fijo de la cuenta. */}
       <Stack.Screen name="boarding-pin" />
       <Stack.Screen name="transfer-black-empresas" />
