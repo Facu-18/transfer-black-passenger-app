@@ -49,13 +49,17 @@ const CANCEL_CONFIRMATION_BASE: Record<CancelStage, string> = {
   reserved: 'Vas a cancelar este viaje reservado.',
 };
 
+/** Primeros minutos desde que llego el chofer (`free_arrival_grace`): todavia es gratis. */
+const ARRIVAL_GRACE_TEXT =
+  'Tu chofer acaba de llegar. Si cancelás ahora no tiene cargo; en unos minutos se aplica una penalidad.';
+
 /**
  * Sin vista previa no se sabe si hay cargo. Con el chofer en camino o ya en el
  * punto de retiro puede haberlo: se avisa en vez de callarlo.
  */
 const NO_PREVIEW_WARNING: Partial<Record<CancelStage, string>> = {
   driver: 'No pudimos consultar si cancelar tiene un cargo en este momento.',
-  arrived: 'No pudimos consultar el cargo exacto: como tu chofer ya llegó, se va a aplicar una penalidad.',
+  arrived: 'No pudimos consultar el cargo exacto: como tu chofer ya llegó, puede aplicarse una penalidad.',
   reserved: 'No pudimos consultar si cancelar tiene un cargo.',
 };
 
@@ -83,9 +87,12 @@ export function buildCancelConfirmationMessage(stage: CancelStage, preview: Canc
     return warning ? `${CANCEL_CONFIRMATION_BASE[stage]} ${warning}` : CANCEL_CONFIRMATION_BASE[stage];
   }
 
-  // El backend sabe mejor que la pantalla si el chofer ya llego (pudo llegar recien).
-  const effectiveStage = preview.policyCode === 'driver_arrived_penalty' ? 'arrived' : stage;
-  const lines = [CANCEL_CONFIRMATION_BASE[effectiveStage]];
+  // El backend sabe mejor que la pantalla si el chofer ya llego y si sigue la gracia.
+  const lines = [
+    preview.policyCode === 'free_arrival_grace'
+      ? ARRIVAL_GRACE_TEXT
+      : CANCEL_CONFIRMATION_BASE[preview.policyCode === 'driver_arrived_penalty' ? 'arrived' : stage],
+  ];
 
   if (preview.penalty.amount > 0) {
     lines.push(`Se aplica una penalidad de ${preview.penalty.formattedAmount}.`);
