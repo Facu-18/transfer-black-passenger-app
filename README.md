@@ -387,6 +387,16 @@ La pestaña "Viajes" (`(app)/(tabs)/activity.tsx`, ruta `/activity`) es `TripHis
 - **Reembolso en el detalle**: si `GET /rides/{tripId}` trae `refund` (reintegro de Mercado Pago en curso), se muestra el monto y el estado (`REFUND_STATUS_LABELS`, en `TripDetailScreen`). Con `refund.status === 'claim_required'` (fuera de la ventana de reembolso automático, o reservado prepago) aparece "Reclamar por WhatsApp" (`contactWhatsAppRefundClaim`, `presentation/utils/refund-claim-whatsapp.ts`): mismo patrón de elegir línea que `whatsapp-services.ts`, en un archivo aparte porque ese módulo no exporta sus líneas de atención. El mensaje lleva el código del viaje, fecha y hora de la cancelación, el monto y el nombre/email del pasajero (`useAuthStore`).
 - Los textos de medio y estado de pago (`PAYMENT_METHOD_LABELS`, `PAYMENT_STATUS_LABELS`) están en `presentation/utils/payment-labels.ts`, compartidos con `ReceiptScreen`.
 
+## Beneficios (pestaña)
+
+Catálogo de descuentos en comercios para pasajeros (`BenefitsScreen`), su detalle (`/benefits/[promotionId]`) y el cupón emitido (`/voucher/[voucherId]`). Este módulo del backend responde en **camelCase**.
+
+- **Catálogo:** `GET /promotions?audience=PASSENGER&limit=100` devuelve los beneficios de pasajeros y de ambos públicos; los exclusivos de conductores (`targetAudience: DRIVER`) se descartan igual en `listPromotionsAction`. Se agrupa y filtra por el rubro del comercio (`merchant.category`; sin rubro, "Otros"). Cada tarjeta muestra el logo, el descuento destacado (`PERCENTAGE` → "20% OFF" con "hasta $X" si hay `maxDiscountAmount`; `FIXED_AMOUNT` → "$500 OFF"; `FREE_ITEM` → "Regalo"), el stock (`remainingStock`, `null` es sin tope) y la vigencia.
+- **Detalle:** el backend no tiene detalle para la app, así que se lee del catálogo ya cargado (`usePromotionsStore`). Muestra condiciones (`terms`), vigencia y la elegibilidad de `GET /promotions/:id/eligibility`: si `eligible: false`, los `reasons` del backend tal cual.
+- **Obtener cupón:** `POST /vouchers/issue { promotionId }`. Errores por código: 422 `PROMOTION_ELIGIBILITY_FAILED` (con `details.reasons`), 409 `PROMOTION_OUT_OF_STOCK` / `USER_EMISSION_LIMIT_REACHED` / `PROMOTION_OUTSIDE_VALIDITY_WINDOW` / `PROMOTION_EXPIRED`, 404 `PROMOTION_NOT_FOUND`. Tras un error se vuelve a consultar la elegibilidad.
+- **Cupón:** código legible (`TB-XXXX-XXXX`, seleccionable) y QR de `qrToken` (`react-native-qrcode-svg`, sobre fondo claro para que lo lea cualquier escáner), con cuenta regresiva hasta `expiresAt`.
+- **Mis cupones:** el backend no tiene un listado, así que los emitidos se guardan en el dispositivo por usuario (`issuedVouchersStorage`, AsyncStorage) y se descartan al vencer. Con un cupón vigente, el detalle ofrece "Ver mi cupón" en vez de emitir otro. Al cerrar sesión se limpian de memoria.
+
 ## Eliminar la cuenta
 
 "Mi cuenta" → Ajustes → "Eliminar mi cuenta" (`DeleteAccountScreen`, hook `useDeleteAccount`, ruta `/delete-account`) explica las consecuencias (se borran los datos personales; los viajes y comprobantes se conservan anonimizados por obligación contable; no se puede deshacer), pide la contraseña y confirma con una alerta destructiva antes de llamar a `DELETE /users/me` con `{ password }`.
