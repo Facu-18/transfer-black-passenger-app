@@ -18,6 +18,8 @@ export interface RideQuoteResponse {
     /** Recorrido codificado (algoritmo de polyline de Google): la app lo dibuja sin pedirlo aparte. */
     polyline: string;
   };
+  /** Deuda pendiente de una cancelacion anterior; se suma al viaje si se paga en efectivo o Mercado Pago. */
+  pending_debt?: { amount: string; currency: string } | null;
   quotes: Array<{
     /** Es el `fare_quote_id` de la confirmacion. */
     id: string;
@@ -244,6 +246,8 @@ export interface CancellationPreviewResponse {
   debt_amount: string;
   company_charge_amount: string;
   currency: string;
+  /** Politica que aplicaria, p. ej. `driver_arrived_penalty` (el chofer ya llego). */
+  policy_code?: string;
   refund_mode: RefundModeResponse;
   /** Fin de la ventana de reembolso automatico; `null` sin pago acreditado todavia. */
   auto_refund_window_ends_at: string | null;

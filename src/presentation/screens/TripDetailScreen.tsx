@@ -292,7 +292,7 @@ export function TripDetailScreen() {
                   title="Cancelar reserva"
                   tone="danger"
                   loading={isCancellingReservation}
-                  onPress={requestCancelReservation}
+                  onPress={() => void requestCancelReservation()}
                 />
               )
             ) : null}

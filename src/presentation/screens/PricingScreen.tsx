@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { ArrowRight, ChevronLeft, Pencil, Plus } from 'lucide-react-native';
+import { ArrowRight, ChevronLeft, CircleAlert, Pencil, Plus } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 
@@ -197,6 +197,18 @@ export function PricingScreen() {
               corporateOption={corporateOption}
               onChange={setPaymentOption}
             />
+
+            {/* Deuda de una cancelacion anterior: el backend la suma al cobro en efectivo o
+                Mercado Pago (no al corporativo). Se avisa antes de confirmar. */}
+            {quote.pendingDebt && paymentOption !== 'corporate' ? (
+              <View className="flex-row items-start gap-3 rounded-2xl border border-gold/30 bg-gold/10 px-4 py-3">
+                <CircleAlert size={18} color={colors.gold} />
+                <Typography variant="caption" tone="secondary" className="flex-1 leading-5">
+                  Tenés {quote.pendingDebt.formattedAmount} pendientes de una cancelación anterior. Se suman al
+                  cobro de este viaje.
+                </Typography>
+              </View>
+            ) : null}
 
             <Pressable
               accessibilityRole="button"

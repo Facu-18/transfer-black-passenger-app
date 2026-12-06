@@ -200,6 +200,9 @@ export const TripQuoteMapper = {
         points: decodePolyline(response.route.polyline),
       },
       options,
+      pendingDebt: response.pending_debt
+        ? { amount: Number(response.pending_debt.amount), formattedAmount: formatAmount(response.pending_debt.amount, response.pending_debt.currency) }
+        : null,
     };
   },
 

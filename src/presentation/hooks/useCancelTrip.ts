@@ -70,8 +70,9 @@ export function useCancelTrip(tripId: string | null, { onRefresh }: UseCancelTri
   /**
    * Sin chofer se cancela la busqueda; con chofer asignado, el viaje. Antes de
    * confirmar se consulta la vista previa de la politica, para avisar la
-   * penalidad y el reembolso reales; si la consulta falla, se sigue con el
-   * texto de siempre (no se bloquea la cancelacion por eso).
+   * penalidad, la deuda y el reembolso reales. Si el backend dice que ya no se
+   * puede cancelar, no se ofrece. Si la consulta falla, se permite cancelar
+   * igual, pero avisando que puede haber un cargo (no se calla).
    */
   const requestCancel = async (stage: CancelStage) => {
     if (!tripId || isCancelling) return;
@@ -90,12 +91,19 @@ export function useCancelTrip(tripId: string | null, { onRefresh }: UseCancelTri
     }
     setIsCancelling(false);
 
+    if (preview && !preview.cancellable) {
+      appAlert('Ya no se puede cancelar', 'El viaje avanzó y ya no se puede cancelar desde la app.', [
+        { text: 'Entendido', onPress: onRefresh },
+      ]);
+      return;
+    }
+
     appAlert(
       CANCEL_CONFIRMATION_TITLE[stage],
       buildCancelConfirmationMessage(stage, preview),
       [
         { text: 'Seguir esperando', style: 'cancel' },
-        { text: 'Cancelar', style: 'destructive', onPress: () => void cancel() },
+        { text: preview ? 'Cancelar' : 'Cancelar igual', style: 'destructive', onPress: () => void cancel() },
       ],
     );
   };

@@ -1,7 +1,7 @@
 // Textos de la politica de cancelacion: motivo mostrado en el detalle, y los
 // mensajes de la confirmacion antes de cancelar y del aviso despues de hacerlo.
 
-import type { CancellationPreview, CancellationResult, RefundMode } from '@/infrastructure/interfaces/trips';
+import type { CancellationPreview, CancellationResult, FareBreakdownItem, RefundMode } from '@/infrastructure/interfaces/trips';
 
 const clockFormatter = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
 
@@ -29,12 +29,14 @@ function refundLine(refundMode: RefundMode, formattedRefund: string, autoRefundW
 }
 
 /** En que punto del viaje se cancela: cambia lo que se le avisa al pasajero. */
-export type CancelStage = 'payment' | 'searching' | 'driver';
+export type CancelStage = 'payment' | 'searching' | 'driver' | 'arrived' | 'reserved';
 
 export const CANCEL_CONFIRMATION_TITLE: Record<CancelStage, string> = {
   payment: '¿Cancelar el pedido?',
   searching: '¿Cancelar la búsqueda?',
   driver: '¿Cancelar el viaje?',
+  arrived: '¿Cancelar con el chofer esperándote?',
+  reserved: '¿Cancelar la reserva?',
 };
 
 const CANCEL_CONFIRMATION_BASE: Record<CancelStage, string> = {
@@ -42,7 +44,36 @@ const CANCEL_CONFIRMATION_BASE: Record<CancelStage, string> = {
   payment: 'Si no llegaste a pagar, no se te cobra nada. Si ya pagaste, te devolvemos el pago.',
   searching: 'Dejamos de buscar un chofer para este viaje.',
   driver: 'Tu chofer ya está en camino. Si cancelás, queda libre para otro viaje.',
+  // Con el chofer en el punto de retiro, cancelar tiene penalidad (`driver_arrived_penalty`).
+  arrived: 'Tu chofer ya llegó y te está esperando. Cancelar ahora tiene un cargo.',
+  reserved: 'Vas a cancelar este viaje reservado.',
 };
+
+/** Primeros minutos desde que llego el chofer (`free_arrival_grace`): todavia es gratis. */
+const ARRIVAL_GRACE_TEXT =
+  'Tu chofer acaba de llegar. Si cancelás ahora no tiene cargo; en unos minutos se aplica una penalidad.';
+
+/**
+ * Sin vista previa no se sabe si hay cargo. Con el chofer en camino o ya en el
+ * punto de retiro puede haberlo: se avisa en vez de callarlo.
+ */
+const NO_PREVIEW_WARNING: Partial<Record<CancelStage, string>> = {
+  driver: 'No pudimos consultar si cancelar tiene un cargo en este momento.',
+  arrived: 'No pudimos consultar el cargo exacto: como tu chofer ya llegó, puede aplicarse una penalidad.',
+  reserved: 'No pudimos consultar si cancelar tiene un cargo.',
+};
+
+/** Como se cobra la penalidad, segun el medio de pago (el reembolso va aparte). */
+function chargeLines(debt: FareBreakdownItem, companyCharge: FareBreakdownItem): string[] {
+  const lines: string[] = [];
+  if (debt.amount > 0) {
+    lines.push(`Como el viaje es en efectivo, ${debt.formattedAmount} quedan como saldo pendiente y se suman a tu próximo viaje.`);
+  }
+  if (companyCharge.amount > 0) {
+    lines.push(`La penalidad de ${companyCharge.formattedAmount} se le cobra a tu empresa.`);
+  }
+  return lines;
+}
 
 /**
  * Mensaje de la confirmacion antes de cancelar: el texto de siempre segun la
@@ -51,17 +82,22 @@ const CANCEL_CONFIRMATION_BASE: Record<CancelStage, string> = {
  * se bloquea la cancelacion por eso.
  */
 export function buildCancelConfirmationMessage(stage: CancelStage, preview: CancellationPreview | null): string {
-  const base = CANCEL_CONFIRMATION_BASE[stage];
-
   if (!preview) {
-    return base;
+    const warning = NO_PREVIEW_WARNING[stage];
+    return warning ? `${CANCEL_CONFIRMATION_BASE[stage]} ${warning}` : CANCEL_CONFIRMATION_BASE[stage];
   }
 
-  const lines = [base];
+  // El backend sabe mejor que la pantalla si el chofer ya llego y si sigue la gracia.
+  const lines = [
+    preview.policyCode === 'free_arrival_grace'
+      ? ARRIVAL_GRACE_TEXT
+      : CANCEL_CONFIRMATION_BASE[preview.policyCode === 'driver_arrived_penalty' ? 'arrived' : stage],
+  ];
 
   if (preview.penalty.amount > 0) {
     lines.push(`Se aplica una penalidad de ${preview.penalty.formattedAmount}.`);
   }
+  lines.push(...chargeLines(preview.debt, preview.companyCharge));
 
   const refund = refundLine(preview.refundMode, preview.refund.formattedAmount, preview.autoRefundWindowEndsAt);
   if (refund) {
@@ -71,11 +107,24 @@ export function buildCancelConfirmationMessage(stage: CancelStage, preview: Canc
   return lines.join(' ');
 }
 
-/** Aviso tras cancelar, con el resultado real que aplico el backend; `null` si no hay nada que avisar. */
+/**
+ * Aviso tras cancelar, con lo que aplico de verdad el backend: penalidad, como
+ * se cobra (deuda o empresa) y el reembolso. `null` si no hay nada que avisar.
+ */
 export function buildCancelledRefundMessage(result: CancellationResult | null): string | null {
   if (!result) {
     return null;
   }
 
-  return refundLine(result.refundMode, result.refund.formattedAmount, null);
+  const lines: string[] = [];
+  if (result.penalty.amount > 0) {
+    lines.push(`Se aplicó una penalidad de ${result.penalty.formattedAmount}.`);
+  }
+  lines.push(...chargeLines(result.debt, result.companyCharge));
+  const refund = refundLine(result.refundMode, result.refund.formattedAmount, null);
+  if (refund) {
+    lines.push(refund);
+  }
+
+  return lines.length > 0 ? lines.join(' ') : null;
 }

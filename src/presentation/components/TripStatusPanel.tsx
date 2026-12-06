@@ -66,8 +66,11 @@ function describe(status: TripStatus | null, reasonCode: string | null, paidByMp
       return {
         icon: CircleSlash,
         title: 'El viaje se canceló',
-        // El backend todavia no reembolsa solo al cancelar: no prometer una devolucion automatica.
-        description: 'Si ya habías pagado, contactanos para gestionar la devolución.',
+        // La devolucion puede ser automatica o por reclamo segun quien y cuando cancelo:
+        // el estado real esta en el detalle del viaje, no se promete ninguna de las dos.
+        description: paidByMp
+          ? 'El estado de la devolución lo ves en el detalle del viaje, en Mis viajes.'
+          : 'Podés pedir otro viaje cuando quieras.',
         waiting: false,
       };
     default:
