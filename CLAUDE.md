@@ -182,6 +182,15 @@ en un dispositivo. Las dependencias nativas se agregan **siempre** con `npx expo
   (`hasVerifiedIdentity`), pero pedir un viaje exige el correo verificado: el backend lo cuenta en
   `profile_complete`. El login de `/auth/login` no trae `phone_verified_at` (`phoneVerified` queda en
   `false` hasta `GET /users/me`). Detalle en el README, "Una cuenta por persona".
+- **Registro y celular:** `POST /auth/register` recibe nombre y celular (y `phone_code` si el celular ya se
+  validó por SMS); antes de pasar al paso 2 la app consulta `POST /auth/phone/check`, que responde 409
+  `PHONE_ALREADY_REGISTERED` si ese celular ya es el verificado de otra cuenta (por ejemplo, la de la web
+  exprés). "Ingresar con mi celular" sin cuenta recibe `TERMS_NOT_ACCEPTED` **sin gastar el código** y la app
+  sigue al registro con el celular y el código: el código dura `PHONE_OTP_TTL_MINUTES` (5 min). El mail sin
+  verificar se puede corregir con `POST /users/me/email` desde la pantalla del PIN.
+- **Celulares de otros países:** los campos usan `PhoneInput` (bandera + prefijo, Argentina por defecto con
+  "+54 9" y su regla de número local; el resto, número nacional sin el 0). Para que el SMS llegue afuera hay
+  que habilitar esos países en Twilio (Geo Permissions).
 
 ## Estado y pendientes
 

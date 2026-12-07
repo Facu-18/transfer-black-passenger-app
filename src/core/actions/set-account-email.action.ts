@@ -8,7 +8,7 @@ import type { SetEmailRequest } from '@/infrastructure/interfaces/user-api';
  *
  * Errores que interesan a la pantalla (`ApiRequestError.code`):
  * - 409 `EMAIL_ALREADY_EXISTS`: el mail es de otra cuenta (no se fusionan).
- * - 409 `EMAIL_ALREADY_SET`: la cuenta ya tiene otro mail que no se puede cambiar.
+ * - 409 `EMAIL_ALREADY_SET`: la cuenta ya tiene otro mail verificado (uno sin verificar si se puede corregir).
  * - 409 `EMAIL_ALREADY_VERIFIED`: ese mail ya esta verificado.
  * - 429 `VERIFICATION_RECENTLY_SENT` (`details.retry_in_seconds`) o `RATE_LIMIT_EXCEEDED`.
  */
