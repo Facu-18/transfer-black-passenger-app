@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Building2, KeyRound, MessageCircle, Settings, Star, User, UserPen } from 'lucide-react-native';
-import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, BackHandler, Image, Pressable, ScrollView, View } from 'react-native';
 
 import { MenuGroup, MenuRow } from '@/presentation/components/MenuRow';
 import { Typography } from '@/presentation/components/Typography';
@@ -10,7 +10,7 @@ import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 import { CompleteProfileScreen } from '@/presentation/screens/CompleteProfileScreen';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
-import { ARGENTINE_MOBILE_PREFIX, toLocalArgentineNumber } from '@/presentation/utils/phone';
+import { formatPhone } from '@/presentation/utils/phone';
 import { contactWhatsAppHelp } from '@/presentation/utils/whatsapp-services';
 
 /**
@@ -24,13 +24,25 @@ export function AccountScreen() {
   const user = useAuthStore((state) => state.user);
   const { editAvatar, isUpdating: isUpdatingAvatar } = useProfileAvatar();
 
+  // Datos personales se abre dentro de la pestaña: el boton atras de Android lo cierra.
+  useEffect(() => {
+    if (!isEditing) {
+      return undefined;
+    }
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      setIsEditing(false);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [isEditing]);
+
   if (isEditing || !user) {
-    return <CompleteProfileScreen onSaved={() => setIsEditing(false)} />;
+    return <CompleteProfileScreen onSaved={() => setIsEditing(false)} onBack={() => setIsEditing(false)} />;
   }
 
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Tu perfil';
   // Una cuenta que entro con el celular no tiene correo hasta que lo carga.
-  const contact = user.email ?? (user.phone ? `${ARGENTINE_MOBILE_PREFIX} ${toLocalArgentineNumber(user.phone)}` : null);
+  const contact = user.email ?? (user.phone ? formatPhone(user.phone) : null);
   const rating = user.ratingCount > 0 ? user.ratingAverage.toFixed(1) : null;
 
   return (

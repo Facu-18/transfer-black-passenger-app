@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 
-import { BrandLogo } from '@/presentation/components/BrandLogo';
+import { AuthMark } from '@/presentation/components/AuthMark';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { Screen } from '@/presentation/components/Screen';
 import { Typography } from '@/presentation/components/Typography';
@@ -23,7 +23,7 @@ export function UpcomingScreen({ title, description, showBack = false, children 
   return (
     <Screen scrollable contentClassName="justify-center gap-6">
       <GlassSurface className="items-center gap-4 rounded-2xl p-6">
-        <BrandLogo size="md" />
+        <AuthMark size={64} />
         <Typography variant="h2" className="text-center">
           {title}
         </Typography>

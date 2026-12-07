@@ -7,11 +7,11 @@ import { Typography } from '@/presentation/components/Typography';
 import { useAccountPhone } from '@/presentation/hooks/useAccountPhone';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
-import { normalizeArgentineMobile } from '@/presentation/utils/phone';
+import { toMobileE164, type PhoneValue } from '@/presentation/utils/phone';
 
 interface AccountPhoneSectionProps {
-  /** Lo que hay escrito en el campo de telefono del formulario (numero local). */
-  typedPhone: string;
+  /** Lo que hay escrito en el campo de telefono del formulario (pais y numero). */
+  typedPhone: PhoneValue;
   /** El celular quedo verificado: el formulario muestra el numero nuevo. */
   onVerified: (phoneE164: string) => void;
 }
@@ -71,7 +71,7 @@ export function AccountPhoneSection({ typedPhone, onVerified }: AccountPhoneSect
   }
 
   const verifyTyped = () => {
-    const phoneE164 = normalizeArgentineMobile(typedPhone);
+    const phoneE164 = toMobileE164(typedPhone);
     if (!phoneE164) {
       setTypedError('Escribí un celular válido para verificarlo.');
       return;

@@ -1,16 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, Mail, Phone, User } from 'lucide-react-native';
+import { ChevronLeft, Mail, User } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
 import { Screen } from '@/presentation/components/Screen';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
+import { PhoneInput } from '@/presentation/components/PhoneInput';
 import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { useGuestPassengerForm } from '@/presentation/hooks/useGuestPassengerForm';
 import { colors } from '@/presentation/theme/colors';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
-import { ARGENTINE_MOBILE_PREFIX } from '@/presentation/utils/phone';
 
 export function GuestPassengerScreen() {
   const { from } = useLocalSearchParams<{ from?: string }>();
@@ -77,19 +77,11 @@ export function GuestPassengerScreen() {
           control={control}
           name="phone"
           render={({ field: { onChange, onBlur, value } }) => (
-            <VIPTextInput
+            <PhoneInput
               label="Teléfono móvil (WhatsApp)"
-              icon={Phone}
-              prefix={ARGENTINE_MOBILE_PREFIX}
-              placeholder="351 555 0199"
-              keyboardType="phone-pad"
-              autoComplete="tel"
-              textContentType="telephoneNumber"
-              returnKeyType="next"
-              accessibilityLabel="Teléfono móvil del invitado"
               editable={!isSubmitting}
               value={value}
-              onChangeText={onChange}
+              onChange={onChange}
               onBlur={onBlur}
               error={errors.phone?.message}
             />
