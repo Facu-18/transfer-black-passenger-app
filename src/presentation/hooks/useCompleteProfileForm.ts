@@ -9,7 +9,7 @@ import { ApiRequestError } from '@/core/api/api-request-error';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { getApiErrorMessage } from '@/presentation/utils/api-error-message';
 import { handleExpiredSession } from '@/presentation/utils/expired-session';
-import { argentineMobileField, toLocalArgentineNumber } from '@/presentation/utils/phone';
+import { mobilePhoneField, phoneValueFromE164 } from '@/presentation/utils/phone';
 
 const nameField = z.string().trim().min(1, 'Este campo es obligatorio').max(100, 'Máximo 100 caracteres');
 
@@ -17,7 +17,7 @@ const completeProfileSchema = z
   .object({
     firstName: nameField,
     lastName: nameField,
-    phone: argentineMobileField,
+    phone: mobilePhoneField,
     birthDate: z
       .iso.date('Usa el formato AAAA-MM-DD')
       .refine((value) => value <= new Date().toISOString().slice(0, 10), 'La fecha no puede ser futura'),
@@ -52,7 +52,7 @@ export function useCompleteProfileForm({ onSaved }: UseCompleteProfileFormOption
     defaultValues: {
       firstName: user?.firstName ?? '',
       lastName: user?.lastName ?? '',
-      phone: user?.phone ? toLocalArgentineNumber(user.phone) : '',
+      phone: phoneValueFromE164(user?.phone),
       birthDate: user?.birthDate ?? '',
       gender: user?.gender ?? 'MASCULINO',
       documentType: user?.documentType ?? 'DNI',

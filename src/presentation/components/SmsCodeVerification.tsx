@@ -1,13 +1,12 @@
-import { Phone } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { OtpCodeInput } from '@/presentation/components/OtpCodeInput';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
-import { VIPTextInput } from '@/presentation/components/VIPTextInput';
+import { PhoneInput } from '@/presentation/components/PhoneInput';
 import { SMS_CODE_LENGTH, type useSmsCode } from '@/presentation/hooks/useSmsCode';
-import { ARGENTINE_MOBILE_PREFIX, normalizeArgentineMobile, toLocalArgentineNumber } from '@/presentation/utils/phone';
+import { formatPhone, invalidPhoneMessage, phoneValueFromE164, toMobileE164 } from '@/presentation/utils/phone';
 
 interface SmsCodeVerificationProps {
   flow: ReturnType<typeof useSmsCode>;
@@ -40,13 +39,13 @@ export function SmsCodeVerification({
   verifyLabel,
   withPhoneStep = true,
 }: SmsCodeVerificationProps) {
-  const [localNumber, setLocalNumber] = useState(initialPhone ? toLocalArgentineNumber(initialPhone) : '');
+  const [phone, setPhone] = useState(() => phoneValueFromE164(initialPhone));
   const [phoneError, setPhoneError] = useState<string | undefined>(undefined);
 
   const requestCode = () => {
-    const phoneE164 = normalizeArgentineMobile(localNumber);
+    const phoneE164 = toMobileE164(phone);
     if (!phoneE164) {
-      setPhoneError('Ingresá un celular argentino válido, ej. 351 555 0199');
+      setPhoneError(invalidPhoneMessage(phone.country));
       return;
     }
     setPhoneError(undefined);
@@ -66,18 +65,11 @@ export function SmsCodeVerification({
   if (!flow.phoneE164) {
     return (
       <View className="gap-4">
-        <VIPTextInput
-          label="Celular"
-          icon={Phone}
-          prefix={ARGENTINE_MOBILE_PREFIX}
-          placeholder="351 555 0199"
-          keyboardType="phone-pad"
-          autoComplete="tel"
-          textContentType="telephoneNumber"
+        <PhoneInput
           returnKeyType="send"
-          value={localNumber}
-          onChangeText={(text) => {
-            setLocalNumber(text);
+          value={phone}
+          onChange={(value) => {
+            setPhone(value);
             if (phoneError) setPhoneError(undefined);
           }}
           onSubmitEditing={requestCode}
@@ -96,7 +88,7 @@ export function SmsCodeVerification({
         <Typography tone="secondary" className="text-center">
           Ingresá el código de 6 dígitos que enviamos al{' '}
           <Typography weight="semibold" tone="accent">
-            {`${ARGENTINE_MOBILE_PREFIX} ${toLocalArgentineNumber(flow.phoneE164)}`}
+            {formatPhone(flow.phoneE164)}
           </Typography>
           .
         </Typography>

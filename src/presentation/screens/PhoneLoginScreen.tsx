@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, Smartphone } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
@@ -11,6 +11,8 @@ import { colors } from '@/presentation/theme/colors';
 
 export function PhoneLoginScreen() {
   const flow = usePhoneLogin();
+  // Desde el registro, cuando el celular ya tenia cuenta: llega cargado.
+  const { phone } = useLocalSearchParams<{ phone?: string }>();
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/login'));
 
   return (
@@ -34,14 +36,14 @@ export function PhoneLoginScreen() {
             Ingresar con mi celular
           </Typography>
           <Typography tone="secondary" className="text-center leading-6">
-            Te mandamos un código por SMS. No necesitás contraseña: entrás a la misma cuenta con la que
-            pediste viajes desde el QR.
+            Te mandamos un código por SMS, sin contraseña. Si ya pediste viajes con este celular (también
+            desde el QR) entrás a esa cuenta; si no, creás tu cuenta con el celular ya validado.
           </Typography>
         </View>
       </View>
 
       <GlassSurface className="rounded-3xl px-4 py-5">
-        <SmsCodeVerification flow={flow} verifyLabel="Ingresar" />
+        <SmsCodeVerification flow={flow} initialPhone={phone ?? null} verifyLabel="Ingresar" />
       </GlassSurface>
 
       <View className="flex-row flex-wrap items-center justify-center gap-1">

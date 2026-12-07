@@ -1,5 +1,6 @@
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { FileText, Info, MapPin, Phone, User } from 'lucide-react-native';
+import { ChevronLeft, FileText, Info, MapPin, User } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
@@ -7,7 +8,7 @@ import type { AuthUser, DocumentType, Gender } from '@/infrastructure/interfaces
 import { AccountEmailCard } from '@/presentation/components/AccountEmailCard';
 import { AccountPhoneSection } from '@/presentation/components/AccountPhoneSection';
 import { BirthDateField } from '@/presentation/components/BirthDateField';
-import { BrandLogo } from '@/presentation/components/BrandLogo';
+import { AuthMark } from '@/presentation/components/AuthMark';
 import { Screen } from '@/presentation/components/Screen';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
@@ -16,7 +17,8 @@ import { useCompleteProfileForm } from '@/presentation/hooks/useCompleteProfileF
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
-import { ARGENTINE_MOBILE_PREFIX, toLocalArgentineNumber } from '@/presentation/utils/phone';
+import { phoneValueFromE164 } from '@/presentation/utils/phone';
+import { PhoneInput } from '@/presentation/components/PhoneInput';
 
 interface Choice<T extends string> {
   label: string;
@@ -89,9 +91,19 @@ interface CompleteProfileScreenProps {
    * actualizado: el pedido de viaje se retoma solo si `profileComplete`.
    */
   onSaved?: (user: AuthUser) => void;
+  /** Salir sin guardar. Por defecto vuelve a la pantalla anterior. */
+  onBack?: () => void;
 }
 
-export function CompleteProfileScreen({ footer, reason, onSaved }: CompleteProfileScreenProps) {
+function goBackDefault() {
+  if (router.canGoBack()) {
+    router.back();
+  } else {
+    router.replace('/home');
+  }
+}
+
+export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBackDefault }: CompleteProfileScreenProps) {
   const profileComplete = useAuthStore((state) => state.user?.profileComplete ?? false);
   const emailVerified = useAuthStore((state) => state.user?.emailVerified ?? false);
   const phoneVerified = useAuthStore((state) => state.user?.phoneVerified ?? false);
@@ -101,9 +113,22 @@ export function CompleteProfileScreen({ footer, reason, onSaved }: CompleteProfi
 
   return (
     <Screen scrollable contentClassName="gap-7">
+      <View className="flex-row items-center justify-between">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Volver sin guardar"
+          hitSlop={8}
+          onPress={onBack}
+          disabled={isSubmitting}
+          className="h-11 w-11 items-center justify-center rounded-full border border-charcoal bg-surface active:opacity-80"
+        >
+          <ChevronLeft size={22} color={colors.platinum} />
+        </Pressable>
+        <AuthMark size={44} />
+      </View>
+
       <View className="items-center gap-3">
-        <BrandLogo size="md" />
-        <Typography variant="h2" className="text-center">Mi cuenta</Typography>
+        <Typography variant="h2" className="text-center">Datos personales</Typography>
         <Typography tone="secondary" className="text-center">
           {profileComplete
             ? 'Mantén tus datos personales actualizados.'
@@ -135,14 +160,13 @@ export function CompleteProfileScreen({ footer, reason, onSaved }: CompleteProfi
         )} />
 
         <Controller control={control} name="phone" render={({ field: { onChange, onBlur, value } }) => (
-          <VIPTextInput label="Teléfono" icon={Phone} prefix={ARGENTINE_MOBILE_PREFIX} placeholder="351 555 0199" value={value}
-            onChangeText={onChange} onBlur={onBlur} keyboardType="phone-pad" autoComplete="tel"
+          <PhoneInput label="Teléfono" value={value} onChange={onChange} onBlur={onBlur}
             // Un celular verificado identifica a la cuenta: se cambia solo verificando el nuevo.
             error={errors.phone?.message} editable={!isSubmitting && !phoneVerified} />
         )} />
         <AccountPhoneSection
           typedPhone={typedPhone}
-          onVerified={(phoneE164) => form.setValue('phone', toLocalArgentineNumber(phoneE164), { shouldValidate: true })}
+          onVerified={(phoneE164) => form.setValue('phone', phoneValueFromE164(phoneE164), { shouldValidate: true })}
         />
 
         <Controller control={control} name="birthDate" render={({ field: { onChange, onBlur, value } }) => (

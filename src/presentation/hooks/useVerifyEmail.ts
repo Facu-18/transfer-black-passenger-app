@@ -4,12 +4,14 @@ import { useRef, useState } from 'react';
 import type { OtpInputRef } from 'react-native-otp-entry';
 
 import { resendVerificationAction } from '@/core/actions/resend-verification.action';
+import { setAccountEmailAction } from '@/core/actions/set-account-email.action';
 import { verifyEmailAction } from '@/core/actions/verify-email.action';
 import { ApiRequestError } from '@/core/api/api-request-error';
 import { useCountdown } from '@/presentation/hooks/useCountdown';
 import { DEFAULT_RATE_LIMIT_SECONDS, useRateLimitCooldown } from '@/presentation/hooks/useRateLimitCooldown';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { getApiErrorMessage } from '@/presentation/utils/api-error-message';
+import { emailField } from '@/presentation/utils/auth-form-fields';
 import { handleExpiredSession as showExpiredSession } from '@/presentation/utils/expired-session';
 import { describeVerificationCodeError, readVerificationCodeDetail } from '@/presentation/utils/verification-code-error';
 
@@ -22,6 +24,8 @@ type Feedback = { tone: 'danger' | 'accent'; message: string } | null;
 
 export function useVerifyEmail() {
   const email = useAuthStore((state) => state.user?.email ?? null);
+  const user = useAuthStore((state) => state.user);
+  const setUser = useAuthStore((state) => state.setUser);
   const markEmailVerified = useAuthStore((state) => state.markEmailVerified);
 
   const otpRef = useRef<OtpInputRef>(null);
@@ -31,6 +35,11 @@ export function useVerifyEmail() {
   const [feedback, setFeedback] = useState<Feedback>(null);
   const countdown = useCountdown(RESEND_COOLDOWN_SECONDS);
   const rateLimit = useRateLimitCooldown();
+  // Cambiar el correo (lo escribio mal y el codigo nunca le va a llegar).
+  const [isEditingEmail, setIsEditingEmail] = useState(false);
+  const [newEmail, setNewEmail] = useState('');
+  const [newEmailError, setNewEmailError] = useState<string | undefined>(undefined);
+  const [isSavingEmail, setIsSavingEmail] = useState(false);
 
   const goHome = () => {
     markEmailVerified();
@@ -126,8 +135,87 @@ export function useVerifyEmail() {
     }
   };
 
+  const startEditingEmail = () => {
+    setNewEmail(email ?? '');
+    setNewEmailError(undefined);
+    setIsEditingEmail(true);
+  };
+
+  const cancelEditingEmail = () => {
+    setIsEditingEmail(false);
+    setNewEmailError(undefined);
+  };
+
+  /** Guarda el correo nuevo y le manda el PIN; el anterior deja de servir. */
+  const saveNewEmail = async () => {
+    if (isSavingEmail) {
+      return;
+    }
+    const parsed = emailField.safeParse(newEmail);
+    if (!parsed.success) {
+      setNewEmailError(parsed.error.issues[0]?.message ?? 'Ingresá un correo válido');
+      return;
+    }
+
+    setIsSavingEmail(true);
+    setNewEmailError(undefined);
+    setFeedback(null);
+    try {
+      await setAccountEmailAction(parsed.data);
+      if (user) {
+        setUser({ ...user, email: parsed.data, emailVerified: false });
+      }
+      setIsEditingEmail(false);
+      countdown.restart(RESEND_COOLDOWN_SECONDS);
+      setCode('');
+      otpRef.current?.clear();
+      setFeedback({ tone: 'accent', message: `Te enviamos un código nuevo a ${parsed.data}.` });
+    } catch (error) {
+      if (error instanceof ApiRequestError) {
+        if (error.status === 401) {
+          handleExpiredSession();
+          return;
+        }
+        if (rateLimit.start(error)) {
+          return;
+        }
+        switch (error.code) {
+          case 'EMAIL_ALREADY_EXISTS':
+            setNewEmailError('Ese correo ya tiene una cuenta. Iniciá sesión con él o usá otro.');
+            return;
+          case 'EMAIL_ALREADY_VERIFIED':
+            goHome();
+            return;
+          case 'EMAIL_ALREADY_SET':
+            setNewEmailError('No pudimos cambiar el correo. Escribinos por WhatsApp y lo resolvemos.');
+            return;
+          case 'VERIFICATION_RECENTLY_SENT': {
+            const seconds = readVerificationCodeDetail(error, 'retry_in_seconds') ?? RESEND_COOLDOWN_SECONDS;
+            countdown.restart(seconds);
+            setNewEmailError(`Ya te enviamos un código hace instantes. Esperá ${seconds} s para cambiar el correo.`);
+            return;
+          }
+        }
+      }
+      setNewEmailError(getApiErrorMessage(error, 'No pudimos cambiar el correo. Intentá de nuevo.'));
+    } finally {
+      setIsSavingEmail(false);
+    }
+  };
+
   return {
     email,
+    isEditingEmail,
+    newEmail,
+    setNewEmail: (text: string) => {
+      setNewEmail(text);
+      if (newEmailError) setNewEmailError(undefined);
+    },
+    newEmailError,
+    isSavingEmail,
+    startEditingEmail,
+    cancelEditingEmail,
+    saveNewEmail,
     otpRef,
     code,
     onCodeChange,

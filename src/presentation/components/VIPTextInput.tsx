@@ -1,5 +1,5 @@
 import { Eye, EyeOff, type LucideIcon } from 'lucide-react-native';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors } from '@/presentation/theme/colors';
@@ -13,6 +13,8 @@ interface VIPTextInputProps extends TextInputProps {
   error?: string | undefined;
   /** Texto fijo antes del valor, por ejemplo "+54 9" en un celular: no se escribe ni se borra. */
   prefix?: string;
+  /** Contenido propio antes del valor (en lugar de `prefix`), por ejemplo el selector de pais. */
+  leading?: ReactNode;
 }
 
 /**
@@ -24,6 +26,7 @@ export function VIPTextInput({
   icon: Icon,
   error,
   prefix,
+  leading,
   secureTextEntry = false,
   onFocus,
   onBlur,
@@ -43,7 +46,8 @@ export function VIPTextInput({
 
       <View className={`min-h-[52px] flex-row items-center gap-3 rounded-2xl border px-4 ${borderClass}`}>
         <Icon size={18} color={iconColor} />
-        {prefix ? (
+        {leading ?? null}
+        {!leading && prefix ? (
           <View className="flex-row items-center border-r border-charcoal pr-3">
             <Typography variant="bodyLarge" weight="semibold" tone="secondary">
               {prefix}

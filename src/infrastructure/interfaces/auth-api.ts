@@ -29,6 +29,21 @@ export interface AuthTokensResponse {
 export interface RegisterPassengerRequest {
   email: string;
   password: string;
+  first_name?: string;
+  last_name?: string;
+  /** E.164. Si otra cuenta lo tiene verificado: 409 `PHONE_ALREADY_REGISTERED`. */
+  phone?: string;
+  /** Codigo del SMS ya enviado a `phone` ("Ingresar con mi celular"): la cuenta nace con el celular verificado. */
+  phone_code?: string;
+}
+
+/** `POST /auth/phone/check`: si el celular esta libre para una cuenta nueva. */
+export interface PhoneCheckRequest {
+  phone: string;
+}
+
+export interface PhoneCheckResponse {
+  phone_e164: string;
 }
 
 /** `POST /auth/phone/send` y `POST /users/me/phone/send`. */

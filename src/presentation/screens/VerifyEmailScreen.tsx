@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, ShieldCheck } from 'lucide-react-native';
+import { ChevronLeft, Mail, ShieldCheck } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { OtpCodeInput } from '@/presentation/components/OtpCodeInput';
@@ -7,6 +7,7 @@ import { Screen } from '@/presentation/components/Screen';
 import { REGISTER_STEPS, StepProgress } from '@/presentation/components/StepProgress';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
+import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { VERIFICATION_CODE_LENGTH, useVerifyEmail } from '@/presentation/hooks/useVerifyEmail';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
@@ -35,6 +36,14 @@ export function VerifyEmailScreen() {
     resendSecondsLeft,
     canResend,
     feedback,
+    isEditingEmail,
+    newEmail,
+    setNewEmail,
+    newEmailError,
+    isSavingEmail,
+    startEditingEmail,
+    cancelEditingEmail,
+    saveNewEmail,
   } = useVerifyEmail();
 
   // El endpoint exige sesion: sin ella (app recargada, enlace directo) no hay nada que validar.
@@ -78,8 +87,43 @@ export function VerifyEmailScreen() {
             )}
             .
           </Typography>
+          {isEditingEmail ? null : (
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={startEditingEmail}>
+              <Typography variant="caption" weight="semibold" tone="accent" className="underline">
+                ¿Lo escribiste mal? Cambiar correo
+              </Typography>
+            </Pressable>
+          )}
         </View>
       </View>
+
+      {isEditingEmail ? (
+        <GlassSurface className="gap-4 rounded-2xl px-4 py-5">
+          <VIPTextInput
+            label="Correo electrónico"
+            icon={Mail}
+            placeholder="tu@correo.com"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="send"
+            autoFocus
+            value={newEmail}
+            onChangeText={setNewEmail}
+            onSubmitEditing={() => void saveNewEmail()}
+            error={newEmailError}
+            editable={!isSavingEmail}
+          />
+          <VIPButton title="Enviar código al correo nuevo" loading={isSavingEmail} onPress={() => void saveNewEmail()} />
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={cancelEditingEmail} disabled={isSavingEmail} className="items-center">
+            <Typography variant="caption" weight="semibold" tone="secondary">
+              Cancelar
+            </Typography>
+          </Pressable>
+        </GlassSurface>
+      ) : null}
 
       <GlassSurface className="gap-4 rounded-2xl px-3 py-5">
         <OtpCodeInput

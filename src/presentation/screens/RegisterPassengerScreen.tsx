@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { ArrowRight, Check, ChevronLeft, Lock, Mail, Phone, User } from 'lucide-react-native';
+import { ArrowRight, BadgeCheck, Check, ChevronLeft, Lock, Mail, User } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
 import { AuthMark } from '@/presentation/components/AuthMark';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
+import { PhoneInput } from '@/presentation/components/PhoneInput';
 import { Screen } from '@/presentation/components/Screen';
 import { REGISTER_STEPS, StepProgress } from '@/presentation/components/StepProgress';
 import { Typography } from '@/presentation/components/Typography';
@@ -14,27 +15,43 @@ import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { useRegisterPassengerForm } from '@/presentation/hooks/useRegisterPassengerForm';
 import { colors } from '@/presentation/theme/colors';
 import { PRIVACY_URL, TERMS_URL } from '@/presentation/utils/legal-links';
-import { ARGENTINE_MOBILE_PREFIX } from '@/presentation/utils/phone';
+import { formatPhone } from '@/presentation/utils/phone';
 
 const STEP_COPY = {
   1: { title: 'Creá tu cuenta', subtitle: 'Empecemos por cómo te llamás y tu celular.' },
+  verified: { title: 'Creá tu cuenta', subtitle: 'No encontramos una cuenta con tu celular. Completá tus datos para crearla.' },
   2: { title: 'Tu acceso', subtitle: 'Con este correo y contraseña vas a ingresar.' },
 } as const;
 
+/** Lleva a "Ingresar con mi celular" con el numero ya cargado. */
+function PhoneLoginLink({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="link" hitSlop={8} onPress={onPress} className="flex-row items-center gap-1 self-start">
+      <Typography variant="caption" weight="semibold" tone="accent" className="underline">
+        Ingresar con mi celular
+      </Typography>
+      <ArrowRight size={14} color={colors.gold} />
+    </Pressable>
+  );
+}
+
 /**
  * Alta de pasajero en pasos, con la barra arriba: 1 tus datos, 2 tu acceso (crea
- * la cuenta) y 3 verificar el correo, que es la pantalla del PIN.
+ * la cuenta) y 3 verificar el correo, que es la pantalla del PIN. Si llega desde
+ * "Ingresar con mi celular" sin cuenta, el celular ya viene validado.
  */
 export function RegisterPassengerScreen() {
-  const { form, submit, step, next, back } = useRegisterPassengerForm();
+  const { form, submit, step, next, back, isCheckingPhone, phoneTaken, smsCodeExpired, verifiedPhone, goToPhoneLogin } =
+    useRegisterPassengerForm();
   const {
     control,
     formState: { errors, isSubmitting },
   } = form;
-  const copy = STEP_COPY[step];
+  const copy = step === 1 && verifiedPhone ? STEP_COPY.verified : STEP_COPY[step];
 
   // Volver: del paso 2 al 1; desde el paso 1, al login.
-  const goBack = () => (step === 2 ? back() : router.replace('/login'));
+  // Con el celular ya validado, el paso 1 vuelve al ingreso con el celular.
+  const goBack = () => (step === 2 ? back() : verifiedPhone ? goToPhoneLogin() : router.replace('/login'));
 
   return (
     <Screen scrollable contentClassName="gap-6">
@@ -82,29 +99,50 @@ export function RegisterPassengerScreen() {
               )}
             />
 
-            <Controller
-              control={control}
-              name="phone"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <VIPTextInput
-                  label="Celular"
-                  icon={Phone}
-                  prefix={ARGENTINE_MOBILE_PREFIX}
-                  placeholder="351 555 0199"
-                  keyboardType="phone-pad"
-                  autoComplete="tel"
-                  textContentType="telephoneNumber"
-                  returnKeyType="next"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  onSubmitEditing={() => void next()}
-                  error={errors.phone?.message}
-                />
-              )}
-            />
+            {verifiedPhone ? (
+              <View className="gap-2">
+                <Typography variant="caption" weight="medium" tone="secondary" className="uppercase tracking-widest">
+                  Celular
+                </Typography>
+                <View className="min-h-[52px] flex-row items-center gap-3 rounded-2xl border border-charcoal bg-field px-4">
+                  <BadgeCheck size={18} color={colors.gold} />
+                  <Typography weight="semibold" className="flex-1">
+                    {formatPhone(verifiedPhone)}
+                  </Typography>
+                  <Typography variant="caption" tone="accent">
+                    Verificado
+                  </Typography>
+                </View>
+              </View>
+            ) : (
+              <Controller
+                control={control}
+                name="phone"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <View className="gap-2">
+                    <PhoneInput
+                      value={value}
+                      onChange={(phone) => {
+                        onChange(phone);
+                        if (errors.phone) form.clearErrors('phone');
+                      }}
+                      onBlur={onBlur}
+                      onSubmitEditing={() => void next()}
+                      error={errors.phone?.message}
+                      editable={!isCheckingPhone}
+                    />
+                    {phoneTaken ? <PhoneLoginLink onPress={goToPhoneLogin} /> : null}
+                  </View>
+                )}
+              />
+            )}
 
-            <VIPButton title="Continuar" trailingIcon={ArrowRight} onPress={() => void next()} />
+            <VIPButton
+              title="Continuar"
+              trailingIcon={ArrowRight}
+              loading={isCheckingPhone}
+              onPress={() => void next()}
+            />
           </>
         ) : (
           <>
@@ -207,9 +245,12 @@ export function RegisterPassengerScreen() {
             />
 
             {errors.root?.server?.message ? (
-              <Typography variant="body" tone="danger" accessibilityLiveRegion="polite" className="text-center">
-                {errors.root.server.message}
-              </Typography>
+              <View className="items-center gap-2">
+                <Typography variant="body" tone="danger" accessibilityLiveRegion="polite" className="text-center">
+                  {errors.root.server.message}
+                </Typography>
+                {smsCodeExpired ? <PhoneLoginLink onPress={goToPhoneLogin} /> : null}
+              </View>
             ) : null}
 
             <VIPButton title="Crear cuenta" loading={isSubmitting} onPress={() => void submit()} />
