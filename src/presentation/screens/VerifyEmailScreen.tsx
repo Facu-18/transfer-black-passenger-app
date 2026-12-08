@@ -1,4 +1,4 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, Mail, ShieldCheck } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { REGISTER_STEPS, StepProgress } from '@/presentation/components/StepProg
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
 import { VIPTextInput } from '@/presentation/components/VIPTextInput';
+import { useLogout } from '@/presentation/hooks/useLogout';
 import { VERIFICATION_CODE_LENGTH, useVerifyEmail } from '@/presentation/hooks/useVerifyEmail';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
@@ -45,20 +46,24 @@ export function VerifyEmailScreen() {
     cancelEditingEmail,
     saveNewEmail,
   } = useVerifyEmail();
+  const { logout, isLoggingOut } = useLogout();
 
   // El endpoint exige sesion: sin ella (app recargada, enlace directo) no hay nada que validar.
   if (!isAuthenticated) {
     return <Redirect href="/login" />;
   }
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  // Sin el correo verificado toda ruta privada vuelve aca: salir es cerrar la sesion
+  // (la cuenta queda creada y se retoma al iniciar sesion).
+  const goBack = () => void logout();
 
   return (
     <Screen scrollable contentClassName="gap-8">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Volver"
+        accessibilityLabel="Salir y volver al inicio de sesión"
         hitSlop={8}
+        disabled={isLoggingOut}
         onPress={goBack}
         className="h-11 w-11 items-center justify-center rounded-full border border-charcoal bg-surface active:opacity-80"
       >

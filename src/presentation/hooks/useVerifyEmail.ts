@@ -113,6 +113,12 @@ export function useVerifyEmail() {
           handleExpiredSession();
           return;
         }
+        // Tambien es un 429, pero no es "demasiados intentos": va antes del rate limit.
+        if (error.code === 'VERIFICATION_RECENTLY_SENT') {
+          countdown.restart(readVerificationCodeDetail(error, 'retry_in_seconds') ?? RESEND_COOLDOWN_SECONDS);
+          setFeedback({ tone: 'danger', message: 'Ya te enviamos un código hace instantes. Espera para pedir otro.' });
+          return;
+        }
         if (rateLimit.start(error)) {
           // El reenvio queda bloqueado por el mismo tiempo que la espera del 429.
           countdown.restart(Math.ceil(error.retryAfterSeconds ?? DEFAULT_RATE_LIMIT_SECONDS));
@@ -120,11 +126,6 @@ export function useVerifyEmail() {
         }
         if (error.code === 'EMAIL_ALREADY_VERIFIED') {
           goHome();
-          return;
-        }
-        if (error.code === 'VERIFICATION_RECENTLY_SENT') {
-          countdown.restart(readVerificationCodeDetail(error, 'retry_in_seconds') ?? RESEND_COOLDOWN_SECONDS);
-          setFeedback({ tone: 'danger', message: 'Ya te enviamos un código hace instantes. Espera para pedir otro.' });
           return;
         }
       }
@@ -176,7 +177,8 @@ export function useVerifyEmail() {
           handleExpiredSession();
           return;
         }
-        if (rateLimit.start(error)) {
+        // VERIFICATION_RECENTLY_SENT tambien es un 429: se resuelve en el switch, sin la espera general.
+        if (error.code !== 'VERIFICATION_RECENTLY_SENT' && rateLimit.start(error)) {
           return;
         }
         switch (error.code) {
