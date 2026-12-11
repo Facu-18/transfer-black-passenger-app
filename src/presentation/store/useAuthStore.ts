@@ -3,11 +3,12 @@ import { create } from 'zustand';
 import { refreshSessionAction } from '@/core/actions/refresh-session.action';
 import { ApiRequestError } from '@/core/api/api-request-error';
 import { setSessionRefresher } from '@/core/api/session-refresh';
-import { setAccessTokenGetter } from '@/core/api/transfer-black-api';
+import { setAccessTokenGetter, setAccountSuspendedHandler } from '@/core/api/transfer-black-api';
 import { setSentryUser } from '@/core/monitoring/sentry';
 import type { AuthSession, AuthUser } from '@/infrastructure/interfaces/auth';
 import { refreshTokenStorage } from '@/infrastructure/storage/refresh-token-storage';
 import { invalidateCorporateEligibility } from '@/presentation/hooks/useCorporateEligibility';
+import { useAccountSuspendedStore } from '@/presentation/store/useAccountSuspendedStore';
 import { usePromotionsStore } from '@/presentation/store/usePromotionsStore';
 
 interface AuthState {
@@ -95,6 +96,14 @@ export const useAuthStore = create<AuthState>()((set) => ({
 // Toda solicitud de `transferBlackApi` lleva el access token vigente.
 setAccessTokenGetter(() => useAuthStore.getState().accessToken);
 
+// Cuenta suspendida por un admin (en el login, al restaurar o renovar la sesion,
+// o al pedir un viaje con el token todavia vigente): se cierra la sesion local y
+// el layout publico muestra "Cuenta suspendida", sin el aviso de sesion vencida.
+setAccountSuspendedHandler(() => {
+  useAccountSuspendedStore.getState().markSuspended();
+  void useAuthStore.getState().clearSession();
+});
+
 // Cuando el access token vence, la API y el socket lo renuevan con el refresh
 // token guardado. Sin sesion abierta no hay nada que renovar.
 setSessionRefresher(async () => {
@@ -115,6 +124,7 @@ setSessionRefresher(async () => {
     // Solo un rechazo del backend termina la sesion; un corte de red se
     // propaga para que se reintente sin mandar al pasajero al login.
     if (error instanceof ApiRequestError && error.status !== null && error.status < 500) {
+      // Una cuenta suspendida ya la manejo el handler de mas abajo.
       return null;
     }
     throw error;

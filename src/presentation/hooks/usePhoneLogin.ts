@@ -14,6 +14,8 @@ function describePhoneLoginError(error: ApiRequestError): string | null {
       return 'No pudimos enviar el SMS. Probá de nuevo en unos minutos.';
     case 'PHONE_BELONGS_TO_NON_PASSENGER':
       return 'Ese celular es de una cuenta de chofer o administración. Ingresá desde la app que corresponde.';
+    case 'ACCOUNT_SUSPENDED':
+      return 'Tu cuenta está suspendida.';
     case 'ACCOUNT_NOT_ACTIVE':
       return 'La cuenta de este celular no está activa. Escribinos para resolverlo.';
     default:
@@ -33,6 +35,8 @@ export function usePhoneLogin() {
   const setSession = useAuthStore((state) => state.setSession);
 
   return useSmsCode({
+    // Una cuenta suspendida (antes del SMS o al verificar el codigo) la manda el
+    // cliente HTTP a "Cuenta suspendida"; aca solo queda el mensaje.
     sendCode: sendPhoneCodeAction,
     verifyCode: async (phoneE164, code) => {
       let result;

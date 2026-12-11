@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 
+import { useAccountSuspendedStore } from '@/presentation/store/useAccountSuspendedStore';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { appAlert } from '@/presentation/utils/app-alert';
 
@@ -9,6 +10,10 @@ import { appAlert } from '@/presentation/utils/app-alert';
  * fue revocado, y hay que iniciar sesion de nuevo.
  */
 export function handleExpiredSession(message = 'Inicia sesión de nuevo para continuar.'): void {
+  // La renovacion fallo porque la cuenta fue suspendida: la sesion ya se cerro
+  // y la pantalla "Cuenta suspendida" lo explica; no se suma este aviso.
+  if (useAccountSuspendedStore.getState().suspended) return;
+
   appAlert('Tu sesión expiró', message, [
     {
       text: 'Iniciar sesión',

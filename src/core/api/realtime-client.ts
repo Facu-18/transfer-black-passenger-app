@@ -12,8 +12,13 @@ import { getApiUrl } from './api-config';
 import { refreshAccessToken } from './session-refresh';
 import { getCurrentAccessToken } from './transfer-black-api';
 
-/** Errores del middleware de autenticacion del socket que se arreglan renovando el token. */
-const TOKEN_ERRORS = new Set(['MISSING_TOKEN', 'INVALID_TOKEN']);
+/**
+ * Errores del middleware de autenticacion del socket que se resuelven renovando
+ * el token. `USER_NOT_ACTIVE` (un admin suspendio la cuenta y corto la conexion)
+ * tambien pasa por la renovacion: el refresh responde `ACCOUNT_SUSPENDED` y la
+ * app cierra la sesion y lo explica, en vez de reintentar para siempre.
+ */
+const TOKEN_ERRORS = new Set(['MISSING_TOKEN', 'INVALID_TOKEN', 'USER_NOT_ACTIVE']);
 
 /**
  * Cuanto se espera el ack de `chat.join` antes de asumir que nadie va a

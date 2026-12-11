@@ -177,6 +177,14 @@ en un dispositivo. Las dependencias nativas se agregan **siempre** con `npx expo
   `SCHEDULED_TRIP_CANCEL_VIA_AGENCY` y hay que escribirle a la agencia (ella gestiona el reembolso si
   corresponde); un admin sí puede, por el mismo endpoint.
 
+- **Cuenta suspendida:** un admin la suspende desde el panel. El backend responde `ACCOUNT_SUSPENDED` (403 en
+  login con la contraseña correcta y en el ingreso por celular, 401 en `/auth/refresh`); con contraseña incorrecta
+  o cuenta eliminada sigue el genérico; también 403 al cotizar y confirmar aunque el token siga vigente, y el socket
+  se corta al suspender. El interceptor lo maneja en un solo lugar (`setAccountSuspendedHandler`): marca
+  `useAccountSuspendedStore` y el layout público manda a `/account-suspended`. Para todo lo demás, el access
+  token vigente dura hasta 15 minutos más.
+- **Preferencias de viaje:** viven en la cuenta (`trip_preferences` de `/users/me`) y el backend las copia al viaje
+  al confirmar; la app no las manda en el confirm.
 - **Cuenta por celular o por correo:** `AuthUser.email` puede ser `null` (cuenta creada desde el QR de la
   web exprés o por "Ingresar con mi celular"). La zona privada pide correo **o** celular verificado
   (`hasVerifiedIdentity`), pero pedir un viaje exige el correo verificado: el backend lo cuenta en

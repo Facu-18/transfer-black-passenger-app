@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { loginAction } from '@/core/actions/login.action';
 import { ApiRequestError } from '@/core/api/api-request-error';
 import { useRateLimitCooldown } from '@/presentation/hooks/useRateLimitCooldown';
+import { isAccountSuspendedError } from '@/presentation/store/useAccountSuspendedStore';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { hasVerifiedIdentity } from '@/presentation/utils/account-access';
 import { getApiErrorMessage } from '@/presentation/utils/api-error-message';
@@ -56,6 +57,12 @@ export function useLoginForm() {
       // 429: el aviso vive en `rateLimit.message` (se actualiza solo), no en un error fijo.
       if (rateLimit.start(error)) {
         form.clearErrors('root');
+        return;
+      }
+
+      // Cuenta suspendida: el cliente HTTP ya manda a "Cuenta suspendida".
+      if (isAccountSuspendedError(error)) {
+        form.resetField('password');
         return;
       }
 

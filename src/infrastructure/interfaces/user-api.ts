@@ -24,6 +24,8 @@ export interface CurrentUserResponse {
   profile_complete: boolean;
   boarding_pin_enabled?: boolean;
   boarding_pin?: string | null;
+  /** Codigos de preferencia; pueden venir codigos que esta version no conoce. */
+  trip_preferences?: string[];
   roles: UserRoleResponse[];
 }
 
@@ -51,6 +53,8 @@ export interface UpdateCurrentUserRequest {
   address_text?: string | null;
   /** Activa o desactiva el PIN de abordaje fijo; la primera vez el backend lo genera. */
   boarding_pin_enabled?: boolean;
+  /** Lista completa de preferencias (reemplaza a la anterior); `chatty` y `quiet` no van juntas. */
+  trip_preferences?: string[];
 }
 
 /** Cuerpo de `DELETE /users/me`: pide la contraseña para confirmar. */

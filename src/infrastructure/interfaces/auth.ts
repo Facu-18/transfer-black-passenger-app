@@ -3,6 +3,9 @@
 export type UserRole = 'passenger' | 'driver' | 'admin';
 export type Gender = 'MASCULINO' | 'FEMENINO' | 'OTRO';
 export type DocumentType = 'DNI' | 'CUIL';
+/** Codigos fijos de las preferencias de viaje (se comparten con el backend y las otras apps). */
+export const TRIP_PREFERENCE_CODES = ['female_driver', 'air_conditioning', 'pet', 'chatty', 'quiet'] as const;
+export type TripPreferenceCode = (typeof TRIP_PREFERENCE_CODES)[number];
 
 export interface AuthUser {
   id: string;
@@ -27,6 +30,8 @@ export interface AuthUser {
   boardingPinEnabled: boolean;
   /** PIN fijo de la cuenta (4 digitos); null hasta activarlo la primera vez. */
   boardingPin: string | null;
+  /** Preferencias de viaje de la cuenta; el backend las copia a cada viaje que se confirma. */
+  tripPreferences: TripPreferenceCode[];
   roles: UserRole[];
 }
 

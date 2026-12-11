@@ -77,6 +77,8 @@ export default function AppLayout() {
       <Stack.Screen name="voucher/[voucherId]" />
       {/* Desde "Mi cuenta": el PIN de abordaje fijo de la cuenta. */}
       <Stack.Screen name="boarding-pin" />
+      {/* Desde "Mi cuenta": preferencias que el chofer ve en cada viaje. */}
+      <Stack.Screen name="trip-preferences" />
       <Stack.Screen name="transfer-black-empresas" />
       <Stack.Screen name="search" />
       {/* "Elegir en el mapa" desde la busqueda: el destino se fija moviendo el mapa. */}

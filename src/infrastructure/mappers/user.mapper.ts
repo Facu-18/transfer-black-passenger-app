@@ -1,5 +1,11 @@
-import type { AuthUser } from '../interfaces/auth';
+import { TRIP_PREFERENCE_CODES, type AuthUser, type TripPreferenceCode } from '../interfaces/auth';
 import type { CurrentUserResponse } from '../interfaces/user-api';
+
+/** Se queda solo con los codigos conocidos (y sin repetir): un codigo nuevo del backend no rompe la app. */
+function toTripPreferences(codes: string[] | undefined): TripPreferenceCode[] {
+  const received = new Set(codes ?? []);
+  return TRIP_PREFERENCE_CODES.filter((code) => received.has(code));
+}
 
 export const UserMapper = {
   toAuthUser(user: CurrentUserResponse): AuthUser {
@@ -23,6 +29,7 @@ export const UserMapper = {
       // Opcionales: un backend anterior al PIN fijo no los manda.
       boardingPinEnabled: user.boarding_pin_enabled ?? false,
       boardingPin: user.boarding_pin ?? null,
+      tripPreferences: toTripPreferences(user.trip_preferences),
       roles: user.roles,
     };
   },

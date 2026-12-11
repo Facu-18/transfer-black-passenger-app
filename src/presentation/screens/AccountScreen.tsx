@@ -1,20 +1,25 @@
 import { router } from 'expo-router';
-import { Building2, KeyRound, MessageCircle, Settings, Star, User, UserPen } from 'lucide-react-native';
+import { Building2, KeyRound, MessageCircle, Settings, SlidersHorizontal, Star, User, UserPen } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, BackHandler, Image, Pressable, ScrollView, View } from 'react-native';
 
 import { MenuGroup, MenuRow } from '@/presentation/components/MenuRow';
 import { Typography } from '@/presentation/components/Typography';
+import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { useProfileAvatar } from '@/presentation/hooks/useProfileAvatar';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 import { CompleteProfileScreen } from '@/presentation/screens/CompleteProfileScreen';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
 import { formatPhone } from '@/presentation/utils/phone';
+import { summarizeTripPreferences } from '@/presentation/utils/trip-preferences';
 import { contactWhatsAppHelp } from '@/presentation/utils/whatsapp-services';
 
+/** Espacio que ocupa la barra de navegación flotante sobre el contenido. */
+const TAB_BAR_SPACE = 112;
+
 /**
- * "Mi cuenta": los datos del pasajero sin tarjeta, arriba, y un menu corto. Lo
+ * "Mi cuenta": el perfil del pasajero en una tarjeta, arriba, y un menu corto en superficies de vidrio. Lo
  * que se usa poco (notificaciones, legales, eliminar la cuenta y cerrar sesion)
  * vive en Ajustes.
  */
@@ -51,12 +56,18 @@ export function AccountScreen() {
       <View className="bg-obsidian" style={{ height: insets.top }} />
       <ScrollView
         className="flex-1"
-        contentContainerClassName="gap-8 px-5"
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: insets.bottom + 96 }}
+        contentContainerClassName="gap-6 px-5"
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="flex-row items-center justify-between">
-          <Typography variant="h2">Mi cuenta</Typography>
+        <View className="flex-row items-start justify-between gap-4">
+          <View className="flex-1 gap-1">
+            <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
+              Transfer Black
+            </Typography>
+            <Typography variant="h2">Mi cuenta</Typography>
+            <Typography tone="secondary">Tus datos, preferencias y ayuda.</Typography>
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Ajustes"
@@ -68,8 +79,9 @@ export function AccountScreen() {
           </Pressable>
         </View>
 
-        {/* Perfil sin tarjeta: foto, nombre, contacto y calificacion. */}
-        <View className="items-center gap-3">
+        {/* Perfil en una tarjeta: foto, nombre, contacto y calificacion. */}
+        <View className="items-center gap-3 overflow-hidden rounded-3xl border border-gold/40 p-5">
+          <VisualGradient tone="benefit" />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={user.avatarUrl ? 'Cambiar foto de perfil' : 'Agregar foto de perfil (opcional)'}
@@ -122,6 +134,12 @@ export function AccountScreen() {
             description={user.profileComplete ? 'Nombre, documento, correo y celular' : 'Completalos para pedir viajes'}
             icon={UserPen}
             onPress={() => setIsEditing(true)}
+          />
+          <MenuRow
+            title="Preferencias de viaje"
+            description={summarizeTripPreferences(user.tripPreferences)}
+            icon={SlidersHorizontal}
+            onPress={() => router.push('/trip-preferences')}
           />
           <MenuRow
             title="PIN de abordaje"

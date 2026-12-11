@@ -53,6 +53,16 @@ export function setAccessTokenGetter(getter: () => string | null): void {
   getAccessToken = getter;
 }
 
+let onAccountSuspended: () => void = () => undefined;
+
+/**
+ * Registra que hacer cuando el backend responde `ACCOUNT_SUSPENDED`. Lo llama el
+ * store de sesion, igual que `setAccessTokenGetter`.
+ */
+export function setAccountSuspendedHandler(handler: () => void): void {
+  onAccountSuspended = handler;
+}
+
 /** Access token vigente, para quien no pasa por Axios (el socket). */
 export function getCurrentAccessToken(): string | null {
   return getAccessToken();
@@ -103,7 +113,14 @@ transferBlackApi.interceptors.response.use(
       }
     }
 
-    return rejectAsApiError(toApiRequestError(error));
+    const apiError = toApiRequestError(error);
+    // Cuenta suspendida por un admin: la avisa cualquier endpoint que la frene
+    // (login, ingreso por celular, refresh, cotizar, confirmar). Se maneja en un
+    // solo lugar: se cierra la sesion local y se muestra "Cuenta suspendida".
+    if (apiError.code === 'ACCOUNT_SUSPENDED') {
+      onAccountSuspended();
+    }
+    return rejectAsApiError(apiError);
   },
 );
 
