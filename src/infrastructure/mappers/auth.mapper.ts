@@ -23,6 +23,7 @@ export const AuthMapper = {
       profileComplete: false,
       boardingPinEnabled: false,
       boardingPin: null,
+      tripPreferences: [],
       roles: profile.roles,
     };
   },

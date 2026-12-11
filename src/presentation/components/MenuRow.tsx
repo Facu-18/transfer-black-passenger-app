@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { colors } from '@/presentation/theme/colors';
 
+import { GlassSurface } from './GlassSurface';
 import { Typography } from './Typography';
 
 interface MenuRowProps {
@@ -54,7 +55,8 @@ export function MenuRow({ title, description, icon: Icon, onPress, trailing, ton
 }
 
 /**
- * Seccion de filas con titulo opcional y separadores finos entre ellas. Los
+ * Seccion de filas con titulo opcional, sobre una superficie de vidrio como las del resto
+ * de la app, y separadores finos entre ellas. Los
  * separadores van a mano: `divide-y` usa selectores de hijos que NativeWind
  * no aplica en nativo.
  */
@@ -62,20 +64,20 @@ export function MenuGroup({ title, children }: { title?: string; children: React
   const rows = Children.toArray(children).filter(isValidElement);
 
   return (
-    <View className="gap-1">
+    <View className="gap-2">
       {title ? (
         <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">
           {title}
         </Typography>
       ) : null}
-      <View>
+      <GlassSurface className="rounded-3xl px-4">
         {rows.map((row, index) => (
           <Fragment key={row.key ?? index}>
             {index > 0 ? <View className="ml-[60px] h-px bg-charcoal" /> : null}
             {row}
           </Fragment>
         ))}
-      </View>
+      </GlassSurface>
     </View>
   );
 }
