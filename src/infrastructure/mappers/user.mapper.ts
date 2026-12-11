@@ -2,9 +2,15 @@ import { TRIP_PREFERENCE_CODES, type AuthUser, type TripPreferenceCode } from '.
 import type { CurrentUserResponse } from '../interfaces/user-api';
 
 /** Se queda solo con los codigos conocidos (y sin repetir): un codigo nuevo del backend no rompe la app. */
-function toTripPreferences(codes: string[] | undefined): TripPreferenceCode[] {
+/**
+ * Solo los codigos conocidos. `female_driver` es solo para pasajeras: aunque un
+ * backend anterior lo devuelva, a otra cuenta no se le muestra.
+ */
+function toTripPreferences(codes: string[] | undefined, gender: string | null): TripPreferenceCode[] {
   const received = new Set(codes ?? []);
-  return TRIP_PREFERENCE_CODES.filter((code) => received.has(code));
+  return TRIP_PREFERENCE_CODES.filter(
+    (code) => received.has(code) && (code !== 'female_driver' || gender === 'FEMENINO'),
+  );
 }
 
 export const UserMapper = {
@@ -29,7 +35,7 @@ export const UserMapper = {
       // Opcionales: un backend anterior al PIN fijo no los manda.
       boardingPinEnabled: user.boarding_pin_enabled ?? false,
       boardingPin: user.boarding_pin ?? null,
-      tripPreferences: toTripPreferences(user.trip_preferences),
+      tripPreferences: toTripPreferences(user.trip_preferences, user.gender),
       roles: user.roles,
     };
   },

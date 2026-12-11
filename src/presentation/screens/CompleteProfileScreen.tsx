@@ -120,12 +120,18 @@ export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBack
   const { control, formState: { errors, isSubmitting } } = form;
   const typedPhone = form.watch('phone');
   const savedGender = useAuthStore((state) => state.user?.gender ?? null);
+  const hasFemaleDriver = useAuthStore((state) => state.user?.tripPreferences.includes('female_driver') ?? false);
 
   // Cambiar un genero ya cargado pide confirmacion, con el mismo aviso.
   const save = () => {
     const gender = form.getValues('gender');
     if (savedGender && gender !== savedGender) {
-      appAlert('¿Cambiar tu género?', GENDER_WARNING, [
+      // "Chofer mujer" es solo para pasajeras: el backend la borra al cambiar a otro genero.
+      const losesFemaleDriver = hasFemaleDriver && gender !== 'FEMENINO';
+      const message = losesFemaleDriver
+        ? `${GENDER_WARNING}\n\nTambién se va a desactivar tu preferencia Chofer mujer.`
+        : GENDER_WARNING;
+      appAlert('¿Cambiar tu género?', message, [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Cambiar', onPress: () => void submit() },
       ]);

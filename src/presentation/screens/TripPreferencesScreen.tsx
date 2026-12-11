@@ -6,7 +6,7 @@ import { Screen } from '@/presentation/components/Screen';
 import { Typography } from '@/presentation/components/Typography';
 import { useTripPreferences } from '@/presentation/hooks/useTripPreferences';
 import { colors } from '@/presentation/theme/colors';
-import { CONVERSATION_OPTIONS, SWITCH_PREFERENCES, TRIP_PREFERENCE_INFO } from '@/presentation/utils/trip-preferences';
+import { CONVERSATION_OPTIONS, TRIP_PREFERENCE_INFO } from '@/presentation/utils/trip-preferences';
 
 /**
  * Preferencias de viaje de la cuenta: un interruptor por preferencia y una sola
@@ -14,7 +14,8 @@ import { CONVERSATION_OPTIONS, SWITCH_PREFERENCES, TRIP_PREFERENCE_INFO } from '
  * pidan de ahi en adelante.
  */
 export function TripPreferencesScreen() {
-  const { preferences, conversation, isSaving, error, setEnabled, setConversation } = useTripPreferences();
+  const { preferences, switchPreferences, conversation, isSaving, error, setEnabled, setConversation } =
+    useTripPreferences();
   const ConversationIcon = TRIP_PREFERENCE_INFO[conversation === 'quiet' ? 'quiet' : 'chatty'].icon;
 
   return (
@@ -26,7 +27,7 @@ export function TripPreferencesScreen() {
       </Typography>
 
       <GlassSurface className="rounded-3xl px-5">
-        {SWITCH_PREFERENCES.map((code, index) => {
+        {switchPreferences.map((code, index) => {
           const { label, icon: Icon, description } = TRIP_PREFERENCE_INFO[code];
           const enabled = preferences.includes(code);
           return (

@@ -515,7 +515,10 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
   mascota y charla/silencio (una sola opción de 3 estados). Se guardan en la cuenta con
   `PATCH /users/me { trip_preferences }` (la lista completa en cada cambio) y el backend las copia a cada viaje al
   confirmar: la app no las manda en el confirm. "Chofer mujer" filtra el despacho a choferes mujeres con el género
-  validado; el resto el chofer lo ve con un ícono.
+  validado; el resto el chofer lo ve con un ícono. "Chofer mujer" es **solo para pasajeras**: la opción solo aparece
+  si el género de la cuenta es Femenino (`switchPreferencesFor`), y el backend responde 422
+  `FEMALE_DRIVER_PREFERENCE_NOT_ALLOWED` a cualquier otra cuenta. Cambiar el género a otro borra la preferencia
+  (el aviso de cambio de género lo avisa).
 - **Género en Datos personales**: debajo del campo hay un aviso fijo (declarar un género falso puede llevar a la
   suspensión de la cuenta u otras consecuencias, como dicen los Términos) y, si se cambia un género ya cargado,
   guardar pide confirmación con el mismo texto.
