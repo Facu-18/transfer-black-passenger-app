@@ -3,6 +3,7 @@ import { Platform, View } from 'react-native';
 import MapView, { Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 
 import type { Coordinates } from '@/infrastructure/interfaces/places';
+import { nearbyDriverKey } from '@/presentation/hooks/useNearbyDrivers';
 import { colors } from '@/presentation/theme/colors';
 import { darkMapStyle } from '@/presentation/theme/map-style';
 import { distanceMeters, trimRouteAhead } from '@/presentation/utils/geo';
@@ -64,6 +65,8 @@ interface ActiveTripMapProps {
   focusPoint?: Coordinates | null;
   /** Paradas intermedias en orden: se marcan numeradas con el pasajero a bordo. */
   stops?: Coordinates[];
+  /** Autos disponibles cerca de la partida: solo se dibujan mientras se busca chofer. */
+  nearbyDrivers?: Coordinates[];
 }
 
 export function ActiveTripMap({
@@ -77,6 +80,7 @@ export function ActiveTripMap({
   focusRequest = 0,
   focusPoint = null,
   stops = NO_STOPS,
+  nearbyDrivers = NO_STOPS,
 }: ActiveTripMapProps) {
   const mapRef = useRef<MapView>(null);
   const hasDriver = driver !== null;
@@ -228,6 +232,15 @@ export function ActiveTripMap({
         sin esperarlo.
       */}
       {mapReady && mode === 'tracking' && carCoordinate ? <DriverCarMarker coordinate={carCoordinate} /> : null}
+
+      {/*
+        Autos libres cerca mientras se busca chofer. Sin ids: la key es la
+        posicion redondeada, asi un auto que se mueve aparece en su lugar nuevo
+        en vez de deslizarse hacia donde estaba otro.
+      */}
+      {mapReady && mode === 'searching'
+        ? nearbyDrivers.map((point) => <DriverCarMarker key={nearbyDriverKey(point)} coordinate={point} />)
+        : null}
     </MapView>
   );
 }

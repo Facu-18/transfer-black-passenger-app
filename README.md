@@ -343,6 +343,11 @@ Pendiente del lado del backend: configurar `back_urls` en la preferencia de Merc
 | `completed` | Pasa al recibo con `router.replace`: "atrás" no vuelve al mapa |
 | `cancelled` | Estado simple con "Volver al inicio", salvo `cancellation_reason_code: 'no_driver_found'` (ver abajo) |
 
+- **Autos cerca mientras se busca chofer** (`useNearbyDrivers`): en `searching` el mapa dibuja, con el mismo
+  sedán dorado del chofer asignado, los autos disponibles cerca de la partida que trae
+  `GET /rides/{tripId}/nearby-drivers` (cada 10 s, como el despacho). Son posiciones aproximadas (~110 m), sin
+  ids ni datos del chofer; con "chofer mujer", solo choferes mujeres validadas. Es decorativo: si la consulta
+  falla, no se avisa nada.
 - **Foto del auto** (`VehicleImage`, con `expo-image`): "Conductor en camino" y "A bordo" muestran la foto del vehículo
   asignado (modelo y color reales, S3/CDN) que el backend manda en `vehicle.imageUrl` (`image_url` se acepta por
   compatibilidad). 16:7, 84 px de alto, `contentFit="contain"` y caché en memoria y disco. Sin URL http(s), o si la

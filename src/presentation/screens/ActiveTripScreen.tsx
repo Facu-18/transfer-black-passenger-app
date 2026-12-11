@@ -23,6 +23,7 @@ import { useCancelTrip } from '@/presentation/hooks/useCancelTrip';
 import { useChatUnreadCount } from '@/presentation/hooks/useChatUnreadCount';
 import { useDriverEta } from '@/presentation/hooks/useDriverEta';
 import { useLiveTripTracking } from '@/presentation/hooks/useLiveTripTracking';
+import { useNearbyDrivers } from '@/presentation/hooks/useNearbyDrivers';
 import { useResumeCheckout } from '@/presentation/hooks/useResumeCheckout';
 import { useTripStore } from '@/presentation/store/useTripStore';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
@@ -131,6 +132,8 @@ export function ActiveTripScreen() {
     [onBoard, trip?.id, trip?.routePoints.length],
   );
   const eta = useDriverEta(tripId, driverLocation?.coordinates ?? null, target, view === 'enRoute' || onBoard, quotedRoute);
+  // Autos libres cerca de la partida, de fondo mientras se busca chofer.
+  const nearbyDrivers = useNearbyDrivers(tripId, view === 'searching');
   // Dynamic Island / pantalla bloqueada (iOS) y notificacion en curso (Android).
   useLiveTripTracking(trip, eta.minutes);
 
@@ -268,6 +271,7 @@ export function ActiveTripScreen() {
         focusRequest={focusRequest}
         focusPoint={dropoff}
         stops={stopPoints}
+        nearbyDrivers={nearbyDrivers}
       />
 
       {view === 'searching' && pickup ? (
