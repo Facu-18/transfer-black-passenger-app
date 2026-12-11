@@ -516,6 +516,9 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
   `PATCH /users/me { trip_preferences }` (la lista completa en cada cambio) y el backend las copia a cada viaje al
   confirmar: la app no las manda en el confirm. "Chofer mujer" filtra el despacho a choferes mujeres con el género
   validado; el resto el chofer lo ve con un ícono.
+- **Género en Datos personales**: debajo del campo hay un aviso fijo (declarar un género falso puede llevar a la
+  suspensión de la cuenta u otras consecuencias, como dicen los Términos) y, si se cambia un género ya cargado,
+  guardar pide confirmación con el mismo texto.
 - **PIN de abordaje** (`/boarding-pin`): como en Uber, es **fijo por cuenta**. Se activa con
   `PATCH /users/me { boarding_pin_enabled }`; la primera vez el backend genera el PIN y no cambia más
   (desactivarlo lo conserva). Activado, cada viaje lo exige: el backend lo copia al viaje al confirmar, así que
