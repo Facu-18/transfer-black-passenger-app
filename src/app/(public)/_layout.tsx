@@ -1,6 +1,7 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, useSegments } from 'expo-router';
 import { useEffect, useState } from 'react';
 
+import { useAccountSuspendedStore } from '@/presentation/store/useAccountSuspendedStore';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { useSessionRestoreStore } from '@/presentation/store/useSessionRestoreStore';
 import { colors } from '@/presentation/theme/colors';
@@ -19,6 +20,8 @@ import { hasVerifiedIdentity } from '@/presentation/utils/account-access';
 export default function PublicLayout() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const verified = useAuthStore((state) => hasVerifiedIdentity(state.user));
+  const suspended = useAccountSuspendedStore((state) => state.suspended);
+  const segments = useSegments();
 
   // Se lee una sola vez, sin quedar suscripto a los cambios: si siguiera
   // suscripto, limpiarlo mas abajo dispararia un segundo render con
@@ -43,6 +46,12 @@ export default function PublicLayout() {
     return (
       <Redirect href={resumeTripId ? { pathname: '/trip/[tripId]', params: { tripId: resumeTripId } } : '/home'} />
     );
+  }
+
+  // Cuenta suspendida (al iniciar sesion, al restaurarla o en plena sesion): no
+  // entra; se queda en la pantalla que lo explica hasta que vuelve al inicio.
+  if (suspended && segments.at(-1) !== 'account-suspended') {
+    return <Redirect href="/account-suspended" />;
   }
 
   return (

@@ -445,13 +445,24 @@ Las reglas de contraseña del formulario replican las del backend: 8 a 128 carac
 
 ### Inicio de sesión
 
-`POST /auth/login` devuelve lo mismo que el registro (`profile` + `tokens`). Email inexistente, contraseña incorrecta y cuenta no activa responden igual, 401 `INVALID_CREDENTIALS`, así que la pantalla muestra un único "Correo o contraseña incorrectos." y vacía la contraseña.
+`POST /auth/login` devuelve lo mismo que el registro (`profile` + `tokens`). Email inexistente, contraseña incorrecta y cuenta eliminada responden igual, 401 `INVALID_CREDENTIALS`, así que la pantalla muestra un único "Correo o contraseña incorrectos." y vacía la contraseña.
 
 - El formulario solo exige contraseña no vacía, sin reglas de fortaleza: una cuenta creada antes de que cambiaran tiene que poder entrar.
 - Una cuenta sin rol `passenger` (conductor, administrador) no se guarda en el store y ve un aviso: esta app es solo para pasajeros.
 - Destino: `/home` si el correo o el celular están verificados (`hasVerifiedIdentity`), `/verify-email` si no.
 - "¿Olvidaste tu contraseña?" lleva a `/forgot-password`, precargando el correo si ya es válido.
 - Login y registro se enlazan entre sí con `router.replace`, para que ir y volver no apile pantallas.
+
+### Cuenta suspendida (`/account-suspended`)
+
+Un admin puede suspender una cuenta desde el panel. El backend lo avisa con `ACCOUNT_SUSPENDED`: 403 en
+`POST /auth/login` (solo con la contraseña correcta; con una incorrecta sigue el genérico) y al pedir o validar el
+código de "Ingresar con mi celular", y 401 en `POST /auth/refresh`. En cualquiera de los tres casos, al iniciar
+sesión, al restaurarla al abrir la app o al renovar el token en plena sesión, la app marca
+`useAccountSuspendedStore`, cierra la sesión local y el layout público redirige a `AccountSuspendedScreen`
+(explica la suspensión y ofrece escribirnos por WhatsApp; sin el aviso de "sesión vencida"). El motivo no se
+muestra. Tras una suspensión el access token vigente sigue sirviendo hasta 15 minutos: se nota recién en la
+siguiente renovación.
 
 ### Ingresar con mi celular (`/phone-login`)
 
@@ -489,12 +500,18 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
 - No usa `blurOnFilled` ni se deshabilita mientras valida: en Android el teclado no vuelve a abrirse con `focus()` después de un blur o de un input deshabilitado.
 - **Reenviar código**: `POST /auth/resend-verification` (202). El contador (`useCountdown`, 45 s) arranca al montar la pantalla y se reinicia con cada reenvío; coincide con el cooldown del backend. Si igual responde 429 `VERIFICATION_RECENTLY_SENT`, el contador toma `details.retry_in_seconds`. Un 409 `EMAIL_ALREADY_VERIFIED` lleva directo a `/home`.
 
-### Mi cuenta, Ajustes y PIN de abordaje
+### Mi cuenta, Ajustes, preferencias de viaje y PIN de abordaje
 
-- **Mi cuenta** (`AccountScreen`): el perfil sin tarjeta (foto, nombre, correo o celular, calificación) y un menú
-  corto (`MenuRow`/`MenuGroup`): datos personales, PIN de abordaje, Transfer Black Empresas y Ayuda. El
-  engranaje abre **Ajustes** (`/settings`): notificaciones, Términos, Privacidad, cerrar sesión
-  (`useLogout`) y eliminar la cuenta.
+- **Mi cuenta** (`AccountScreen`): mismo encabezado que Servicios y Tus viajes (antetítulo dorado, título y
+  bajada), el perfil en una tarjeta con gradiente (foto, nombre, correo o celular, calificación) y un menú corto
+  (`MenuRow`/`MenuGroup`, este último sobre un `GlassSurface`): datos personales, preferencias de viaje, PIN de
+  abordaje, Transfer Black Empresas y Ayuda. El engranaje abre **Ajustes** (`/settings`): notificaciones,
+  Términos, Privacidad, cerrar sesión (`useLogout`) y eliminar la cuenta.
+- **Preferencias de viaje** (`/trip-preferences`, hook `useTripPreferences`): chofer mujer, aire acondicionado,
+  mascota y charla/silencio (una sola opción de 3 estados). Se guardan en la cuenta con
+  `PATCH /users/me { trip_preferences }` (la lista completa en cada cambio) y el backend las copia a cada viaje al
+  confirmar: la app no las manda en el confirm. "Chofer mujer" filtra el despacho a choferes mujeres con el género
+  validado; el resto el chofer lo ve con un ícono.
 - **PIN de abordaje** (`/boarding-pin`): como en Uber, es **fijo por cuenta**. Se activa con
   `PATCH /users/me { boarding_pin_enabled }`; la primera vez el backend genera el PIN y no cambia más
   (desactivarlo lo conserva). Activado, cada viaje lo exige: el backend lo copia al viaje al confirmar, así que
