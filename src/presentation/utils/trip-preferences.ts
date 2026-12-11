@@ -25,6 +25,19 @@ export const TRIP_PREFERENCE_INFO: Record<TripPreferenceCode, TripPreferenceInfo
 /** Las que se prenden y apagan solas; charla y silencio se eligen juntas en una sola opcion. */
 export const SWITCH_PREFERENCES = ['female_driver', 'air_conditioning', 'pet'] as const satisfies readonly TripPreferenceCode[];
 
+/**
+ * "Chofer mujer" es solo para pasajeras: el backend rechaza `female_driver` de una
+ * cuenta con otro genero (o sin genero) y no la devuelve en `GET /users/me`.
+ */
+export function canRequestFemaleDriver(gender: string | null | undefined): boolean {
+  return gender === 'FEMENINO';
+}
+
+/** Las opciones que se muestran segun el genero de la cuenta. */
+export function switchPreferencesFor(gender: string | null | undefined): TripPreferenceCode[] {
+  return SWITCH_PREFERENCES.filter((code) => code !== 'female_driver' || canRequestFemaleDriver(gender));
+}
+
 export type ConversationPreference = 'any' | 'chatty' | 'quiet';
 
 export const CONVERSATION_OPTIONS: { value: ConversationPreference; label: string }[] = [

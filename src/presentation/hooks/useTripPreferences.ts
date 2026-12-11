@@ -9,6 +9,7 @@ import { handleExpiredSession } from '@/presentation/utils/expired-session';
 import {
   type ConversationPreference,
   getConversationPreference,
+  switchPreferencesFor,
   withConversationPreference,
   withPreferenceToggled,
 } from '@/presentation/utils/trip-preferences';
@@ -23,6 +24,7 @@ const EMPTY: TripPreferenceCode[] = [];
 export function useTripPreferences() {
   const saved = useAuthStore((state) => state.user?.tripPreferences ?? EMPTY);
   const setUser = useAuthStore((state) => state.setUser);
+  const gender = useAuthStore((state) => state.user?.gender ?? null);
   // Lo que se muestra mientras el guardado esta en curso.
   const [pending, setPending] = useState<TripPreferenceCode[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,11 @@ export function useTripPreferences() {
         handleExpiredSession();
         return;
       }
-      setError(getApiErrorMessage(caught, 'No pudimos guardar el cambio. Intentá de nuevo.'));
+      setError(
+        caught instanceof ApiRequestError && caught.code === 'FEMALE_DRIVER_PREFERENCE_NOT_ALLOWED'
+          ? 'La preferencia Chofer mujer es solo para cuentas con género Femenino.'
+          : getApiErrorMessage(caught, 'No pudimos guardar el cambio. Intentá de nuevo.'),
+      );
     } finally {
       setPending(null);
     }
@@ -48,6 +54,8 @@ export function useTripPreferences() {
 
   return {
     preferences,
+    // Sin "Chofer mujer" si la cuenta no tiene genero femenino.
+    switchPreferences: switchPreferencesFor(gender),
     conversation: getConversationPreference(preferences),
     isSaving,
     error,
