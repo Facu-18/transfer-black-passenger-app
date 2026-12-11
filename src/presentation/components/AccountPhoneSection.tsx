@@ -2,6 +2,7 @@ import { BadgeCheck, ShieldCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { SecondaryButton } from '@/presentation/components/SecondaryButton';
 import { SmsCodeVerification } from '@/presentation/components/SmsCodeVerification';
 import { Typography } from '@/presentation/components/Typography';
 import { useAccountPhone } from '@/presentation/hooks/useAccountPhone';
@@ -83,18 +84,26 @@ export function AccountPhoneSection({ typedPhone, onVerified }: AccountPhoneSect
   return (
     <View className="gap-3">
       {flow.phoneE164 === null ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ busy: flow.isSending }}
-          disabled={flow.isSending}
-          onPress={verifyTyped}
-          className="flex-row items-center gap-2 self-start"
-        >
-          <ShieldCheck size={16} color={colors.gold} />
-          <Typography variant="caption" weight="semibold" tone="accent">
-            {flow.isSending ? 'Enviando…' : 'Verificar por SMS (opcional)'}
-          </Typography>
-        </Pressable>
+        // Destacado: verificar el celular habilita ingresar con un codigo por SMS.
+        <View className="gap-3 rounded-2xl border border-gold/40 bg-gold/10 p-4">
+          <View className="flex-row items-start gap-3">
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-gold/15">
+              <ShieldCheck size={20} color={colors.gold} />
+            </View>
+            <View className="flex-1 gap-0.5">
+              <Typography weight="semibold">Verificá tu celular</Typography>
+              <Typography variant="caption" tone="secondary">
+                Te mandamos un código por SMS. Con el celular verificado podés ingresar sin contraseña.
+              </Typography>
+            </View>
+          </View>
+          <SecondaryButton
+            title="Verificar por SMS"
+            icon={ShieldCheck}
+            loading={flow.isSending}
+            onPress={verifyTyped}
+          />
+        </View>
       ) : null}
       {typedError ? (
         <Typography variant="caption" tone="danger">

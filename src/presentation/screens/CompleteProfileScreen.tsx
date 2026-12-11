@@ -21,7 +21,13 @@ import { phoneValueFromE164 } from '@/presentation/utils/phone';
 import { PhoneInput } from '@/presentation/components/PhoneInput';
 import { appAlert } from '@/presentation/utils/app-alert';
 import { ChoiceField } from '@/presentation/components/ChoiceField';
-import { DOCUMENT_CHOICES, GENDER_CHOICES, GENDER_WARNING, genderChangeMessage } from '@/presentation/utils/profile-fields';
+import {
+  ADDRESS_LABEL,
+  DOCUMENT_CHOICES,
+  GENDER_CHOICES,
+  GENDER_WARNING,
+  genderChangeMessage,
+} from '@/presentation/utils/profile-fields';
 
 interface CompleteProfileScreenProps {
   footer?: ReactNode;
@@ -89,7 +95,7 @@ export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBack
         <Typography tone="secondary" className="text-center">
           {profileComplete
             ? 'Mantén tus datos personales actualizados.'
-            : 'Completa estos datos y verificá tu correo para poder solicitar viajes. Tu foto de perfil es opcional.'}
+            : 'Completa estos datos y verificá tu correo para poder solicitar viajes. La foto y la dirección son opcionales.'}
         </Typography>
       </View>
 
@@ -155,7 +161,7 @@ export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBack
         )} />
 
         <Controller control={control} name="address" render={({ field: { onChange, onBlur, value } }) => (
-          <VIPTextInput label="Dirección" icon={MapPin} placeholder="Calle, número, ciudad" value={value}
+          <VIPTextInput label={ADDRESS_LABEL} icon={MapPin} placeholder="Calle, número, ciudad" value={value}
             onChangeText={onChange} onBlur={onBlur} autoCapitalize="words" autoComplete="street-address"
             error={errors.address?.message} editable={!isSubmitting} />
         )} />

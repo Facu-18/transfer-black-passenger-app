@@ -521,7 +521,10 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
   (el aviso de cambio de género lo avisa).
 - **Datos personales** (`PersonalInfoScreen`, desde Mi cuenta): la foto arriba (con lápiz para cambiarla) y cada
   dato en una fila (Nombre, Género, Fecha de nacimiento, Documento, Dirección; y en "Contacto", Celular y Correo con
-  su sello de verificado). Un dato sin cargar dice "Agregar". Tocar una fila abre su editor (`ProfileFieldEditor`,
+  su sello de verificado). Un dato sin cargar dice "Agregar". La **dirección es opcional** (el backend no la exige
+  para pedir viajes): vacía dice "Agregar (opcional)" en gris, y guardarla vacía la borra. Un celular cargado sin
+  verificar muestra una pastilla dorada "Verificar" en su fila, y su editor una tarjeta destacada con el botón
+  "Verificar por SMS". Tocar una fila abre su editor (`ProfileFieldEditor`,
   pantalla que sube desde abajo) y guarda **solo ese dato** (`PATCH /users/me` es parcial). El celular verificado
   no se edita: se cambia verificando el nuevo por SMS. El formulario completo (`CompleteProfileScreen`) queda solo
   para `/complete-profile`, cuando faltan datos para pedir el primer viaje.

@@ -1,4 +1,4 @@
-import { BadgeCheck, CalendarDays, ChevronLeft, ChevronRight, FileText, Info, Mail, MapPin, Pencil, Phone, User, Users, type LucideIcon } from 'lucide-react-native';
+import { BadgeCheck, CalendarDays, ChevronLeft, ChevronRight, FileText, Info, Mail, MapPin, Pencil, Phone, ShieldCheck, User, Users, type LucideIcon } from 'lucide-react-native';
 import { Fragment, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
 
@@ -25,6 +25,8 @@ interface Row {
   icon: LucideIcon;
   value: string | null;
   verified?: boolean;
+  /** Sin cargar no frena nada: "Agregar" en gris, no en dorado. */
+  optional?: boolean;
 }
 
 /**
@@ -46,7 +48,7 @@ export function PersonalInfoScreen({ onBack }: PersonalInfoScreenProps) {
     { field: 'gender', label: 'Género', icon: Users, value: genderLabel(user.gender) },
     { field: 'birthDate', label: 'Fecha de nacimiento', icon: CalendarDays, value: formatBirthDate(user.birthDate) },
     { field: 'document', label: 'Documento', icon: FileText, value: formatDocument(user.documentType, user.documentNumber) },
-    { field: 'address', label: 'Dirección', icon: MapPin, value: user.address },
+    { field: 'address', label: 'Dirección', icon: MapPin, value: user.address, optional: true },
   ];
   const contactRows: Row[] = [
     { field: 'phone', label: 'Celular', icon: Phone, value: user.phone ? formatPhone(user.phone) : null, verified: user.phoneVerified },
@@ -139,7 +141,9 @@ function InfoGroup({ title, rows, onEdit }: { title?: string; rows: Row[]; onEdi
 }
 
 function InfoRow({ row, onPress }: { row: Row; onPress: () => void }) {
-  const { label, icon: Icon, value, verified } = row;
+  const { label, icon: Icon, value, verified, optional } = row;
+  // Un celular cargado sin verificar se destaca: verificarlo habilita ingresar por SMS.
+  const needsVerification = value !== null && verified === false;
   return (
     <Pressable
       accessibilityRole="button"
@@ -159,21 +163,30 @@ function InfoRow({ row, onPress }: { row: Row; onPress: () => void }) {
           <Typography
             variant="bodyLarge"
             weight="semibold"
-            tone={value ? 'primary' : 'accent'}
+            tone={value ? 'primary' : optional ? 'secondary' : 'accent'}
             numberOfLines={1}
             className="shrink"
           >
-            {value ?? 'Agregar'}
+            {value ?? (optional ? 'Agregar (opcional)' : 'Agregar')}
           </Typography>
           {value && verified ? <BadgeCheck size={16} color={colors.gold} accessibilityLabel="Verificado" /> : null}
         </View>
-        {value && verified === false ? (
+        {needsVerification ? (
           <Typography variant="caption" tone="secondary">
             Sin verificar
           </Typography>
         ) : null}
       </View>
-      <ChevronRight size={20} color={colors.ash} />
+      {needsVerification ? (
+        <View className="flex-row items-center gap-1 rounded-full bg-gold px-3 py-1.5">
+          <ShieldCheck size={14} color={colors.obsidian} />
+          <Typography variant="caption" weight="bold" tone="inverse">
+            Verificar
+          </Typography>
+        </View>
+      ) : (
+        <ChevronRight size={20} color={colors.ash} />
+      )}
     </Pressable>
   );
 }

@@ -24,7 +24,8 @@ const completeProfileSchema = z
     gender: z.enum(['MASCULINO', 'FEMENINO', 'OTRO'], { error: 'Selecciona una opción' }),
     documentType: z.enum(['DNI', 'CUIL'], { error: 'Selecciona una opción' }),
     documentNumber: z.string().trim(),
-    address: z.string().trim().min(1, 'Ingresa tu dirección').max(300, 'Máximo 300 caracteres'),
+    // Opcional: el backend no la exige para pedir viajes.
+    address: z.string().trim().max(300, 'Máximo 300 caracteres'),
   })
   .superRefine(({ documentType, documentNumber }, context) => {
     const valid = documentType === 'DNI' ? /^\d{7,8}$/.test(documentNumber) : /^\d{11}$/.test(documentNumber);
@@ -73,7 +74,7 @@ export function useCompleteProfileForm({ onSaved }: UseCompleteProfileFormOption
         gender: values.gender,
         document_type: values.documentType,
         document_number: values.documentNumber,
-        address_text: values.address,
+        address_text: values.address || null,
       });
 
       setUser(updatedUser);
