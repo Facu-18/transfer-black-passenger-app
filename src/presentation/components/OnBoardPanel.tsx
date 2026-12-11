@@ -6,6 +6,7 @@ import type { Trip } from '@/infrastructure/interfaces/trips';
 import { colors } from '@/presentation/theme/colors';
 
 import { PlatePill } from './PlatePill';
+import { VehicleImage } from './VehicleImage';
 import { Typography } from './Typography';
 import { GlassSurface } from './GlassSurface';
 
@@ -88,39 +89,42 @@ export function OnBoardPanel({ trip, etaMinutes, unreadChatCount = 0, onFocusDes
         </View>
       </View>
 
-      <GlassSurface className="flex-row items-center gap-3 rounded-2xl p-3.5">
-        {driver?.avatarUrl ? (
-          <Image source={{ uri: driver.avatarUrl }} className="h-12 w-12 rounded-full" />
-        ) : (
-          <View className="h-12 w-12 items-center justify-center rounded-full border border-gold/40 bg-gold/10">
-            <Typography weight="bold" tone="accent">
-              {driver?.initials ?? '—'}
-            </Typography>
-          </View>
-        )}
+      <GlassSurface className="gap-3 rounded-2xl p-3.5">
+        {vehicle ? <VehicleImage vehicle={vehicle} /> : null}
+        <View className="flex-row items-center gap-3">
+          {driver?.avatarUrl ? (
+            <Image source={{ uri: driver.avatarUrl }} className="h-12 w-12 rounded-full" />
+          ) : (
+            <View className="h-12 w-12 items-center justify-center rounded-full border border-gold/40 bg-gold/10">
+              <Typography weight="bold" tone="accent">
+                {driver?.initials ?? '—'}
+              </Typography>
+            </View>
+          )}
 
-        <View className="flex-1 gap-0.5">
-          <View className="flex-row items-center gap-2">
-            <Typography variant="bodyLarge" weight="bold" numberOfLines={1}>
-              {driver?.displayName ?? 'Tu chofer'}
-            </Typography>
-            {driver && driver.ratingCount > 0 ? (
-              <View className="flex-row items-center gap-1">
-                <Star size={12} color={colors.gold} fill={colors.gold} />
-                <Typography variant="caption" weight="semibold" tone="accent">
-                  {driver.ratingAverage.toFixed(2)}
-                </Typography>
-              </View>
+          <View className="flex-1 gap-0.5">
+            <View className="flex-row items-center gap-2">
+              <Typography variant="bodyLarge" weight="bold" numberOfLines={1}>
+                {driver?.displayName ?? 'Tu chofer'}
+              </Typography>
+              {driver && driver.ratingCount > 0 ? (
+                <View className="flex-row items-center gap-1">
+                  <Star size={12} color={colors.gold} fill={colors.gold} />
+                  <Typography variant="caption" weight="semibold" tone="accent">
+                    {driver.ratingAverage.toFixed(2)}
+                  </Typography>
+                </View>
+              ) : null}
+            </View>
+            {vehicle ? (
+              <Typography variant="caption" tone="secondary" numberOfLines={1}>
+                {vehicle.name}
+              </Typography>
             ) : null}
           </View>
-          {vehicle ? (
-            <Typography variant="caption" tone="secondary" numberOfLines={1}>
-              {vehicle.name}
-            </Typography>
-          ) : null}
-        </View>
 
-        {vehicle ? <PlatePill plate={vehicle.plate} /> : null}
+          {vehicle ? <PlatePill plate={vehicle.plate} /> : null}
+        </View>
       </GlassSurface>
 
       <View className="flex-row gap-2">

@@ -6,6 +6,7 @@ import type { Trip } from '@/infrastructure/interfaces/trips';
 import { colors } from '@/presentation/theme/colors';
 
 import { PlatePill } from './PlatePill';
+import { VehicleImage } from './VehicleImage';
 import { TripRouteCard } from './TripRouteCard';
 import { Typography } from './Typography';
 import { GlassSurface } from './GlassSurface';
@@ -146,16 +147,19 @@ export function DriverEnRoutePanel({
         </View>
 
         {vehicle ? (
-          <View className="flex-row items-center justify-between gap-3 border-t border-charcoal pt-3">
-            <View className="flex-1 gap-0.5">
-              <Typography weight="semibold" numberOfLines={1}>
-                {vehicle.name}
-              </Typography>
-              <Typography variant="caption" tone="secondary">
-                {vehicle.color}
-              </Typography>
+          <View className="gap-2 border-t border-charcoal pt-3">
+            <VehicleImage vehicle={vehicle} />
+            <View className="flex-row items-center justify-between gap-3">
+              <View className="flex-1 gap-0.5">
+                <Typography weight="semibold" numberOfLines={1}>
+                  {vehicle.name}
+                </Typography>
+                <Typography variant="caption" tone="secondary">
+                  {vehicle.color}
+                </Typography>
+              </View>
+              <PlatePill plate={vehicle.plate} />
             </View>
-            <PlatePill plate={vehicle.plate} />
           </View>
         ) : null}
       </GlassSurface>

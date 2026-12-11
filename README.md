@@ -343,6 +343,11 @@ Pendiente del lado del backend: configurar `back_urls` en la preferencia de Merc
 | `completed` | Pasa al recibo con `router.replace`: "atrás" no vuelve al mapa |
 | `cancelled` | Estado simple con "Volver al inicio", salvo `cancellation_reason_code: 'no_driver_found'` (ver abajo) |
 
+- **Foto del auto** (`VehicleImage`, con `expo-image`): "Conductor en camino" y "A bordo" muestran la foto del vehículo
+  asignado (modelo y color reales, S3/CDN) que el backend manda en `vehicle.imageUrl` (`image_url` se acepta por
+  compatibilidad). 16:7, 84 px de alto, `contentFit="contain"` y caché en memoria y disco. Sin URL http(s), o si la
+  descarga falla, no ocupa lugar y queda la vista de siempre: nombre, color y patente.
+
 - **REST es la verdad, el socket acelera.** `useActiveTrip` consulta `GET /rides/{tripId}` (estado, origen, destino, chofer y auto) y se suscribe a `core/api/realtime-client.ts`. Cada `trip:status_changed` muestra el estado nuevo al instante y vuelve a consultar el detalle; también se re-consulta al reconectar el socket, al volver del segundo plano y al confirmarse la entrada a la sala (`ride:joined`): un aviso emitido antes de entrar a la sala se pierde, y con tarjeta el pago suele acreditarse justo en ese hueco. Mientras el socket está caído, consulta cada 10 s y muestra "Reconectando…"; con el socket conectado, igual consulta cada 15 s mientras el viaje está en `draft` o `searching`, los estados que avanzan solos.
 - **Socket.IO** (`socket.io-client`): una sola conexión para toda la app, abierta solo mientras hay un viaje que seguir. El token va en `auth` como función, así cada reconexión usa el vigente; un rechazo por token vencido lo renueva y reconecta. Hay que emitir `ride:join` para entrar a la sala del viaje, y el cliente lo repite en cada reconexión. Con `__DEV__` deja logs `[socket]` en la consola de Metro.
 - **Despacho**: no lo pide la app. El backend ofrece solo los viajes en `searching` a los choferes cercanos cada 10 s y reintenta mientras nadie acepte.

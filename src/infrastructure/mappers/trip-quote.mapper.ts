@@ -20,6 +20,7 @@ import type {
   TripDetailResponse,
   TripFareBreakdownResponse,
   TripStopPointResponse,
+  TripVehicleResponse,
 } from '../interfaces/trips-api';
 
 const currencyFormatters = new Map<string, Intl.NumberFormat>();
@@ -81,12 +82,21 @@ export function toTripDriver(driver: TripDetailResponse['driver']): TripDriver |
 }
 
 /** Tambien la usa el mapper del historial para el vehiculo del chofer reservado. */
-export function toTripVehicle(
-  vehicle: { plate: string; brand: string; model: string; color: string } | null | undefined,
-): TripVehicle | null {
+export function toTripVehicle(vehicle: TripVehicleResponse | null | undefined): TripVehicle | null {
   return vehicle
-    ? { name: `${vehicle.brand} ${vehicle.model}`, color: vehicle.color, plate: vehicle.plate }
+    ? {
+        name: `${vehicle.brand} ${vehicle.model}`,
+        color: vehicle.color,
+        plate: vehicle.plate,
+        imageUrl: toImageUrl(vehicle.imageUrl ?? vehicle.image_url ?? null),
+      }
     : null;
+}
+
+/** Solo una URL http(s): cualquier otra cosa se trata como "sin imagen". */
+export function toImageUrl(value: string | null): string | null {
+  const trimmed = value?.trim();
+  return trimmed && /^https?:\/\//i.test(trimmed) ? trimmed : null;
 }
 
 function toTripThirdParty(thirdParty: TripDetailResponse['third_party']): TripThirdParty | null {
