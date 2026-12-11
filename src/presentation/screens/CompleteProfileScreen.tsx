@@ -19,6 +19,15 @@ import { colors } from '@/presentation/theme/colors';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { phoneValueFromE164 } from '@/presentation/utils/phone';
 import { PhoneInput } from '@/presentation/components/PhoneInput';
+import { appAlert } from '@/presentation/utils/app-alert';
+
+/**
+ * Aviso de SCRUM-126: el genero se usa para la preferencia "chofer mujer" y para
+ * la de los choferes, asi que declarar uno falso tiene consecuencias.
+ */
+const GENDER_WARNING =
+  'Elegí el género con el que te identificás: lo usamos para las preferencias de viaje tuyas y de los choferes. ' +
+  'Declarar un género falso puede llevar a la suspensión de tu cuenta u otras consecuencias, como indican los Términos.';
 
 interface Choice<T extends string> {
   label: string;
@@ -110,6 +119,20 @@ export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBack
   const { form, submit, wasSaved } = useCompleteProfileForm({ onSaved });
   const { control, formState: { errors, isSubmitting } } = form;
   const typedPhone = form.watch('phone');
+  const savedGender = useAuthStore((state) => state.user?.gender ?? null);
+
+  // Cambiar un genero ya cargado pide confirmacion, con el mismo aviso.
+  const save = () => {
+    const gender = form.getValues('gender');
+    if (savedGender && gender !== savedGender) {
+      appAlert('¿Cambiar tu género?', GENDER_WARNING, [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Cambiar', onPress: () => void submit() },
+      ]);
+      return;
+    }
+    void submit();
+  };
 
   return (
     <Screen scrollable contentClassName="gap-7">
@@ -175,8 +198,16 @@ export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBack
         )} />
 
         <Controller control={control} name="gender" render={({ field: { onChange, value } }) => (
-          <ChoiceField label="Género" value={value} choices={GENDER_CHOICES} error={errors.gender?.message}
-            disabled={isSubmitting} onChange={onChange} />
+          <View className="gap-2">
+            <ChoiceField label="Género" value={value} choices={GENDER_CHOICES} error={errors.gender?.message}
+              disabled={isSubmitting} onChange={onChange} />
+            <View className="flex-row items-start gap-2">
+              <Info size={14} color={colors.ash} />
+              <Typography variant="caption" tone="secondary" className="flex-1">
+                {GENDER_WARNING}
+              </Typography>
+            </View>
+          </View>
         )} />
 
         <Controller control={control} name="documentType" render={({ field: { onChange, value } }) => (
@@ -212,7 +243,7 @@ export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBack
         <VIPButton
           title={profileComplete ? 'Guardar cambios' : 'Guardar y habilitar viajes'}
           loading={isSubmitting}
-          onPress={() => void submit()}
+          onPress={save}
         />
       </GlassSurface>
 
