@@ -8,7 +8,7 @@ import { Typography } from '@/presentation/components/Typography';
 import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { useProfileAvatar } from '@/presentation/hooks/useProfileAvatar';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
-import { CompleteProfileScreen } from '@/presentation/screens/CompleteProfileScreen';
+import { PersonalInfoScreen } from '@/presentation/screens/PersonalInfoScreen';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
 import { formatPhone } from '@/presentation/utils/phone';
@@ -42,7 +42,7 @@ export function AccountScreen() {
   }, [isEditing]);
 
   if (isEditing || !user) {
-    return <CompleteProfileScreen onSaved={() => setIsEditing(false)} onBack={() => setIsEditing(false)} />;
+    return <PersonalInfoScreen onBack={() => setIsEditing(false)} />;
   }
 
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Tu perfil';

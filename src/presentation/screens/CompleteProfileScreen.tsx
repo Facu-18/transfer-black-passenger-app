@@ -4,7 +4,7 @@ import { ChevronLeft, FileText, Info, MapPin, User } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
-import type { AuthUser, DocumentType, Gender } from '@/infrastructure/interfaces/auth';
+import type { AuthUser } from '@/infrastructure/interfaces/auth';
 import { AccountEmailCard } from '@/presentation/components/AccountEmailCard';
 import { AccountPhoneSection } from '@/presentation/components/AccountPhoneSection';
 import { BirthDateField } from '@/presentation/components/BirthDateField';
@@ -20,76 +20,8 @@ import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { phoneValueFromE164 } from '@/presentation/utils/phone';
 import { PhoneInput } from '@/presentation/components/PhoneInput';
 import { appAlert } from '@/presentation/utils/app-alert';
-
-/**
- * Aviso de SCRUM-126: el genero se usa para la preferencia "chofer mujer" y para
- * la de los choferes, asi que declarar uno falso tiene consecuencias.
- */
-const GENDER_WARNING =
-  'Elegí el género con el que te identificás: lo usamos para las preferencias de viaje tuyas y de los choferes. ' +
-  'Declarar un género falso puede llevar a la suspensión de tu cuenta u otras consecuencias, como indican los Términos.';
-
-interface Choice<T extends string> {
-  label: string;
-  value: T;
-}
-
-function ChoiceField<T extends string>({
-  label,
-  value,
-  choices,
-  error,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  value: T | undefined;
-  choices: Choice<T>[];
-  error?: string | undefined;
-  disabled: boolean;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <View className="gap-2">
-      <Typography variant="caption" weight="medium" tone="secondary" className="uppercase tracking-widest">
-        {label}
-      </Typography>
-      <View className="flex-row gap-2">
-        {choices.map((choice) => {
-          const selected = choice.value === value;
-          return (
-            <Pressable
-              key={choice.value}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected, disabled }}
-              disabled={disabled}
-              onPress={() => onChange(choice.value)}
-              className={`min-h-12 flex-1 items-center justify-center rounded-2xl border px-2 ${
-                selected ? 'border-gold bg-gold/15' : 'border-charcoal bg-field'
-              }`}
-            >
-              <Typography variant="caption" weight="semibold" tone={selected ? 'accent' : 'secondary'}>
-                {choice.label}
-              </Typography>
-            </Pressable>
-          );
-        })}
-      </View>
-      {error ? <Typography variant="caption" tone="danger">{error}</Typography> : null}
-    </View>
-  );
-}
-
-const GENDER_CHOICES: Choice<Gender>[] = [
-  { label: 'Masculino', value: 'MASCULINO' },
-  { label: 'Femenino', value: 'FEMENINO' },
-  { label: 'Otro', value: 'OTRO' },
-];
-
-const DOCUMENT_CHOICES: Choice<DocumentType>[] = [
-  { label: 'DNI', value: 'DNI' },
-  { label: 'CUIL', value: 'CUIL' },
-];
+import { ChoiceField } from '@/presentation/components/ChoiceField';
+import { DOCUMENT_CHOICES, GENDER_CHOICES, GENDER_WARNING, genderChangeMessage } from '@/presentation/utils/profile-fields';
 
 interface CompleteProfileScreenProps {
   footer?: ReactNode;
@@ -127,11 +59,7 @@ export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBack
     const gender = form.getValues('gender');
     if (savedGender && gender !== savedGender) {
       // "Chofer mujer" es solo para pasajeras: el backend la borra al cambiar a otro genero.
-      const losesFemaleDriver = hasFemaleDriver && gender !== 'FEMENINO';
-      const message = losesFemaleDriver
-        ? `${GENDER_WARNING}\n\nTambién se va a desactivar tu preferencia Chofer mujer.`
-        : GENDER_WARNING;
-      appAlert('¿Cambiar tu género?', message, [
+      appAlert('¿Cambiar tu género?', genderChangeMessage(hasFemaleDriver, gender), [
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Cambiar', onPress: () => void submit() },
       ]);

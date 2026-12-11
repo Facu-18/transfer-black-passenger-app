@@ -519,9 +519,15 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
   si el género de la cuenta es Femenino (`switchPreferencesFor`), y el backend responde 422
   `FEMALE_DRIVER_PREFERENCE_NOT_ALLOWED` a cualquier otra cuenta. Cambiar el género a otro borra la preferencia
   (el aviso de cambio de género lo avisa).
-- **Género en Datos personales**: debajo del campo hay un aviso fijo (declarar un género falso puede llevar a la
-  suspensión de la cuenta u otras consecuencias, como dicen los Términos) y, si se cambia un género ya cargado,
-  guardar pide confirmación con el mismo texto.
+- **Datos personales** (`PersonalInfoScreen`, desde Mi cuenta): la foto arriba (con lápiz para cambiarla) y cada
+  dato en una fila (Nombre, Género, Fecha de nacimiento, Documento, Dirección; y en "Contacto", Celular y Correo con
+  su sello de verificado). Un dato sin cargar dice "Agregar". Tocar una fila abre su editor (`ProfileFieldEditor`,
+  pantalla que sube desde abajo) y guarda **solo ese dato** (`PATCH /users/me` es parcial). El celular verificado
+  no se edita: se cambia verificando el nuevo por SMS. El formulario completo (`CompleteProfileScreen`) queda solo
+  para `/complete-profile`, cuando faltan datos para pedir el primer viaje.
+- **Género**: el registro no lo pide; se elige en Datos personales (o en `/complete-profile`). En los dos lugares
+  hay un aviso fijo (declarar un género falso puede llevar a la suspensión de la cuenta u otras consecuencias,
+  como dicen los Términos) y, si se cambia un género ya cargado, guardar pide confirmación con el mismo texto.
 - **PIN de abordaje** (`/boarding-pin`): como en Uber, es **fijo por cuenta**. Se activa con
   `PATCH /users/me { boarding_pin_enabled }`; la primera vez el backend genera el PIN y no cambia más
   (desactivarlo lo conserva). Activado, cada viaje lo exige: el backend lo copia al viaje al confirmar, así que
