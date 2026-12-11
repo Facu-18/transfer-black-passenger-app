@@ -506,10 +506,11 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
 
 ### Mi cuenta, Ajustes, preferencias de viaje y PIN de abordaje
 
-- **Mi cuenta** (`AccountScreen`): mismo encabezado que Servicios y Tus viajes (antetítulo dorado, título y
-  bajada), el perfil en una tarjeta con gradiente (foto, nombre, correo o celular, calificación) y un menú corto
-  (`MenuRow`/`MenuGroup`, este último sobre un `GlassSurface`): datos personales, preferencias de viaje, PIN de
-  abordaje, Transfer Black Empresas y Ayuda. El engranaje abre **Ajustes** (`/settings`): notificaciones,
+- **Mi cuenta** (`AccountScreen`): misma estructura que el perfil de la app del conductor. Arriba la identidad
+  (foto con cámara para cambiarla, "Pasajero · Transfer Black", nombre y correo o celular) y debajo tarjetas en
+  grilla: Calificación y Datos personales (Completos, o "Completalos" con borde dorado) lado a lado; Preferencias de
+  viaje con las activas como chips con ícono; Transfer Black Empresas destacada; y PIN de abordaje (Activo/Inactivo)
+  y Ayuda (WhatsApp) lado a lado. El engranaje abre **Ajustes** (`/settings`): notificaciones,
   Términos, Privacidad, cerrar sesión (`useLogout`) y eliminar la cuenta.
 - **Preferencias de viaje** (`/trip-preferences`, hook `useTripPreferences`): chofer mujer, aire acondicionado,
   mascota y charla/silencio (una sola opción de 3 estados). Se guardan en la cuenta con
