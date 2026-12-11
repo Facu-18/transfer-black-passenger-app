@@ -179,8 +179,10 @@ en un dispositivo. Las dependencias nativas se agregan **siempre** con `npx expo
 
 - **Cuenta suspendida:** un admin la suspende desde el panel. El backend responde `ACCOUNT_SUSPENDED` (403 en
   login con la contraseña correcta y en el ingreso por celular, 401 en `/auth/refresh`); con contraseña incorrecta
-  o cuenta eliminada sigue el genérico. La app lo marca en `useAccountSuspendedStore` y el layout público manda a
-  `/account-suspended`, sin entrar a la zona privada. El access token vigente dura hasta 15 minutos más.
+  o cuenta eliminada sigue el genérico; también 403 al cotizar y confirmar aunque el token siga vigente, y el socket
+  se corta al suspender. El interceptor lo maneja en un solo lugar (`setAccountSuspendedHandler`): marca
+  `useAccountSuspendedStore` y el layout público manda a `/account-suspended`. Para todo lo demás, el access
+  token vigente dura hasta 15 minutos más.
 - **Preferencias de viaje:** viven en la cuenta (`trip_preferences` de `/users/me`) y el backend las copia al viaje
   al confirmar; la app no las manda en el confirm.
 - **Cuenta por celular o por correo:** `AuthUser.email` puede ser `null` (cuenta creada desde el QR de la

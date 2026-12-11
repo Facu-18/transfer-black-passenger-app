@@ -9,7 +9,6 @@ import {
   MAX_UNSTABLE_RESUME_ATTEMPTS,
   tripResumeAttemptStorage,
 } from '@/infrastructure/storage/trip-resume-attempt-storage';
-import { isAccountSuspendedError, useAccountSuspendedStore } from '@/presentation/store/useAccountSuspendedStore';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { useSessionRestoreStore } from '@/presentation/store/useSessionRestoreStore';
 
@@ -99,9 +98,6 @@ export function useSessionRestore() {
         // revocado, o la cuenta ya no es valida: `SESSION_REVOKED` o
         // `ACCOUNT_DELETED`): no hay nada que reintentar.
         if (error instanceof ApiRequestError && error.status !== null && error.status < 500) {
-          // Suspendida por un admin: en vez de la seleccion de perfil, el layout
-          // publico muestra la pantalla que lo explica.
-          if (isAccountSuspendedError(error)) useAccountSuspendedStore.getState().markSuspended();
           await refreshTokenStorage.clear();
           if (isMountedRef.current) setStatus('done');
           return;

@@ -456,13 +456,17 @@ Las reglas de contraseña del formulario replican las del backend: 8 a 128 carac
 ### Cuenta suspendida (`/account-suspended`)
 
 Un admin puede suspender una cuenta desde el panel. El backend lo avisa con `ACCOUNT_SUSPENDED`: 403 en
-`POST /auth/login` (solo con la contraseña correcta; con una incorrecta sigue el genérico) y al pedir o validar el
-código de "Ingresar con mi celular", y 401 en `POST /auth/refresh`. En cualquiera de los tres casos, al iniciar
-sesión, al restaurarla al abrir la app o al renovar el token en plena sesión, la app marca
-`useAccountSuspendedStore`, cierra la sesión local y el layout público redirige a `AccountSuspendedScreen`
-(explica la suspensión y ofrece escribirnos por WhatsApp; sin el aviso de "sesión vencida"). El motivo no se
-muestra. Tras una suspensión el access token vigente sigue sirviendo hasta 15 minutos: se nota recién en la
-siguiente renovación.
+`POST /auth/login` (solo con la contraseña correcta; con una incorrecta sigue el genérico), al pedir o validar el
+código de "Ingresar con mi celular", en `POST /rides/quote` y `POST /rides/{tripId}/confirm` (aunque el access
+token siga vigente), y 401 en `POST /auth/refresh`. El interceptor de `transferBlackApi` lo maneja en un solo
+lugar (`setAccountSuspendedHandler`, registrado en `useAuthStore`): marca `useAccountSuspendedStore`, cierra la
+sesión local y el layout público redirige a `AccountSuspendedScreen` (explica la suspensión y ofrece escribirnos
+por WhatsApp; sin el aviso de "sesión vencida"). El motivo no se muestra.
+
+Al suspender, el backend también corta las conexiones de Socket.IO del pasajero; al reconectar, el handshake
+responde `USER_NOT_ACTIVE`, el socket intenta renovar el token y el refresh termina en la misma pantalla. Fuera de
+pedir un viaje y del tiempo real, el access token vigente sirve hasta 15 minutos más (por ejemplo, para mirar el
+historial). Suspender no cancela un viaje en curso.
 
 ### Ingresar con mi celular (`/phone-login`)
 
