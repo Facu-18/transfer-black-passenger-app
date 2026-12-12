@@ -1,36 +1,32 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
 
 import type { TripVehicle } from '@/infrastructure/interfaces/trips';
 
-/** Proporcion 16:7, como las fotos del catalogo de vehiculos. */
-const HEIGHT = 84;
-const WIDTH = Math.round((HEIGHT * 16) / 7);
+interface VehicleImageProps {
+  vehicle: TripVehicle;
+  width: number;
+  height: number;
+  /** La descarga fallo: quien la usa decide como reacomodar el resto. */
+  onError?: () => void;
+}
 
 /**
- * Foto del vehiculo asignado (modelo y color reales, servida desde S3/CDN).
- * Sin URL, o si la descarga falla, no ocupa lugar: el panel sigue con el nombre,
- * el color y la patente como siempre.
+ * Foto del vehiculo asignado (modelo y color reales, servida desde S3/CDN),
+ * sin fondo propio: va directo sobre el panel. Sin URL no dibuja nada.
  */
-export function VehicleImage({ vehicle }: { vehicle: TripVehicle }) {
-  // Se guarda la URL que fallo: si llega otra (otro chofer u otra foto), se vuelve a intentar.
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+export function VehicleImage({ vehicle, width, height, onError }: VehicleImageProps) {
+  if (!vehicle.imageUrl) return null;
 
-  if (!vehicle.imageUrl || failedUrl === vehicle.imageUrl) {
-    return null;
-  }
-
-  const url = vehicle.imageUrl;
   return (
     <Image
-      source={{ uri: url }}
-      style={{ width: WIDTH, height: HEIGHT, alignSelf: 'center' }}
+      source={{ uri: vehicle.imageUrl }}
+      style={{ width, height }}
       contentFit="contain"
       cachePolicy="memory-disk"
       transition={200}
       accessible
       accessibilityLabel={`${vehicle.name} color ${vehicle.color}`}
-      onError={() => setFailedUrl(url)}
+      onError={onError}
     />
   );
 }
