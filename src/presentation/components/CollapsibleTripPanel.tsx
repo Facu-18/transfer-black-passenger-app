@@ -130,10 +130,10 @@ export function CollapsibleTripPanel({
   return (
     <GestureDetector gesture={pan}>
       <Animated.View
-        // Borde gold y sombra hacia arriba: el panel se despega del mapa y se
-        // entiende que es una hoja aparte que se puede bajar.
-        className="absolute bottom-0 left-0 right-0 rounded-t-3xl border-x border-t-2 border-gold/50 bg-obsidian px-5"
-        style={[{ boxShadow: `0px -10px 28px ${colors.obsidian}, 0px -2px 14px ${colors.gold}33` }, panelStyle]}
+        // Mismo fondo y borde que el panel del home (Figma). La sombra hacia
+        // arriba lo despega del mapa: se entiende que es una hoja que se baja.
+        className="absolute bottom-0 left-0 right-0 rounded-t-3xl border-t border-charcoal bg-surface px-5"
+        style={[{ boxShadow: `0px -10px 28px ${colors.obsidian}` }, panelStyle]}
       >
         <Pressable
           accessibilityRole="button"
@@ -144,7 +144,7 @@ export function CollapsibleTripPanel({
           onLayout={(event: LayoutChangeEvent) => setHeaderHeight(event.nativeEvent.layout.height)}
           className="items-center pb-3 pt-3"
         >
-          <View className="h-1.5 w-12 rounded-full bg-gold/70" />
+          <View className="h-1.5 w-12 rounded-full bg-platinum/20" />
         </Pressable>
 
         <View onLayout={(event: LayoutChangeEvent) => setBodyHeight(event.nativeEvent.layout.height)}>
@@ -161,7 +161,7 @@ export function CollapsibleTripPanel({
           {/* Linea de resumen: tapa el comienzo del detalle cuando el panel baja. */}
           <Animated.View
             pointerEvents={expanded ? 'none' : 'auto'}
-            className="absolute left-0 right-0 top-0 justify-center bg-obsidian"
+            className="absolute left-0 right-0 top-0 justify-center bg-surface"
             style={[{ height: SUMMARY_HEIGHT }, summaryStyle]}
           >
             <Pressable accessibilityRole="button" accessibilityLabel={summary} onPress={() => snapTo(true)}>
