@@ -105,12 +105,7 @@ export interface TripDetailResponse extends TripResponse {
     rating_average: number;
     rating_count: number;
   } | null;
-  vehicle?: {
-    plate: string;
-    brand: string;
-    model: string;
-    color: string;
-  } | null;
+  vehicle?: TripVehicleResponse | null;
   /** `scheduled` es un viaje reservado con fecha y hora fijas. Ausente en un backend anterior. */
   booking_type?: 'immediate' | 'scheduled';
   /** Hora de retiro pedida. `null` en un viaje inmediato. */
@@ -128,7 +123,7 @@ export interface TripDetailResponse extends TripResponse {
     avatar_url: string | null;
     rating_average: number;
     rating_count: number;
-    vehicle: { plate: string; brand: string; model: string; color: string } | null;
+    vehicle: TripVehicleResponse | null;
   } | null;
   final_fare?: string | null;
   started_at?: string | null;
@@ -272,11 +267,25 @@ export interface ConfirmTripResponse {
  * `GET /rides`: vista liviana de un viaje para la lista del historial. El
  * detalle completo se pide aparte, con `GET /rides/{tripId}`.
  */
+/**
+ * Vehiculo del chofer. `imageUrl` es la foto del modelo y color reales (S3/CDN);
+ * el backend la manda en camelCase, `image_url` se acepta por compatibilidad.
+ * Ausente en un backend anterior.
+ */
+export interface TripVehicleResponse {
+  plate: string;
+  brand: string;
+  model: string;
+  color: string;
+  imageUrl?: string | null;
+  image_url?: string | null;
+}
+
 /** Chofer reservado en la vista liviana del historial: sin foto ni calificacion. */
 export interface TripHistoryReservedDriverResponse {
   first_name: string;
   last_initial: string | null;
-  vehicle: { plate: string; brand: string; model: string; color: string } | null;
+  vehicle: TripVehicleResponse | null;
 }
 
 export interface TripListItemResponse {

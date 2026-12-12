@@ -18,6 +18,7 @@ import { colors } from '@/presentation/theme/colors';
 import { appAlert } from '@/presentation/utils/app-alert';
 import { phoneValueFromE164, toMobileE164, invalidPhoneMessage } from '@/presentation/utils/phone';
 import {
+  ADDRESS_LABEL,
   DOCUMENT_CHOICES,
   GENDER_CHOICES,
   GENDER_WARNING,
@@ -35,7 +36,7 @@ const TITLES: Record<ProfileField, string> = {
   gender: 'Género',
   birthDate: 'Fecha de nacimiento',
   document: 'Documento',
-  address: 'Dirección',
+  address: ADDRESS_LABEL,
   phone: 'Celular',
   email: 'Correo electrónico',
 };
@@ -256,12 +257,13 @@ function AddressEditor({ onDone }: EditorProps) {
   const onSave = async () => {
     setTouched(true);
     if (addressError(value)) return;
-    if (await save({ address_text: value.trim() })) onDone();
+    // Vacia borra la direccion: es opcional.
+    if (await save({ address_text: value.trim() || null })) onDone();
   };
 
   return (
     <>
-      <VIPTextInput label="Dirección" icon={MapPin} placeholder="Calle, número, ciudad" value={value}
+      <VIPTextInput label={ADDRESS_LABEL} icon={MapPin} placeholder="Calle, número, ciudad" value={value}
         onChangeText={setValue} autoCapitalize="words" autoComplete="street-address"
         error={fieldError ?? undefined} editable={!isSaving} />
       <SaveFooter error={error} loading={isSaving} onSave={() => void onSave()} />

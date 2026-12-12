@@ -343,6 +343,16 @@ Pendiente del lado del backend: configurar `back_urls` en la preferencia de Merc
 | `completed` | Pasa al recibo con `router.replace`: "atrás" no vuelve al mapa |
 | `cancelled` | Estado simple con "Volver al inicio", salvo `cancellation_reason_code: 'no_driver_found'` (ver abajo) |
 
+- **Autos cerca mientras se busca chofer** (`useNearbyDrivers`): en `searching` el mapa dibuja, con el mismo
+  sedán dorado del chofer asignado, los autos disponibles cerca de la partida que trae
+  `GET /rides/{tripId}/nearby-drivers` (cada 10 s, como el despacho). Son posiciones aproximadas (~110 m), sin
+  ids ni datos del chofer; con "chofer mujer", solo choferes mujeres validadas. Es decorativo: si la consulta
+  falla, no se avisa nada.
+- **Foto del auto** (`VehicleImage`, con `expo-image`): "Conductor en camino" y "A bordo" muestran la foto del vehículo
+  asignado (modelo y color reales, S3/CDN) que el backend manda en `vehicle.imageUrl` (`image_url` se acepta por
+  compatibilidad). 16:7, 84 px de alto, `contentFit="contain"` y caché en memoria y disco. Sin URL http(s), o si la
+  descarga falla, no ocupa lugar y queda la vista de siempre: nombre, color y patente.
+
 - **REST es la verdad, el socket acelera.** `useActiveTrip` consulta `GET /rides/{tripId}` (estado, origen, destino, chofer y auto) y se suscribe a `core/api/realtime-client.ts`. Cada `trip:status_changed` muestra el estado nuevo al instante y vuelve a consultar el detalle; también se re-consulta al reconectar el socket, al volver del segundo plano y al confirmarse la entrada a la sala (`ride:joined`): un aviso emitido antes de entrar a la sala se pierde, y con tarjeta el pago suele acreditarse justo en ese hueco. Mientras el socket está caído, consulta cada 10 s y muestra "Reconectando…"; con el socket conectado, igual consulta cada 15 s mientras el viaje está en `draft` o `searching`, los estados que avanzan solos.
 - **Socket.IO** (`socket.io-client`): una sola conexión para toda la app, abierta solo mientras hay un viaje que seguir. El token va en `auth` como función, así cada reconexión usa el vigente; un rechazo por token vencido lo renueva y reconecta. Hay que emitir `ride:join` para entrar a la sala del viaje, y el cliente lo repite en cada reconexión. Con `__DEV__` deja logs `[socket]` en la consola de Metro.
 - **Despacho**: no lo pide la app. El backend ofrece solo los viajes en `searching` a los choferes cercanos cada 10 s y reintenta mientras nadie acepte.
@@ -506,10 +516,11 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
 
 ### Mi cuenta, Ajustes, preferencias de viaje y PIN de abordaje
 
-- **Mi cuenta** (`AccountScreen`): mismo encabezado que Servicios y Tus viajes (antetítulo dorado, título y
-  bajada), el perfil en una tarjeta con gradiente (foto, nombre, correo o celular, calificación) y un menú corto
-  (`MenuRow`/`MenuGroup`, este último sobre un `GlassSurface`): datos personales, preferencias de viaje, PIN de
-  abordaje, Transfer Black Empresas y Ayuda. El engranaje abre **Ajustes** (`/settings`): notificaciones,
+- **Mi cuenta** (`AccountScreen`): misma estructura que el perfil de la app del conductor. Arriba la identidad
+  (foto con cámara para cambiarla, "Pasajero · Transfer Black", nombre y correo o celular) y debajo tarjetas en
+  grilla: Calificación y Datos personales (Completos, o "Completalos" con borde dorado) lado a lado; Preferencias de
+  viaje con las activas como chips con ícono; Transfer Black Empresas destacada; y PIN de abordaje (Activo/Inactivo)
+  y Ayuda (WhatsApp) lado a lado. El engranaje abre **Ajustes** (`/settings`): notificaciones,
   Términos, Privacidad, cerrar sesión (`useLogout`) y eliminar la cuenta.
 - **Preferencias de viaje** (`/trip-preferences`, hook `useTripPreferences`): chofer mujer, aire acondicionado,
   mascota y charla/silencio (una sola opción de 3 estados). Se guardan en la cuenta con
@@ -521,7 +532,10 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
   (el aviso de cambio de género lo avisa).
 - **Datos personales** (`PersonalInfoScreen`, desde Mi cuenta): la foto arriba (con lápiz para cambiarla) y cada
   dato en una fila (Nombre, Género, Fecha de nacimiento, Documento, Dirección; y en "Contacto", Celular y Correo con
-  su sello de verificado). Un dato sin cargar dice "Agregar". Tocar una fila abre su editor (`ProfileFieldEditor`,
+  su sello de verificado). Un dato sin cargar dice "Agregar". La **dirección es opcional** (el backend no la exige
+  para pedir viajes): vacía dice "Agregar (opcional)" en gris, y guardarla vacía la borra. Un celular cargado sin
+  verificar muestra una pastilla dorada "Verificar" en su fila, y su editor una tarjeta destacada con el botón
+  "Verificar por SMS". Tocar una fila abre su editor (`ProfileFieldEditor`,
   pantalla que sube desde abajo) y guarda **solo ese dato** (`PATCH /users/me` es parcial). El celular verificado
   no se edita: se cambia verificando el nuevo por SMS. El formulario completo (`CompleteProfileScreen`) queda solo
   para `/complete-profile`, cuando faltan datos para pedir el primer viaje.

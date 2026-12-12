@@ -85,6 +85,8 @@ export interface TripVehicle {
   name: string;
   color: string;
   plate: string;
+  /** Foto del vehiculo (modelo y color reales); `null` si no hay o no es una URL http(s). */
+  imageUrl: string | null;
 }
 
 /** Datos del invitado que viaja, cuando el viaje se pidio para un tercero. */

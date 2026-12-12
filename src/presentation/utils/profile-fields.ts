@@ -51,6 +51,9 @@ export function formatDocument(type: DocumentType | null, number: string | null)
   return type ? `${type} ${number}` : number;
 }
 
+/** Etiqueta de la direccion: es opcional (el backend no la exige para pedir viajes). */
+export const ADDRESS_LABEL = 'Dirección (opcional)';
+
 /** Validaciones de cada dato; las mismas reglas que el formulario completo (`useCompleteProfileForm`). */
 export function nameError(value: string): string | null {
   const trimmed = value.trim();
@@ -59,11 +62,9 @@ export function nameError(value: string): string | null {
   return null;
 }
 
+/** Vacia es valida: la direccion es opcional. */
 export function addressError(value: string): string | null {
-  const trimmed = value.trim();
-  if (!trimmed) return 'Ingresa tu dirección';
-  if (trimmed.length > 300) return 'Máximo 300 caracteres';
-  return null;
+  return value.trim().length > 300 ? 'Máximo 300 caracteres' : null;
 }
 
 export function documentNumberError(type: DocumentType, value: string): string | null {
