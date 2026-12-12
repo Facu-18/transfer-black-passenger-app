@@ -1,5 +1,7 @@
 import { ChevronRight, Store } from 'lucide-react-native';
-import { Image, Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import type { Promotion } from '@/infrastructure/interfaces/promotions';
 import { colors } from '@/presentation/theme/colors';
@@ -15,17 +17,32 @@ export function stockLabel(remainingStock: number | null): string | null {
   return remainingStock === 1 ? 'Queda 1' : `Quedan ${remainingStock}`;
 }
 
+/**
+ * Logo del comercio. El icono de tienda queda de fondo mientras el logo
+ * descarga (y si falla), y el logo aparece con un fundido en vez de saltar.
+ */
 export function MerchantLogo({ logoUrl, size = 52 }: { logoUrl: string | null; size?: number }) {
+  // Se guarda la URL que fallo: si cambia el logo, se vuelve a intentar.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showLogo = logoUrl !== null && failedUrl !== logoUrl;
+
   return (
     <View
       className="items-center justify-center overflow-hidden rounded-2xl border border-charcoal bg-field"
       style={{ width: size, height: size }}
     >
-      {logoUrl ? (
-        <Image source={{ uri: logoUrl }} resizeMode="cover" style={{ width: size, height: size }} />
-      ) : (
-        <Store size={size * 0.42} color={colors.gold} />
-      )}
+      <Store size={size * 0.42} color={colors.gold} />
+      {showLogo ? (
+        <Image
+          source={{ uri: logoUrl }}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={200}
+          recyclingKey={logoUrl}
+          style={{ position: 'absolute', top: 0, left: 0, width: size, height: size }}
+          onError={() => setFailedUrl(logoUrl)}
+        />
+      ) : null}
     </View>
   );
 }

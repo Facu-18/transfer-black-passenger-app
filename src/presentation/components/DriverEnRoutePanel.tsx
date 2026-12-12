@@ -1,12 +1,11 @@
 import { router } from 'expo-router';
-import { MessageCircle, Star, X, type LucideIcon } from 'lucide-react-native';
-import { ActivityIndicator, Image, Pressable, View } from 'react-native';
+import { MessageCircle, X, type LucideIcon } from 'lucide-react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import type { Trip } from '@/infrastructure/interfaces/trips';
 import { colors } from '@/presentation/theme/colors';
 
-import { PlatePill } from './PlatePill';
-import { VehicleImage } from './VehicleImage';
+import { DriverVehicleRow } from './DriverVehicleRow';
 import { TripRouteCard } from './TripRouteCard';
 import { Typography } from './Typography';
 import { GlassSurface } from './GlassSurface';
@@ -22,8 +21,6 @@ interface DriverEnRoutePanelProps {
   /** Mensajes del chofer sin leer, para el badge del boton de chat. */
   unreadChatCount?: number;
 }
-
-const countFormatter = new Intl.NumberFormat('es-AR');
 
 function formatDistance(km: number): string {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1).replace('.', ',')} km`;
@@ -110,59 +107,7 @@ export function DriverEnRoutePanel({
         <Typography tone="secondary">{subtitle}</Typography>
       </View>
 
-      <GlassSurface className="gap-3 rounded-2xl p-3.5">
-        <View className="flex-row items-center gap-3">
-          {driver?.avatarUrl ? (
-            <Image source={{ uri: driver.avatarUrl }} className="h-14 w-14 rounded-full" />
-          ) : (
-            <View className="h-14 w-14 items-center justify-center rounded-full border border-gold/40 bg-gold/10">
-              <Typography variant="bodyLarge" weight="bold" tone="accent">
-                {driver?.initials ?? '—'}
-              </Typography>
-            </View>
-          )}
-
-          <View className="flex-1 gap-1">
-            <Typography variant="bodyLarge" weight="semibold" numberOfLines={1}>
-              {driver?.displayName ?? 'Tu chofer'}
-            </Typography>
-            {driver ? (
-              <View className="flex-row items-center gap-1">
-                <Star size={14} color={colors.gold} fill={colors.gold} />
-                {driver.ratingCount > 0 ? (
-                  <Typography variant="caption" tone="secondary">
-                    <Typography variant="caption" weight="semibold">
-                      {driver.ratingAverage.toFixed(2)}
-                    </Typography>{' '}
-                    ({countFormatter.format(driver.ratingCount)} viajes)
-                  </Typography>
-                ) : (
-                  <Typography variant="caption" tone="secondary">
-                    Chofer nuevo
-                  </Typography>
-                )}
-              </View>
-            ) : null}
-          </View>
-        </View>
-
-        {vehicle ? (
-          <View className="gap-2 border-t border-charcoal pt-3">
-            <VehicleImage vehicle={vehicle} />
-            <View className="flex-row items-center justify-between gap-3">
-              <View className="flex-1 gap-0.5">
-                <Typography weight="semibold" numberOfLines={1}>
-                  {vehicle.name}
-                </Typography>
-                <Typography variant="caption" tone="secondary">
-                  {vehicle.color}
-                </Typography>
-              </View>
-              <PlatePill plate={vehicle.plate} />
-            </View>
-          </View>
-        ) : null}
-      </GlassSurface>
+      <DriverVehicleRow driver={driver} vehicle={vehicle} />
 
       <TripRouteCard
         origin={trip.pickup?.address ?? null}
