@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { listPromotionsAction } from '@/core/actions/list-promotions.action';
@@ -50,6 +51,16 @@ export function usePromotionsCatalog() {
   useEffect(() => {
     void load('initial');
   }, [load]);
+
+  // Los logos se descargan apenas llega la lista, no cuando cada tarjeta se
+  // dibuja: asi la pestaña no muestra los recuadros vacios y despues los logos
+  // de a uno. Quedan en cache de disco para la proxima vez.
+  useEffect(() => {
+    const urls = [
+      ...new Set(promotions.flatMap((promotion) => (promotion.merchant.logoUrl ? [promotion.merchant.logoUrl] : []))),
+    ];
+    if (urls.length > 0) void Image.prefetch(urls, 'memory-disk').catch(() => undefined);
+  }, [promotions]);
 
   const categories = useMemo(
     () =>
