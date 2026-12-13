@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import type { Trip } from '@/infrastructure/interfaces/trips';
 import { colors } from '@/presentation/theme/colors';
 
+import { BoardingPinCard } from './BoardingPinCard';
 import { DriverVehicleRow } from './DriverVehicleRow';
 import { TripRouteCard } from './TripRouteCard';
 import { Typography } from './Typography';
@@ -20,6 +21,8 @@ interface DriverEnRoutePanelProps {
   onCancel: () => void;
   /** Mensajes del chofer sin leer, para el badge del boton de chat. */
   unreadChatCount?: number;
+  /** PIN que el pasajero le dicta al chofer al subir; `null` si el viaje no lo pide. */
+  boardingPin?: string | null;
 }
 
 function formatDistance(km: number): string {
@@ -82,6 +85,7 @@ export function DriverEnRoutePanel({
   isCancelling,
   onCancel,
   unreadChatCount = 0,
+  boardingPin = null,
 }: DriverEnRoutePanelProps) {
   const { driver, vehicle } = trip;
 
@@ -106,6 +110,8 @@ export function DriverEnRoutePanel({
         <Typography variant={arrived || etaMinutes === null ? 'h2' : 'h1'}>{headline}</Typography>
         <Typography tone="secondary">{subtitle}</Typography>
       </View>
+
+      {boardingPin ? <BoardingPinCard pin={boardingPin} /> : null}
 
       <DriverVehicleRow driver={driver} vehicle={vehicle} />
 

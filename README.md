@@ -546,8 +546,9 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
 - **PIN de abordaje** (`/boarding-pin`): como en Uber, es **fijo por cuenta**. Se activa con
   `PATCH /users/me { boarding_pin_enabled }`; la primera vez el backend genera el PIN y no cambia más
   (desactivarlo lo conserva). Activado, cada viaje lo exige: el backend lo copia al viaje al confirmar, así que
-  la pantalla de pedir viaje ya no tiene interruptor ni manda `require_pin`. El viaje activo lo sigue
-  mostrando (`BoardingPinCard`). Un viaje para un invitado usa uno al azar, para no compartir el fijo.
+  la pantalla de pedir viaje ya no tiene interruptor ni manda `require_pin`. El viaje activo lo muestra
+  dentro del panel de "Conductor en camino" / "Tu chofer llegó" (`BoardingPinCard`, como Figma 12 · Chofer llegó:
+  texto a la izquierda y un casillero por dígito), no flotando sobre el mapa. Un viaje para un invitado usa uno al azar, para no compartir el fijo.
 
 ### Recuperación de contraseña (PIN por email)
 
