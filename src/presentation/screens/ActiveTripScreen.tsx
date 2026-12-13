@@ -6,7 +6,6 @@ import type { Coordinates } from '@/infrastructure/interfaces/places';
 import { FINISHED_TRIP_STATUSES, type Trip, type TripStatus } from '@/infrastructure/interfaces/trips';
 import { tripResumeAttemptStorage } from '@/infrastructure/storage/trip-resume-attempt-storage';
 import { ActiveTripMap } from '@/presentation/components/ActiveTripMap';
-import { BoardingPinCard } from '@/presentation/components/BoardingPinCard';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { CollapsibleTripPanel } from '@/presentation/components/CollapsibleTripPanel';
 import { CoordinatorBanner, ShareTrackingButton } from '@/presentation/components/CoordinatorBanner';
@@ -32,8 +31,6 @@ import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 const INITIAL_PANEL_HEIGHT = 360;
 /** Lugar para la barra y el aviso de reconexion sobre el mapa. */
 const TOP_BAR_HEIGHT = 64;
-/** Reserva mapa debajo de la tarjeta para que el auto no quede oculto por el PIN. */
-const BOARDING_PIN_CARD_HEIGHT = 168;
 /** Misma referencia en cada render: un `[]` nuevo reencuadraria el mapa sin parar. */
 const NO_ROUTE: Coordinates[] = [];
 /** Tiempo sin cerrarse que cuenta a esta pantalla como "estable" (ver `tripResumeAttemptStorage`). */
@@ -251,7 +248,7 @@ export function ActiveTripScreen() {
     return <Redirect href="/home" />;
   }
 
-  const topInset = insets.top + TOP_BAR_HEIGHT + (showBoardingPin ? BOARDING_PIN_CARD_HEIGHT : 0);
+  const topInset = insets.top + TOP_BAR_HEIGHT;
 
   return (
     <View className="flex-1 bg-obsidian">
@@ -286,11 +283,6 @@ export function ActiveTripScreen() {
 
       <View className="absolute left-0 right-0 gap-2 px-5" style={{ top: insets.top + 8 }} pointerEvents="box-none">
         {onBoard ? <OnBoardTopBar destination={trip?.dropoff?.address ?? null} /> : null}
-        {showBoardingPin ? (
-          <View pointerEvents="none">
-            <BoardingPinCard pin={trip.boardingPin!} />
-          </View>
-        ) : null}
         {trip?.thirdParty && !isFinished ? <CoordinatorBanner guestName={trip.thirdParty.name} /> : null}
         <ReconnectingBanner visible={connection === 'reconnecting' && !isFinished} />
       </View>
@@ -334,6 +326,7 @@ export function ActiveTripScreen() {
               isCancelling={isCancelling}
               onCancel={() => void requestCancel(view === 'arrived' ? 'arrived' : 'driver')}
               unreadChatCount={unreadChatCount}
+              boardingPin={showBoardingPin ? trip.boardingPin : null}
             />
           ) : onBoard && trip ? (
             <OnBoardPanel
