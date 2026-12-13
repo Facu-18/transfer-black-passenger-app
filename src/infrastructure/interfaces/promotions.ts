@@ -42,3 +42,24 @@ export interface IssuedVoucher {
   merchantName: string;
   discountLabel: string;
 }
+
+/** `recent`: los ultimos publicados primero. `expiring`: los que vencen antes primero. */
+export type PromotionSort = 'recent' | 'expiring';
+
+/** Busqueda y filtros del catalogo; los resuelve el backend. */
+export interface PromotionFilters {
+  /** Texto libre: titulo, descripcion, comercio o rubro. */
+  query: string;
+  /** Rubro del comercio; `null` = todos. */
+  category: string | null;
+  /** Solo los que vencen dentro de esta cantidad de dias; `null` = cualquier fecha. */
+  expiresWithinDays: number | null;
+  sort: PromotionSort;
+}
+
+/** Una pagina del catalogo. */
+export interface PromotionPage {
+  promotions: Promotion[];
+  page: number;
+  totalPages: number;
+}
