@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, MessageCircle } from 'lucide-react-native';
+import { ChevronLeft, Download, MessageCircle } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import { Image, Pressable, ScrollView, View } from 'react-native';
@@ -13,6 +13,7 @@ import { TripRouteCard } from '@/presentation/components/TripRouteCard';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
 import { useCancelReservedTrip } from '@/presentation/hooks/useCancelReservedTrip';
+import { useDownloadReceipt } from '@/presentation/hooks/useDownloadReceipt';
 import { useTripDetail } from '@/presentation/hooks/useTripDetail';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
@@ -103,6 +104,8 @@ export function TripDetailScreen() {
   const { requestCancel: requestCancelReservation, isCancelling: isCancellingReservation, needsAgencyContact } =
     useCancelReservedTrip(tripId, { onCancelled: retry });
   const authUser = useAuthStore((state) => state.user);
+  // El mismo PDF que se descarga desde el recibo al terminar el viaje.
+  const { download, isDownloading, error: downloadError } = useDownloadReceipt();
 
   // Sin ninguna fecha del viaje no se muestra nada: la de hoy seria un dato falso.
   const tripDate = trip ? (trip.startedAt ?? trip.finishedAt ?? trip.cancelledAt) : null;
@@ -369,6 +372,23 @@ export function TripDetailScreen() {
                 title="Calificar viaje"
                 onPress={() => router.push({ pathname: '/receipt/[tripId]', params: { tripId: trip.id } })}
               />
+            ) : null}
+
+            {/* Solo hay comprobante de un viaje cobrado: uno cancelado o en curso no tiene. */}
+            {trip.status === 'completed' ? (
+              <View className="gap-2">
+                <SecondaryButton
+                  title={isDownloading ? 'Generando comprobante…' : 'Descargar comprobante en PDF'}
+                  icon={Download}
+                  loading={isDownloading}
+                  onPress={() => void download(trip)}
+                />
+                {downloadError ? (
+                  <Typography variant="caption" tone="danger" className="text-center">
+                    {downloadError}
+                  </Typography>
+                ) : null}
+              </View>
             ) : null}
           </>
         )}
