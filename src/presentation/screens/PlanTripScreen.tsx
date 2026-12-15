@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ChevronDown, ChevronLeft, ChevronRight, Clock, LocateFixed, Map as MapIcon, MapPin, Plus, X } from 'lucide-react-native';
 import { Fragment, type ReactNode, type RefObject } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { PlaceRow } from '@/presentation/components/PlaceRow';
 import { RoutePreviewMap } from '@/presentation/components/RoutePreviewMap';
@@ -21,7 +21,7 @@ function shortPlaceholder(text: string, max = 32): string {
 }
 
 interface TripInputProps {
-  inputRef: RefObject<TextInput | null>;
+  inputRef: RefObject<TextInputInstance | null>;
   field: TripField;
   active: boolean;
   value: string;

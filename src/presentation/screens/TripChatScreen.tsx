@@ -213,7 +213,7 @@ export function TripChatScreen() {
                 <View className="items-center py-3">
                   <ActivityIndicator size="small" color={colors.ash} />
                 </View>
-              ) : null
+              ) : undefined
             }
             ListEmptyComponent={
               <View className="flex-1 items-center justify-center px-6 py-16">

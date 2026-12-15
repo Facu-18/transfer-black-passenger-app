@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repositorio
 
-App móvil del **pasajero** de Transfer Black (remis/transfer, Córdoba, Argentina). Expo SDK 57,
-React Native 0.86, TypeScript 6, NativeWind 4 + Tailwind 3.4, Expo Router.
+App móvil del **pasajero** de Transfer Black (remis/transfer, Córdoba, Argentina). Expo SDK 58,
+React Native 0.88, TypeScript 6, NativeWind 4 + Tailwind 3.4, Expo Router.
 
 Este repo tiene **solo la app**. El backend vive en `Facu-18/Transfer-Black` (carpeta `backend/`),
 que además contiene `ESPECIFICACION_PROYECTO.md`, la fuente de los requisitos. La app consume el
@@ -25,7 +25,7 @@ con tildes y en voseo rioplatense.
 
 ```bash
 npm install
-npx expo start            # Metro; `a` abre en Android, o QR con Expo Go (SDK 57)
+npx expo start            # Metro; `a` abre en Android, o QR con Expo Go (SDK 58)
 npm run typecheck         # tsc --noEmit: no hay linter, esta es la verificación estática
 npx expo-doctor           # desajustes de dependencias del SDK
 npx expo export --platform android --output-dir <tmp>   # arma el bundle: detecta errores que el typecheck no ve

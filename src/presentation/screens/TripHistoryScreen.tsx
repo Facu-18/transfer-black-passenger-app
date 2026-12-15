@@ -165,7 +165,7 @@ export function TripHistoryScreen() {
                     </Typography>
                   </Pressable>
                 </View>
-              ) : null
+              ) : undefined
             }
           />
         )}

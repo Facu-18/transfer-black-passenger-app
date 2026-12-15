@@ -15,19 +15,19 @@ Versiones con las que se configuró el proyecto:
 | Node.js | 22.x LTS (probado con 22.23.1) |
 | npm | 10.9.8 |
 | Git | 2.45 |
-| Expo SDK | 57 (`expo ~57.0.22`) |
-| React Native | 0.86.3 |
-| React | 19.2.3 |
+| Expo SDK | 58 (`expo ~58.1.3`) |
+| React Native | 0.88.2 |
+| React | 19.3.0 |
 | TypeScript | 6.0 |
 | NativeWind | 4.2.6 |
 | Tailwind CSS | 3.4.x (NativeWind 4 no soporta Tailwind 4) |
-| react-native-reanimated | 4.5.1 (requerido por NativeWind) |
+| react-native-reanimated | 4.7.1 (requerido por NativeWind) |
 | JDK | 17 (Temurin 17.0.17) — solo para compilar Android nativo |
 | Android SDK | Android Studio con un AVD o un dispositivo con depuración USB |
 
 No hace falta instalar Expo CLI global: se usa con `npx expo`.
 
-**Expo Go**: la app no usa módulos nativos fuera del SDK, así que corre en Expo Go (versión para SDK 57, desde la tienda del teléfono).
+**Expo Go**: sirve para revisar la interfaz (en iOS es la única opción sin cuenta de Apple Developer). Expo Go para iOS solo abre la última versión del SDK, así que el proyecto tiene que estar en la última (hoy, 58). En Expo Go no existen los módulos nativos propios: la Live Activity / Live Update no se muestran (`live-trip-tracking.ts` los omite) y el mapa de Android no usa la key propia. Para probar eso hace falta una build de desarrollo.
 
 Las dependencias nativas se agregan siempre con `npx expo install <paquete>`, que elige la versión compatible con el SDK. `npx expo-doctor` verifica que no haya desajustes.
 

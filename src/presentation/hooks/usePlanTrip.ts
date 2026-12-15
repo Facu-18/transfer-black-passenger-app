@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Keyboard, type TextInput } from 'react-native';
+import { Keyboard, type TextInputInstance } from 'react-native';
 
 import { resolvePlaceDetailsAction } from '@/core/actions/resolve-place-details.action';
 import type { Place, PlaceSuggestion } from '@/infrastructure/interfaces/places';
@@ -85,10 +85,10 @@ export function usePlanTrip() {
 
   const { recentPlaces, addRecentPlace } = useRecentPlaces();
 
-  const originInputRef = useRef<TextInput>(null);
-  const destinationInputRef = useRef<TextInput>(null);
-  const stopInputRef0 = useRef<TextInput>(null);
-  const stopInputRef1 = useRef<TextInput>(null);
+  const originInputRef = useRef<TextInputInstance>(null);
+  const destinationInputRef = useRef<TextInputInstance>(null);
+  const stopInputRef0 = useRef<TextInputInstance>(null);
+  const stopInputRef1 = useRef<TextInputInstance>(null);
   const stopInputRefs = [stopInputRef0, stopInputRef1];
 
   const initialField: TripField =

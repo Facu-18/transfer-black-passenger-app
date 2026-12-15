@@ -154,7 +154,7 @@ export function BenefitsScreen() {
       </Typography>
       <SecondaryButton title="Reintentar" onPress={catalog.loadMore} />
     </View>
-  ) : null;
+  ) : undefined;
 
   return (
     <View className="flex-1 bg-obsidian">

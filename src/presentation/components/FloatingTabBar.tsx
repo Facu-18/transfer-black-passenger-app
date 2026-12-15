@@ -22,7 +22,7 @@ const TAB_ICONS: Record<string, LucideIcon> = {
 };
 
 /** Barra inferior flotante (píldora) del diseño, en lugar de la barra estándar de React Navigation. */
-export function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) {
+export function FloatingTabBar({ state, descriptors, emitter, navigateToTab }: TabBarProps) {
   const insets = useSafeInsets();
   const motionEnabled = useMotionEnabled();
   const [barWidth, setBarWidth] = useState(0);
@@ -79,9 +79,9 @@ export function FloatingTabBar({ state, descriptors, navigation }: TabBarProps) 
           const Icon = TAB_ICONS[route.name] ?? Navigation;
 
           const onPress = () => {
-            const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
             if (!focused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
+              navigateToTab(route.key);
             }
           };
 
