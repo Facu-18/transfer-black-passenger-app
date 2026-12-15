@@ -57,6 +57,30 @@ export function formatHistoryCardDate(date: Date, now: Date): string {
   return `${WEEKDAYS[date.getDay()]} ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]}${year} · ${clock(date)}`;
 }
 
+type SubtitleFields = Pick<
+  TripHistoryItem,
+  'status' | 'origin' | 'stopsCount' | 'cancellationReasonCode' | 'isThirdParty' | 'thirdPartyName' | 'reservedDriver'
+>;
+
+/**
+ * Renglon del medio de la tarjeta: el chofer de un reservado; si no, desde
+ * donde salio y cuantas paradas hizo, con el motivo adelante en un cancelado y
+ * el invitado adelante en un viaje para otro. `reasonLabels` llega de afuera
+ * (`CANCELLATION_REASON_LABELS`) para que este archivo no importe nada.
+ */
+export function historyCardSubtitle(item: SubtitleFields, reasonLabels: Record<string, string>): string {
+  if (item.status === 'scheduled') {
+    return item.reservedDriver ? `Chofer asignado · ${item.reservedDriver.displayName}` : 'Chofer a confirmar';
+  }
+  const parts: string[] = [];
+  const reason = item.status === 'cancelled' && item.cancellationReasonCode ? reasonLabels[item.cancellationReasonCode] : undefined;
+  if (reason) parts.push(reason);
+  if (item.isThirdParty && item.thirdPartyName) parts.push(`Para ${item.thirdPartyName}`);
+  parts.push(item.origin ? `Desde ${item.origin}` : 'Origen sin dato');
+  if (item.stopsCount > 0) parts.push(item.stopsCount === 1 ? '1 parada' : `${item.stopsCount} paradas`);
+  return parts.join(' · ');
+}
+
 /** Titulo de la seccion de un viaje ya pedido, segun cuando se pidio. */
 function sectionTitle(item: TripHistoryItem, now: Date): string {
   if (item.status === 'scheduled') return 'Próximo';

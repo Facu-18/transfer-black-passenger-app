@@ -65,3 +65,50 @@ test('fecha de la tarjeta: hoy, ayer, mañana y día con mes', () => {
   assert.equal(formatHistoryCardDate(new Date(2026, 10, 19, 20, 5), now), 'Jue 19 nov · 20:05');
   assert.equal(formatHistoryCardDate(new Date(2025, 10, 2, 10, 0), now), 'Dom 2 nov 2025 · 10:00');
 });
+
+const LABELS = { no_driver_found: 'Sin chofer disponible', passenger_cancelled: 'Cancelado por vos' };
+
+function card(overrides) {
+  return {
+    status: 'completed',
+    origin: 'Joaquín Castellanos 4643',
+    stopsCount: 0,
+    cancellationReasonCode: null,
+    isThirdParty: false,
+    thirdPartyName: null,
+    reservedDriver: null,
+    ...overrides,
+  };
+}
+
+test('subtítulo de la tarjeta: origen y cantidad de paradas', () => {
+  const { historyCardSubtitle } = loaded;
+  assert.equal(historyCardSubtitle(card({}), LABELS), 'Desde Joaquín Castellanos 4643');
+  assert.equal(historyCardSubtitle(card({ stopsCount: 1 }), LABELS), 'Desde Joaquín Castellanos 4643 · 1 parada');
+  assert.equal(historyCardSubtitle(card({ stopsCount: 2 }), LABELS), 'Desde Joaquín Castellanos 4643 · 2 paradas');
+  assert.equal(
+    historyCardSubtitle(card({ isThirdParty: true, thirdPartyName: 'Ana', stopsCount: 2 }), LABELS),
+    'Para Ana · Desde Joaquín Castellanos 4643 · 2 paradas',
+  );
+});
+
+test('subtítulo de la tarjeta: motivo de un cancelado, o el origen si no hay texto para el motivo', () => {
+  const { historyCardSubtitle } = loaded;
+  assert.equal(
+    historyCardSubtitle(card({ status: 'cancelled', cancellationReasonCode: 'no_driver_found' }), LABELS),
+    'Sin chofer disponible · Desde Joaquín Castellanos 4643',
+  );
+  assert.equal(
+    historyCardSubtitle(card({ status: 'cancelled', cancellationReasonCode: 'otro_motivo' }), LABELS),
+    'Desde Joaquín Castellanos 4643',
+  );
+});
+
+test('subtítulo de la tarjeta: chofer de un reservado', () => {
+  const { historyCardSubtitle } = loaded;
+  assert.equal(
+    historyCardSubtitle(card({ status: 'scheduled', reservedDriver: { displayName: 'Martín S.' } }), LABELS),
+    'Chofer asignado · Martín S.',
+  );
+  assert.equal(historyCardSubtitle(card({ status: 'scheduled' }), LABELS), 'Chofer a confirmar');
+});

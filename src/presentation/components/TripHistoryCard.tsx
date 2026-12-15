@@ -5,7 +5,8 @@ import type { TripHistoryItem } from '@/infrastructure/interfaces/trips';
 import { Typography } from '@/presentation/components/Typography';
 import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { colors } from '@/presentation/theme/colors';
-import { formatHistoryCardDate } from '@/presentation/utils/trip-history-sections';
+import { CANCELLATION_REASON_LABELS } from '@/presentation/utils/cancellation-copy';
+import { formatHistoryCardDate, historyCardSubtitle } from '@/presentation/utils/trip-history-sections';
 
 interface TripHistoryCardProps {
   item: TripHistoryItem;
@@ -29,15 +30,6 @@ function badgeTone(item: TripHistoryItem): BadgeTone {
   if (item.status === 'cancelled') return 'danger';
   if (item.status === 'scheduled') return 'reserved';
   return 'active';
-}
-
-/** Renglon del medio: chofer de un reservado, invitado o desde donde salio. */
-function subtitle(item: TripHistoryItem): string {
-  if (item.status === 'scheduled') {
-    return item.reservedDriver ? `Chofer asignado · ${item.reservedDriver.displayName}` : 'Chofer a confirmar';
-  }
-  const from = item.origin ? `Desde ${item.origin}` : 'Origen sin dato';
-  return item.isThirdParty && item.thirdPartyName ? `Para ${item.thirdPartyName} · ${from}` : from;
 }
 
 /**
@@ -79,7 +71,7 @@ export function TripHistoryCard({ item, now, onPress }: TripHistoryCardProps) {
       </View>
 
       <Typography variant="caption" tone="secondary" numberOfLines={1}>
-        {subtitle(item)}
+        {historyCardSubtitle(item, CANCELLATION_REASON_LABELS)}
       </Typography>
 
       <View className="flex-row items-center justify-between border-t border-charcoal pt-2.5">

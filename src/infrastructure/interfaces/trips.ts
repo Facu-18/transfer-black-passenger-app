@@ -233,6 +233,10 @@ export interface TripHistoryItem {
   date: Date;
   origin: string | null;
   destination: string | null;
+  /** Paradas intermedias, sin contar origen ni destino (0 con un backend anterior). */
+  stopsCount: number;
+  /** Motivo de un cancelado en snake_case; `null` si no se cancelo o el backend no lo manda. */
+  cancellationReasonCode: string | null;
   /** `final_fare` y, si todavia no hay, `estimated_fare`; `null` sin ninguno de los dos. */
   formattedFare: string | null;
   serviceCode: string | null;

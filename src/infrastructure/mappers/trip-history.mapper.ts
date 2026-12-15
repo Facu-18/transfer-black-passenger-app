@@ -35,6 +35,8 @@ function toItem(trip: TripListItemResponse): TripHistoryItem {
     date: new Date(trip.created_at),
     origin: trip.origin?.address_text ?? null,
     destination: trip.destination?.address_text ?? null,
+    stopsCount: trip.stops_count ?? 0,
+    cancellationReasonCode: trip.cancellation_reason_code ?? null,
     formattedFare: toFormattedFare(trip),
     serviceCode: trip.service_type?.code ?? null,
     serviceName: trip.service_type?.name ?? null,
