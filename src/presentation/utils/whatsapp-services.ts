@@ -18,7 +18,7 @@ export interface WhatsAppService {
 
 export const WHATSAPP_SERVICES: WhatsAppService[] = [
   { id: 'tow', name: 'Grúa', icon: Wrench, description: 'Auxilio mecánico y remolque' },
-  { id: 'bus', name: 'Colectivo', icon: Bus, description: 'Grupos, eventos y excursiones' },
+  { id: 'bus', name: 'Colectivo', icon: Bus, description: 'Traslados para grupos y eventos' },
   { id: 'freight', name: 'Flete', icon: Truck, description: 'Mudanzas, cargas y envíos' },
   { id: 'other', name: 'Otros', icon: Ellipsis, description: 'Contanos qué necesitás' },
 ];
@@ -66,6 +66,18 @@ export function contactWhatsAppService(service: WhatsAppService, trip: WhatsAppT
     ...WHATSAPP_LINES.map((line) => ({ text: line.label, onPress: () => void openWhatsApp(line.number, message) })),
     { text: 'Cancelar', style: 'cancel' as const },
   ]);
+}
+
+/** Linea de atencion: la primera es la principal; la segunda, la alternativa. */
+export type WhatsAppLine = 'primary' | 'secondary';
+
+/**
+ * Abre directo el chat de una linea con el pedido ya escrito, sin preguntar:
+ * la hoja de "Otros servicios" de la cotizacion ya muestra un boton por linea.
+ */
+export function contactWhatsAppServiceLine(service: WhatsAppService, line: WhatsAppLine, trip: WhatsAppTrip = {}): void {
+  const target = WHATSAPP_LINES[line === 'primary' ? 0 : 1];
+  if (target) void openWhatsApp(target.number, buildMessage(service, trip));
 }
 
 function contactWhatsApp(title: string, prompt: string, message: string): void {
