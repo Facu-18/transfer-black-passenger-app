@@ -24,11 +24,46 @@ export interface RideQuoteResponse {
     /** Es el `fare_quote_id` de la confirmacion. */
     id: string;
     service_type: { code: string; name: string };
-    pricing: { total_amount: string };
+    /** `red_zone_surcharge_amount` solo viene si la Zona Roja suma recargo; ya esta incluido en `total_amount`. */
+    pricing: { total_amount: string; red_zone_surcharge_amount?: string };
     currency: string;
     expires_at: string;
   }>;
   attribution: { text: string; url: string };
+  /**
+   * Evaluacion de Zonas Rojas del origen y el destino. Solo viene cuando alguno de
+   * los dos cae en una; `safetyFlags` es el mismo objeto con otro nombre. Ojo: a
+   * diferencia del resto del contrato, sus campos vienen en camelCase.
+   */
+  redZoneAlert?: RedZoneAlertResponse;
+  safetyFlags?: RedZoneAlertResponse;
+}
+
+/** Politica que Operaciones le asigna a una Zona Roja. */
+export type RedZonePolicyResponse =
+  | 'warn_only'
+  | 'require_confirmation'
+  | 'surcharge'
+  | 'block_pickup'
+  | 'block_dropoff'
+  | 'block_all';
+
+export interface RedZoneAlertResponse {
+  originInRedZone: boolean;
+  destinationInRedZone: boolean;
+  matchedZones: Array<{
+    id: string;
+    name: string;
+    severity: 'warning' | 'high_risk' | 'restricted';
+    policy: RedZonePolicyResponse;
+    matches: Array<'origin' | 'destination'>;
+  }>;
+  requiresConfirmation: boolean;
+  dispatchBlocked: boolean;
+  /** Motivo ya redactado en espanol por el backend; solo con `dispatchBlocked`. */
+  blockReason?: string;
+  /** Recargo calculado sobre una tarifa de referencia; el de cada categoria viene en su `pricing`. */
+  surchargeAmount?: number;
 }
 
 export interface RideQuoteRequest {
