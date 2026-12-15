@@ -330,8 +330,12 @@ export interface TripListItemResponse {
   created_at: string;
   finished_at: string | null;
   cancelled_at: string | null;
+  /** Motivo en snake_case (`no_driver_found`...). Ausente en un backend anterior. */
+  cancellation_reason_code?: string | null;
   origin: { address_text: string } | null;
   destination: { address_text: string } | null;
+  /** Paradas intermedias, sin contar origen ni destino. Ausente en un backend anterior. */
+  stops_count?: number;
   final_fare: string | null;
   estimated_fare: string | null;
   currency: string;

@@ -1,19 +1,36 @@
 import { Redirect, router } from 'expo-router';
-import { ArrowRight, ChevronLeft, CircleAlert, Pencil, Plus } from 'lucide-react-native';
+import {
+  ArrowRight,
+  CalendarCheck,
+  ChevronDown,
+  ChevronLeft,
+  CircleAlert,
+  LayoutGrid,
+  Pencil,
+  Plus,
+  UserPlus,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 
 import { GuestPassengerChip } from '@/presentation/components/GuestPassengerChip';
-import { PaymentMethodPills, type CorporatePaymentOption } from '@/presentation/components/PaymentMethodPills';
+import {
+  PAYMENT_OPTION_DISPLAY,
+  PaymentMethodSheet,
+  type CorporatePaymentOption,
+} from '@/presentation/components/PaymentMethodSheet';
+import { QuoteFareCard } from '@/presentation/components/QuoteFareCard';
 import { RedZoneNoticeBanner } from '@/presentation/components/RedZoneNoticeBanner';
 import { RoutePreviewMap } from '@/presentation/components/RoutePreviewMap';
 import { SecondaryButton } from '@/presentation/components/SecondaryButton';
-import { ServiceOptionCard } from '@/presentation/components/ServiceOptionCard';
 import { Skeleton } from '@/presentation/components/Skeleton';
 import { Toast } from '@/presentation/components/Toast';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
+import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { WhatsAppServicesRow } from '@/presentation/components/WhatsAppServicesRow';
+import { WhatsAppServicesSheet } from '@/presentation/components/WhatsAppServicesSheet';
 import { useConfirmRide } from '@/presentation/hooks/useConfirmRide';
 import { useCorporateEligibility } from '@/presentation/hooks/useCorporateEligibility';
 import { useRideQuote } from '@/presentation/hooks/useRideQuote';
@@ -31,6 +48,61 @@ import { appAlert } from '@/presentation/utils/app-alert';
 const INITIAL_PANEL_HEIGHT = 400;
 /** Lugar para la barra superior (volver + destino), asi la hoja nunca la tapa. */
 const TOP_BAR_SPACE = 72;
+
+/** Fila del bloque de opciones del viaje (Figma, 09): abre su hoja al tocarla. */
+function TripOptionRow({
+  icon: Icon,
+  label,
+  value,
+  valueTone,
+  disabled,
+  onPress,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  valueTone: 'accent' | 'secondary';
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}. Cambiar`}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      className={`min-h-[54px] flex-row items-center gap-3 px-4 active:opacity-70 ${disabled ? 'opacity-50' : ''}`}
+    >
+      <Icon size={20} color={colors.ash} />
+      <Typography variant="bodyLarge" weight="semibold" className="flex-1">
+        {label}
+      </Typography>
+      <Typography variant="caption" weight="semibold" tone={valueTone} numberOfLines={1} className="shrink">
+        {value}
+      </Typography>
+      <ChevronDown size={16} color={colors.ash} />
+    </Pressable>
+  );
+}
+
+/** Accion secundaria del pie ("Reservar", "Para otra persona"). */
+function FooterAction({ icon: Icon, label, disabled, onPress }: { icon: LucideIcon; label: string; disabled: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      className={`min-h-11 flex-1 flex-row items-center justify-center gap-2 active:opacity-70 ${disabled ? 'opacity-50' : ''}`}
+    >
+      <Icon size={18} color={colors.ash} />
+      <Typography variant="caption" weight="semibold" tone="secondary" numberOfLines={1} className="shrink">
+        {label}
+      </Typography>
+    </Pressable>
+  );
+}
 
 export function PricingScreen() {
   const insets = useSafeInsets();
@@ -71,6 +143,7 @@ export function PricingScreen() {
     : null;
 
   const [panelHeight, setPanelHeight] = useState(INITIAL_PANEL_HEIGHT);
+  const [sheet, setSheet] = useState<'payment' | 'services' | null>(null);
   const onPanelLayout = (event: LayoutChangeEvent) => setPanelHeight(event.nativeEvent.layout.height);
 
   // Sin origen y destino no hay nada que cotizar: se vuelve a elegirlos.
@@ -203,15 +276,18 @@ export function PricingScreen() {
               </Typography>
             ) : null}
 
-            <View className={`gap-3 ${isStale ? 'opacity-50' : ''}`} pointerEvents={isStale ? 'none' : 'auto'}>
-              {quote.options.map((option, index) => (
-                <ServiceOptionCard
+            <View className={`gap-2.5 ${isStale ? 'opacity-50' : ''}`} pointerEvents={isStale ? 'none' : 'auto'}>
+              <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">
+                Servicio
+              </Typography>
+              {quote.options.map((option) => (
+                <QuoteFareCard
                   key={option.id}
                   option={option}
                   selected={option.code === selectedFare?.code}
+                  distanceKm={quote.route.distanceKm}
                   durationMinutes={quote.route.durationMinutes}
-                  // Con una sola categoria (hoy, Prioridad) no hay nada que recomendar.
-                  recommended={index === 0 && quote.options.length > 1}
+                  stopsCount={stops.length}
                   onPress={() => selectFare(option.code)}
                 />
               ))}
@@ -225,12 +301,27 @@ export function PricingScreen() {
               />
             ) : null}
 
-            <PaymentMethodPills
-              value={paymentOption}
-              disabled={isConfirming || isStale}
-              corporateOption={corporateOption}
-              onChange={setPaymentOption}
-            />
+            {/* Pago y otros servicios plegados en filas: cada una abre su hoja (Figma, 09.1 y 09.2). */}
+            <View className="overflow-hidden rounded-2xl border border-charcoal">
+              <VisualGradient />
+              <TripOptionRow
+                icon={PAYMENT_OPTION_DISPLAY[paymentOption].icon}
+                label="Pago"
+                value={PAYMENT_OPTION_DISPLAY[paymentOption].label}
+                valueTone="accent"
+                disabled={isConfirming || isStale}
+                onPress={() => setSheet('payment')}
+              />
+              <View className="mx-5 h-px bg-charcoal" />
+              <TripOptionRow
+                icon={LayoutGrid}
+                label="Otros servicios"
+                value="Por WhatsApp"
+                valueTone="secondary"
+                disabled={isConfirming}
+                onPress={() => setSheet('services')}
+              />
+            </View>
 
             {/* Deuda de una cancelacion anterior: el backend la suma al cobro en efectivo o
                 Mercado Pago (no al corporativo). Se avisa antes de confirmar. */}
@@ -244,30 +335,15 @@ export function PricingScreen() {
               </View>
             ) : null}
 
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Reservar este viaje para más tarde"
-              disabled={isConfirming}
-              onPress={() => router.push('/reserve')}
-               className={`min-h-11 flex-row flex-wrap items-center justify-center gap-1.5 rounded-full border border-charcoal bg-field px-3 py-2 active:opacity-70 ${isConfirming ? 'opacity-50' : ''}`}
-            >
-              <Typography variant="caption" tone="secondary">
-                ¿Es para más tarde?
-              </Typography>
-              <Typography variant="caption" weight="semibold" tone="accent">
-                Reservar viaje
-              </Typography>
-            </Pressable>
-
-            <GuestPassengerChip
-              guest={guestPassenger}
-              disabled={isConfirming || isStale}
-              onEdit={() => router.push('/guest')}
-              onRemove={clearGuestPassenger}
-              onAddGuest={() => router.push('/guest')}
-            />
-
-            <WhatsAppServicesRow origin={origin.name} destination={destination.name} disabled={isConfirming} />
+            {guestPassenger ? (
+              <GuestPassengerChip
+                guest={guestPassenger}
+                disabled={isConfirming || isStale}
+                onEdit={() => router.push('/guest')}
+                onRemove={clearGuestPassenger}
+                onAddGuest={() => router.push('/guest')}
+              />
+            ) : null}
 
             <VIPButton
               title={confirmLabel}
@@ -276,9 +352,35 @@ export function PricingScreen() {
               disabled={selectedFare === null || isStale || blockedByRedZone}
               onPress={onConfirmPress}
             />
+
+            <View className="flex-row items-center">
+              <FooterAction icon={CalendarCheck} label="Reservar" disabled={isConfirming} onPress={() => router.push('/reserve')} />
+              <View className="h-[18px] w-px bg-charcoal" />
+              <FooterAction
+                icon={UserPlus}
+                label={guestPassenger ? 'Cambiar invitado' : 'Para otra persona'}
+                disabled={isConfirming || isStale}
+                onPress={() => router.push('/guest')}
+              />
+            </View>
           </>
         ) : null}
       </ScrollView>
+
+      <PaymentMethodSheet
+        visible={sheet === 'payment'}
+        value={paymentOption}
+        corporateOption={corporateOption}
+        formattedTotal={selectedFare?.formattedTotal ?? null}
+        onChange={setPaymentOption}
+        onClose={() => setSheet(null)}
+      />
+      <WhatsAppServicesSheet
+        visible={sheet === 'services'}
+        origin={origin.name}
+        destination={destination.name}
+        onClose={() => setSheet(null)}
+      />
 
       <Toast toast={toast} bottomOffset={panelHeight} />
     </View>
