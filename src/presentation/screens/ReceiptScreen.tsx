@@ -237,6 +237,30 @@ export function ReceiptScreen() {
           <>
             <ReceiptCard trip={trip} />
 
+            {/* Lejos de "Omitir": en el pie quedaban pegados y se descargaba sin querer. */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: isDownloading }}
+              disabled={isDownloading}
+              onPress={() => void download(trip)}
+              hitSlop={4}
+              className="min-h-12 flex-row items-center justify-center gap-2 rounded-xl border border-gold/40 active:opacity-80"
+            >
+              {isDownloading ? (
+                <ActivityIndicator size="small" color={colors.gold} />
+              ) : (
+                <Download size={14} color={colors.gold} />
+              )}
+              <Typography variant="caption" weight="semibold" tone="accent">
+                {isDownloading ? 'Generando comprobante…' : 'Descargar comprobante en PDF'}
+              </Typography>
+            </Pressable>
+            {downloadError ? (
+              <Typography variant="caption" tone="danger" className="text-center">
+                {downloadError}
+              </Typography>
+            ) : null}
+
             <GlassSurface className="gap-5 rounded-2xl p-5">
               <View className="flex-row items-center gap-3 border-b border-charcoal pb-4">
                 {driver?.avatarUrl ? (
@@ -331,31 +355,6 @@ export function ReceiptScreen() {
             </Pressable>
           </>
         )}
-
-        {trip ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: isDownloading }}
-            disabled={isDownloading}
-            onPress={() => void download(trip)}
-            className="flex-row items-center justify-center gap-2 active:opacity-80"
-          >
-            {isDownloading ? (
-              <ActivityIndicator size="small" color={colors.gold} />
-            ) : (
-              <Download size={14} color={colors.gold} />
-            )}
-            <Typography variant="caption" weight="semibold" tone="accent">
-              {isDownloading ? 'Generando comprobante…' : 'Descargar comprobante en PDF'}
-            </Typography>
-          </Pressable>
-        ) : null}
-
-        {downloadError ? (
-          <Typography variant="caption" tone="danger" className="text-center">
-            {downloadError}
-          </Typography>
-        ) : null}
       </View>
 
       <Toast toast={toast} bottomOffset={180} />
