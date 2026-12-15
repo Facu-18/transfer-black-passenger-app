@@ -17,6 +17,8 @@ export interface FareOption {
   formattedTotal: string;
   currency: string;
   expiresAt: Date;
+  /** Recargo por Zona Roja ya incluido en `totalAmount`; `null` si no hay. */
+  redZoneSurcharge: FareBreakdownItem | null;
 }
 
 export interface QuotedRoute {
@@ -35,6 +37,25 @@ export interface RideQuote {
   options: FareOption[];
   /** Deuda de una cancelacion anterior; se suma si se paga en efectivo o Mercado Pago. `null` sin deuda. */
   pendingDebt: FareBreakdownItem | null;
+  /** Aviso de Zona Roja sobre el origen o el destino; `null` si el viaje no toca ninguna. */
+  redZone: RedZoneNotice | null;
+}
+
+/**
+ * Que tan fuerte es el aviso de Zona Roja:
+ * - `blocked`: no se puede pedir el viaje hasta cambiar el punto.
+ * - `special`: condicion especial o recargo; hay que aceptarla antes de pedir.
+ * - `info`: solo informativo (posible demora o menos choferes).
+ */
+export type RedZoneNoticeLevel = 'blocked' | 'special' | 'info';
+
+export interface RedZoneNotice {
+  level: RedZoneNoticeLevel;
+  /** Que punto del viaje cae en la zona. */
+  affects: 'origin' | 'destination' | 'both';
+  zoneNames: string[];
+  /** Texto listo para mostrar en el aviso. */
+  message: string;
 }
 
 /** Datos del invitado que carga el titular para pedir un viaje para un tercero. */

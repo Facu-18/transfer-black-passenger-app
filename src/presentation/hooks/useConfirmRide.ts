@@ -151,6 +151,18 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
           return;
         }
 
+        // Con una cotizacion bloqueada el boton ya esta deshabilitado; si igual
+        // llega este error, se cotiza de nuevo para que se vea el aviso.
+        if (error.code === 'RED_ZONE_BLOCKED') {
+          appAlert(
+            'No podemos tomar este viaje',
+            'El origen o el destino está en una zona restringida. Elegí un punto cercano, fuera de la zona.',
+            [{ text: 'Entendido' }],
+          );
+          onQuoteExpired();
+          return;
+        }
+
         if (error.code === 'INVALID_TRIP_TRANSITION') {
           appAlert('Este viaje ya no se puede confirmar', 'Volvé a pedirlo desde el inicio.', [
             { text: 'Entendido', onPress: () => router.replace('/home') },

@@ -5,6 +5,7 @@ import { Pressable, ScrollView, useWindowDimensions, View, type LayoutChangeEven
 
 import { GuestPassengerChip } from '@/presentation/components/GuestPassengerChip';
 import { PaymentMethodPills, type CorporatePaymentOption } from '@/presentation/components/PaymentMethodPills';
+import { RedZoneNoticeBanner } from '@/presentation/components/RedZoneNoticeBanner';
 import { RoutePreviewMap } from '@/presentation/components/RoutePreviewMap';
 import { SecondaryButton } from '@/presentation/components/SecondaryButton';
 import { ServiceOptionCard } from '@/presentation/components/ServiceOptionCard';
@@ -24,6 +25,7 @@ import {
   exceedsCompanyBalance,
   getCorporateRemainingMessage,
 } from '@/presentation/utils/corporate-eligibility-copy';
+import { appAlert } from '@/presentation/utils/app-alert';
 
 /** Alto estimado del panel hasta que se mide: evita un encuadre raro en el primer frame. */
 const INITIAL_PANEL_HEIGHT = 400;
@@ -77,6 +79,30 @@ export function PricingScreen() {
   }
 
   const confirmLabel = selectedFare ? `Confirmar viaje · ${selectedFare.formattedTotal}` : 'Confirmar viaje';
+  const changeRoute = () => (router.canGoBack() ? router.back() : router.replace('/search'));
+
+  // Zona Roja: con `blocked` no se puede pedir hasta cambiar el punto; con una
+  // condicion especial o recargo, el pasajero la acepta antes de pedir.
+  const redZone = quote?.redZone ?? null;
+  const blockedByRedZone = redZone?.level === 'blocked';
+  const onConfirmPress = () => {
+    if (redZone?.level !== 'special') {
+      void confirm();
+      return;
+    }
+
+    const surcharge = selectedFare?.redZoneSurcharge;
+    appAlert(
+      'Zona con condiciones especiales',
+      surcharge
+        ? `${redZone.message} La tarifa incluye un recargo de ${surcharge.formattedAmount}.`
+        : redZone.message,
+      [
+        { text: 'Volver', style: 'cancel' },
+        { text: 'Pedir el viaje', onPress: () => void confirm() },
+      ],
+    );
+  };
 
   return (
     <View className="flex-1 bg-obsidian">
@@ -165,7 +191,7 @@ export function PricingScreen() {
             <SecondaryButton
               title="Cambiar recorrido"
               icon={Pencil}
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/search'))}
+              onPress={changeRoute}
             />
             <WhatsAppServicesRow origin={origin.name} destination={destination.name} />
           </View>
@@ -190,6 +216,14 @@ export function PricingScreen() {
                 />
               ))}
             </View>
+
+            {redZone ? (
+              <RedZoneNoticeBanner
+                notice={redZone}
+                surcharge={selectedFare?.redZoneSurcharge ?? null}
+                onChangeRoute={changeRoute}
+              />
+            ) : null}
 
             <PaymentMethodPills
               value={paymentOption}
@@ -239,8 +273,8 @@ export function PricingScreen() {
               title={confirmLabel}
               trailingIcon={ArrowRight}
               loading={isConfirming}
-              disabled={selectedFare === null || isStale}
-              onPress={() => void confirm()}
+              disabled={selectedFare === null || isStale || blockedByRedZone}
+              onPress={onConfirmPress}
             />
           </>
         ) : null}
