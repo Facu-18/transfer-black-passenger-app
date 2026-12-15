@@ -183,6 +183,12 @@ en un dispositivo. Las dependencias nativas se agregan **siempre** con `npx expo
   se corta al suspender. El interceptor lo maneja en un solo lugar (`setAccountSuspendedHandler`): marca
   `useAccountSuspendedStore` y el layout público manda a `/account-suspended`. Para todo lo demás, el access
   token vigente dura hasta 15 minutos más.
+- **Zonas Rojas en la cotización:** `POST /rides/quote` trae `redZoneAlert` (y su alias `safetyFlags`) **solo** si
+  el origen o el destino caen en una zona; a diferencia del resto del contrato, sus campos vienen en camelCase
+  (`dispatchBlocked`, `blockReason`, `requiresConfirmation`, `surchargeAmount`, `matchedZones[].policy`). El recargo de
+  cada categoría viene aparte, en `pricing.red_zone_surcharge_amount`, y ya está sumado a `total_amount`. El backend
+  guarda la evaluación en el borrador y al confirmar responde 422 `RED_ZONE_BLOCKED` si estaba bloqueada; no hay
+  campo para "aceptar" una condición especial, así que esa confirmación es solo de la app (`red-zone.mapper.ts`).
 - **Preferencias de viaje:** viven en la cuenta (`trip_preferences` de `/users/me`) y el backend las copia al viaje
   al confirmar; la app no las manda en el confirm.
 - **Cuenta por celular o por correo:** `AuthUser.email` puede ser `null` (cuenta creada desde el QR de la

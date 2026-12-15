@@ -1,4 +1,5 @@
 import { decodePolyline } from './decode-polyline';
+import { toRedZoneNotice } from './red-zone.mapper';
 import type { Coordinates } from '@/infrastructure/interfaces/places';
 import type {
   ConfirmedTrip,
@@ -198,6 +199,13 @@ export const TripQuoteMapper = {
       formattedTotal: formatAmount(quote.pricing.total_amount, quote.currency),
       currency: quote.currency,
       expiresAt: new Date(quote.expires_at),
+      redZoneSurcharge:
+        quote.pricing.red_zone_surcharge_amount && Number(quote.pricing.red_zone_surcharge_amount) > 0
+          ? {
+              amount: Number(quote.pricing.red_zone_surcharge_amount),
+              formattedAmount: formatAmount(quote.pricing.red_zone_surcharge_amount, quote.currency),
+            }
+          : null,
     }));
 
     return {
@@ -213,6 +221,7 @@ export const TripQuoteMapper = {
       pendingDebt: response.pending_debt
         ? { amount: Number(response.pending_debt.amount), formattedAmount: formatAmount(response.pending_debt.amount, response.pending_debt.currency) }
         : null,
+      redZone: toRedZoneNotice(response.redZoneAlert ?? response.safetyFlags),
     };
   },
 

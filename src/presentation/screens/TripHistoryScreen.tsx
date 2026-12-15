@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { Ban, CalendarClock, Car, CircleCheckBig, ListFilter, type LucideIcon } from 'lucide-react-native';
-import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
+import { Car } from 'lucide-react-native';
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, SectionList, View } from 'react-native';
 
 import type { TripHistoryFilter, TripHistoryItem } from '@/infrastructure/interfaces/trips';
 import { FINISHED_TRIP_STATUSES } from '@/infrastructure/interfaces/trips';
@@ -13,16 +13,17 @@ import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
 import { useTripHistory } from '@/presentation/hooks/useTripHistory';
 import { colors } from '@/presentation/theme/colors';
+import { groupTripsBySection } from '@/presentation/utils/trip-history-sections';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 
 /** Espacio que ocupa la barra de navegación flotante sobre el contenido, igual que en el Home. */
 const TAB_BAR_SPACE = 112;
 
-const FILTERS: { value: TripHistoryFilter; label: string; icon: LucideIcon }[] = [
-  { value: 'all', label: 'Todos', icon: ListFilter },
-  { value: 'scheduled', label: 'Reservados', icon: CalendarClock },
-  { value: 'completed', label: 'Completados', icon: CircleCheckBig },
-  { value: 'cancelled', label: 'Cancelados', icon: Ban },
+const FILTERS: { value: TripHistoryFilter; label: string }[] = [
+  { value: 'all', label: 'Todos' },
+  { value: 'scheduled', label: 'Reservados' },
+  { value: 'completed', label: 'Completados' },
+  { value: 'cancelled', label: 'Cancelados' },
 ];
 
 const EMPTY_COPY: Record<TripHistoryFilter, string> = {
@@ -34,49 +35,38 @@ const EMPTY_COPY: Record<TripHistoryFilter, string> = {
 
 function FilterChips({ value, onChange }: { value: TripHistoryFilter; onChange: (filter: TripHistoryFilter) => void }) {
   return (
-    <View>
-      {/*
-        Cuatro pestañas del mismo ancho, con el icono arriba del texto: en fila
-        con scroll, "Cancelados" quedaba cortado en el borde y no se notaba que
-        habia mas.
-      */}
-      <View className="flex-row gap-1.5">
-        {FILTERS.map((option) => {
-          const selected = option.value === value;
-          const Icon = option.icon;
-          return (
-            <Pressable
-              key={option.value}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              onPress={() => onChange(option.value)}
-               className={`min-h-12 flex-1 items-center justify-center gap-0.5 overflow-hidden rounded-full border px-1 active:opacity-80 ${
-                 selected ? 'border-gold/60 bg-surface' : 'border-charcoal bg-surface/60'
-              }`}
-            >
-              {selected ? <VisualGradient /> : null}
-              <Icon size={14} color={selected ? colors.gold : colors.ash} />
-              <Typography
-                variant="caption"
-                weight="semibold"
-                tone={selected ? 'accent' : 'secondary'}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.8}
-              >
-                {option.label}
-              </Typography>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
+    /*
+      Pastillas solo con texto en una fila que se desliza (Figma, vista 17). El
+      margen negativo deja que la ultima asome cortada contra el borde de la
+      pantalla: asi se nota que hay mas.
+    */
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-5 grow-0" contentContainerClassName="gap-2 px-5">
+      {FILTERS.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(option.value)}
+            className={`min-h-10 items-center justify-center overflow-hidden rounded-full border px-3.5 active:opacity-80 ${
+              selected ? 'border-gold/45' : 'border-charcoal bg-surface'
+            }`}
+          >
+            {selected ? <VisualGradient tone="tab" /> : null}
+            <Typography weight="semibold" tone={selected ? 'accent' : 'secondary'} numberOfLines={1}>
+              {option.label}
+            </Typography>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }
 
 function EmptyState({ filter }: { filter: TripHistoryFilter }) {
   return (
-    <GlassSurface className="items-center gap-4 rounded-2xl px-6 py-10">
+    <GlassSurface className="mt-4 items-center gap-4 rounded-2xl px-6 py-10">
       <View className="h-14 w-14 items-center justify-center rounded-full border border-gold/40 bg-gold/10">
         <Car size={26} color={colors.gold} />
       </View>
@@ -101,6 +91,7 @@ export function TripHistoryScreen() {
 
   // Se calcula una vez por montaje: alcanza para que "Hoy" / "Ayer" tengan sentido en la sesión.
   const [now] = useState(() => new Date());
+  const sections = useMemo(() => groupTripsBySection(items, now), [items, now]);
 
   const goToTrip = (item: TripHistoryItem) => {
     // Reservado sin activar (todavía `scheduled`): mismo detalle que un viaje
@@ -121,26 +112,32 @@ export function TripHistoryScreen() {
 
       <FilterChips value={filter} onChange={setFilter} />
 
-      <View className="mt-4 flex-1">
+      <View className="flex-1">
         {isLoading ? (
-          <View className="gap-3">
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
-            <Skeleton className="h-24 w-full" />
+          <View className="mt-4 gap-2.5">
+            <Skeleton className="h-32 w-full rounded-2xl" />
+            <Skeleton className="h-32 w-full rounded-2xl" />
+            <Skeleton className="h-32 w-full rounded-2xl" />
           </View>
         ) : error && items.length === 0 ? (
-          <GlassSurface className="gap-4 rounded-2xl px-6 py-10">
+          <GlassSurface className="mt-4 gap-4 rounded-2xl px-6 py-10">
             <Typography tone="danger" className="text-center">
               {error}
             </Typography>
             <VIPButton title="Reintentar" onPress={retry} />
           </GlassSurface>
         ) : (
-          <FlatList
-            data={items}
+          <SectionList
+            sections={sections}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => <TripHistoryCard item={item} now={now} onPress={() => goToTrip(item)} />}
-            ItemSeparatorComponent={() => <View className="h-3" />}
+            renderSectionHeader={({ section }) => (
+              <Typography variant="caption" weight="semibold" tone="secondary" className="bg-obsidian pb-2.5 pt-4 uppercase tracking-wider">
+                {section.title}
+              </Typography>
+            )}
+            stickySectionHeadersEnabled={false}
+            ItemSeparatorComponent={() => <View className="h-2.5" />}
             contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
             showsVerticalScrollIndicator={false}
             refreshControl={
