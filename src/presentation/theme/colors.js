@@ -20,6 +20,7 @@ const colors = {
   surface: '#16141C',
   field: '#211E29',
   danger: '#F87171',
+  success: '#34D399',
 };
 
 module.exports = { colors };
