@@ -18,6 +18,8 @@ import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { RouteErrorFallback } from '@/presentation/components/RouteErrorFallback';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
+// Ajustes de accesibilidad para la barra de Liquid Glass de iOS (en Android no hace nada).
+import { GlassExperienceProvider } from '@/presentation/components/glass/GlassExperience';
 import { useSessionRestore } from '@/presentation/hooks/useSessionRestore';
 import { colors } from '@/presentation/theme/colors';
 
@@ -83,6 +85,7 @@ function RootLayout() {
   // ofrece reintentar en vez de entrar sin saber si sigue siendo valida.
   if (restoreStatus === 'retry') {
     return (
+      <GlassExperienceProvider>
       <LucideProvider strokeWidth={ICON_STROKE_WIDTH}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <View className="flex-1 justify-center bg-obsidian px-5">
@@ -100,10 +103,12 @@ function RootLayout() {
         <StatusBar style="light" />
       </GestureHandlerRootView>
       </LucideProvider>
+      </GlassExperienceProvider>
     );
   }
 
   return (
+    <GlassExperienceProvider>
     <LucideProvider strokeWidth={ICON_STROKE_WIDTH}>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <Stack
@@ -119,6 +124,7 @@ function RootLayout() {
       <StatusBar style="light" />
     </GestureHandlerRootView>
     </LucideProvider>
+    </GlassExperienceProvider>
   );
 }
 

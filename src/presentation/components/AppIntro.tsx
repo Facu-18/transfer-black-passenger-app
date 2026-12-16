@@ -7,7 +7,6 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withDelay,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 
@@ -15,23 +14,36 @@ import { Typography } from '@/presentation/components/Typography';
 import { AUTH_ISOTYPE } from './AuthMark';
 
 const ICON_SIZE = 200;
-const EASE_OUT = Easing.out(Easing.cubic);
+const LINE_WIDTH = 64;
+// Curva estandar de iOS/Material: arranca y frena suave, sin rebote.
+const EASE = Easing.bezier(0.4, 0, 0.2, 1);
+
+// Tiempos en ms: la marca aparece, la linea se dibuja, una pausa y la salida.
+const BRAND_DELAY = 350;
+const BRAND_DURATION = 900;
+const LINE_DELAY = 900;
+const LINE_DURATION = 900;
+const EXIT_DELAY = 2300;
+const EXIT_DURATION = 600;
 
 interface AppIntroProps {
   onFinish: () => void;
 }
 
 /**
- * In-app opening overlay. The native splash configuration is unchanged.
+ * Animacion de apertura sobre la app ya montada (la sesion ya se restauro).
+ * El isotipo parte igual que el splash nativo y se asienta apenas; la marca
+ * aparece despacio, se dibuja una linea dorada bajo el nombre y todo se funde
+ * con la app. Sin rebotes ni zoom: lenta y sobria.
  */
 export function AppIntro({ onFinish }: AppIntroProps) {
   const reduceMotion = useReducedMotion();
 
   const iconScale = useSharedValue(1);
   const brandOpacity = useSharedValue(0);
-  const brandOffset = useSharedValue(12);
+  const brandOffset = useSharedValue(8);
+  const lineScale = useSharedValue(0);
   const overlayOpacity = useSharedValue(1);
-  const overlayScale = useSharedValue(1);
 
   useEffect(() => {
     const finish = (done?: boolean) => {
@@ -44,25 +56,21 @@ export function AppIntro({ onFinish }: AppIntroProps) {
       return;
     }
 
-    iconScale.value = withSequence(
-      withTiming(1.08, { duration: 300, easing: EASE_OUT }),
-      withTiming(1, { duration: 250, easing: Easing.inOut(Easing.cubic) }),
-    );
-    brandOpacity.value = withDelay(150, withTiming(1, { duration: 350, easing: EASE_OUT }));
-    brandOffset.value = withDelay(150, withTiming(0, { duration: 350, easing: EASE_OUT }));
-    overlayScale.value = withDelay(650, withTiming(1.15, { duration: 350, easing: Easing.in(Easing.cubic) }));
-    overlayOpacity.value = withDelay(650, withTiming(0, { duration: 350, easing: Easing.in(Easing.quad) }, finish));
-  }, [brandOffset, brandOpacity, iconScale, onFinish, overlayOpacity, overlayScale, reduceMotion]);
+    // El isotipo se achica apenas mientras entra la marca, para hacerle lugar.
+    iconScale.value = withTiming(0.94, { duration: EXIT_DELAY, easing: EASE });
+    brandOpacity.value = withDelay(BRAND_DELAY, withTiming(1, { duration: BRAND_DURATION, easing: EASE }));
+    brandOffset.value = withDelay(BRAND_DELAY, withTiming(0, { duration: BRAND_DURATION, easing: EASE }));
+    lineScale.value = withDelay(LINE_DELAY, withTiming(1, { duration: LINE_DURATION, easing: EASE }));
+    overlayOpacity.value = withDelay(EXIT_DELAY, withTiming(0, { duration: EXIT_DURATION, easing: EASE }, finish));
+  }, [brandOffset, brandOpacity, iconScale, lineScale, onFinish, overlayOpacity, reduceMotion]);
 
-  const overlayStyle = useAnimatedStyle(() => ({
-    opacity: overlayOpacity.value,
-    transform: [{ scale: overlayScale.value }],
-  }));
+  const overlayStyle = useAnimatedStyle(() => ({ opacity: overlayOpacity.value }));
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ scale: iconScale.value }] }));
   const brandStyle = useAnimatedStyle(() => ({
     opacity: brandOpacity.value,
     transform: [{ translateY: brandOffset.value }],
   }));
+  const lineStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: lineScale.value }] }));
 
   return (
     <Animated.View
@@ -73,24 +81,21 @@ export function AppIntro({ onFinish }: AppIntroProps) {
       style={[StyleSheet.absoluteFill, overlayStyle]}
     >
       <View className="flex-1 items-center justify-center">
-        <Animated.Image source={AUTH_ISOTYPE} resizeMode="contain"
-          style={[{ width: ICON_SIZE, height: ICON_SIZE, marginTop: -120 }, iconStyle]} />
+        <Animated.Image
+          source={AUTH_ISOTYPE}
+          resizeMode="contain"
+          style={[{ width: ICON_SIZE, height: ICON_SIZE, marginTop: -120 }, iconStyle]}
+        />
       </View>
-      <Animated.View
-        className="absolute left-0 right-0 items-center gap-4"
-        style={[{ top: '56%' }, brandStyle]}
-      >
+      <Animated.View className="absolute left-0 right-0 items-center gap-4" style={[{ top: '56%' }, brandStyle]}>
         <Typography variant="h3" tone="accent" className="tracking-[6px]">
           TRANSFER BLACK
         </Typography>
+        <Animated.View className="h-px bg-gold/70" style={[{ width: LINE_WIDTH }, lineStyle]} />
         <Typography variant="caption" tone="secondary" className="uppercase tracking-widest">
           Traslados privados · Córdoba
         </Typography>
       </Animated.View>
-      <View className="absolute bottom-[9%] left-0 right-0 items-center gap-3">
-        <View className="h-0.5 w-28 bg-charcoal"><View className="h-full w-12 bg-gold" /></View>
-        <Typography variant="caption" tone="secondary">Preparando tu sesión</Typography>
-      </View>
     </Animated.View>
   );
 }
