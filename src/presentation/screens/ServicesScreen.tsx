@@ -116,87 +116,91 @@ export function ServicesScreen() {
   const openEmergencies = () => router.push('/emergencies');
 
   return (
-    <ScrollView
-      className="flex-1 bg-obsidian"
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
-      showsVerticalScrollIndicator={false}
-    >
-      <View className="flex-row items-center justify-between px-5">
-        <Typography variant="h2" accessibilityRole="header">
-          Servicios
-        </Typography>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Emergencias"
-          onPress={openEmergencies}
-          className="min-h-11 flex-row items-center gap-2.5 rounded-full bg-danger/15 px-4 active:opacity-80"
-        >
-          <Phone size={17} color={colors.danger} />
-          <Typography variant="caption" weight="semibold" tone="danger">
-            Emergencias
-          </Typography>
-        </Pressable>
-      </View>
-
-      <MotionPressable
-        accessibilityRole="button"
-        accessibilityLabel="Viaje privado. Pedir viaje"
-        onPress={startPrivateTrip}
-        className="mt-3.5 justify-center overflow-hidden px-5"
-        style={{ height: HERO_HEIGHT }}
+    <View className="flex-1 bg-obsidian">
+      {/* Franja con la altura de la barra de estado: al desplazar, nada pasa por debajo. */}
+      <View className="bg-obsidian" style={{ height: insets.top }} />
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        showsVerticalScrollIndicator={false}
       >
-        <Image
-          source={HERO_IMAGE}
-          resizeMode="cover"
-          accessibilityIgnoresInvertColors
-          // Foto ya recortada a la proporcion del banner, con el auto a la derecha:
-          // medidas explicitas para que el recorte no dependa del padding del banner.
-          style={{ position: 'absolute', top: 0, left: 0, width: screenWidth, height: HERO_HEIGHT }}
-        />
-        <HeroScrim />
-        <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
-          Transfer Black
-        </Typography>
-        <Typography variant="h2" className="mt-1">
-          Viaje privado
-        </Typography>
-        <View className="mt-5 h-[46px] flex-row items-center gap-2.5 self-start rounded-full bg-gold px-4">
-          <Typography variant="bodyLarge" weight="semibold" tone="inverse">
-            Pedir viaje
+        <View className="flex-row items-center justify-between px-5">
+          <Typography variant="h2" accessibilityRole="header">
+            Servicios
           </Typography>
-          <ArrowRight size={20} color={colors.obsidian} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Emergencias"
+            onPress={openEmergencies}
+            className="min-h-11 flex-row items-center gap-2.5 rounded-full bg-danger/15 px-4 active:opacity-80"
+          >
+            <Phone size={17} color={colors.danger} />
+            <Typography variant="caption" weight="semibold" tone="danger">
+              Emergencias
+            </Typography>
+          </Pressable>
         </View>
-      </MotionPressable>
 
-      <View className="flex-row items-center px-5 py-2">
-        <QuickAction icon={CalendarCheck} label="Reservar viaje" onPress={() => router.push('/reserve')} />
-        <View className="h-6 w-px bg-charcoal" />
-        <QuickAction icon={Building2} label="Empresas" onPress={() => router.push('/transfer-black-empresas')} />
-      </View>
+        <MotionPressable
+          accessibilityRole="button"
+          accessibilityLabel="Viaje privado. Pedir viaje"
+          onPress={startPrivateTrip}
+          className="mt-3.5 justify-center overflow-hidden px-5"
+          style={{ height: HERO_HEIGHT }}
+        >
+          <Image
+            source={HERO_IMAGE}
+            resizeMode="cover"
+            accessibilityIgnoresInvertColors
+            // Foto ya recortada a la proporcion del banner, con el auto a la derecha:
+            // medidas explicitas para que el recorte no dependa del padding del banner.
+            style={{ position: 'absolute', top: 0, left: 0, width: screenWidth, height: HERO_HEIGHT }}
+          />
+          <HeroScrim />
+          <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
+            Transfer Black
+          </Typography>
+          <Typography variant="h2" className="mt-1">
+            Viaje privado
+          </Typography>
+          <View className="mt-5 h-[46px] flex-row items-center gap-2.5 self-start rounded-full bg-gold px-4">
+            <Typography variant="bodyLarge" weight="semibold" tone="inverse">
+              Pedir viaje
+            </Typography>
+            <ArrowRight size={20} color={colors.obsidian} />
+          </View>
+        </MotionPressable>
 
-      <View className="mx-5 h-px bg-charcoal" />
+        <View className="flex-row items-center px-5 py-2">
+          <QuickAction icon={CalendarCheck} label="Reservar viaje" onPress={() => router.push('/reserve')} />
+          <View className="h-6 w-px bg-charcoal" />
+          <QuickAction icon={Building2} label="Empresas" onPress={() => router.push('/transfer-black-empresas')} />
+        </View>
 
-      <View className="mt-5 flex-row items-center justify-between px-5">
-        <Typography variant="bodyLarge" weight="semibold">
-          Otros servicios
-        </Typography>
-        <Typography variant="caption" tone="secondary">
-          Por WhatsApp
-        </Typography>
-      </View>
+        <View className="mx-5 h-px bg-charcoal" />
 
-      <View className="mt-2 px-5">
-        {SERVICES.map((service, index) => (
-          <Fragment key={service.id}>
-            {index > 0 ? <View className="ml-[78px] h-px bg-charcoal" /> : null}
-            <ServiceRow
-              service={service}
-              // Desde esta pestaña no hay recorrido elegido: el mensaje sale sin origen ni destino.
-              onPress={() => (service.id === 'other' ? openEmergencies() : contactWhatsAppService(service))}
-            />
-          </Fragment>
-        ))}
-      </View>
-    </ScrollView>
+        <View className="mt-5 flex-row items-center justify-between px-5">
+          <Typography variant="bodyLarge" weight="semibold">
+            Otros servicios
+          </Typography>
+          <Typography variant="caption" tone="secondary">
+            Por WhatsApp
+          </Typography>
+        </View>
+
+        <View className="mt-2 px-5">
+          {SERVICES.map((service, index) => (
+            <Fragment key={service.id}>
+              {index > 0 ? <View className="ml-[78px] h-px bg-charcoal" /> : null}
+              <ServiceRow
+                service={service}
+                // Desde esta pestaña no hay recorrido elegido: el mensaje sale sin origen ni destino.
+                onPress={() => (service.id === 'other' ? openEmergencies() : contactWhatsAppService(service))}
+              />
+            </Fragment>
+          ))}
+        </View>
+      </ScrollView>
+    </View>
   );
 }
