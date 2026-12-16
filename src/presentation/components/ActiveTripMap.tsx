@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
-import MapView, { Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
+import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 
 import type { Coordinates } from '@/infrastructure/interfaces/places';
 import { nearbyDriverKey } from '@/presentation/hooks/useNearbyDrivers';
-import { colors } from '@/presentation/theme/colors';
 import { darkMapStyle } from '@/presentation/theme/map-style';
 import { distanceMeters, trimRouteAhead } from '@/presentation/utils/geo';
 
 import { DriverCarMarker } from './DriverCarMarker';
+import { RouteLine } from './RouteLine';
 import { StopMarkerBadge } from './StopMarkerBadge';
 import { ViewMarker } from './ViewMarker';
 
@@ -194,7 +194,7 @@ export function ActiveTripMap({
       toolbarEnabled={false}
     >
       {mode === 'tracking' && visibleRoute.length > 1 ? (
-        <Polyline coordinates={visibleRoute} strokeColor={colors.gold} strokeWidth={4} zIndex={1} />
+        <RouteLine coordinates={visibleRoute} />
       ) : null}
 
       {/* A bordo, las paradas del recorrido en orden, ademas del destino. */}

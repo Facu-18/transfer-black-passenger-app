@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
-import MapView, { Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
+import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 
 import type { Coordinates } from '@/infrastructure/interfaces/places';
+import { RouteLine } from '@/presentation/components/RouteLine';
 import { StopMarkerBadge } from '@/presentation/components/StopMarkerBadge';
 import { ViewMarker } from '@/presentation/components/ViewMarker';
-import { colors } from '@/presentation/theme/colors';
 import { darkMapStyle } from '@/presentation/theme/map-style';
 
 interface RoutePreviewMapProps {
@@ -66,15 +66,10 @@ export function RoutePreviewMap({ origin, destination, stops = [], points, botto
       toolbarEnabled={false}
     >
       {points.length > 0 ? (
-        <Polyline coordinates={points} strokeColor={colors.gold} strokeWidth={4} />
+        <RouteLine coordinates={points} />
       ) : (
         // Sin ruta cotizada todavia: el orden del recorrido en linea punteada.
-        <Polyline
-          coordinates={[origin, ...stops, destination]}
-          strokeColor={colors.gold}
-          strokeWidth={3}
-          lineDashPattern={[8, 8]}
-        />
+        <RouteLine coordinates={[origin, ...stops, destination]} dashed />
       )}
 
       {/* Partida con halo: se distingue de las paradas numeradas. */}
