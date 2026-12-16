@@ -1,19 +1,24 @@
 import { router } from 'expo-router';
-import { ArrowRight, Building2, CalendarCheck, Car, MessageCircle, type LucideIcon } from 'lucide-react-native';
-import { Image, type ImageSourcePropType, ScrollView, View } from 'react-native';
+import { ArrowRight, ArrowUpRight, Building2, CalendarCheck, Phone, type LucideIcon } from 'lucide-react-native';
+import { Fragment } from 'react';
+import { Image, type ImageSourcePropType, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { MotionPressable } from '@/presentation/components/MotionPressable';
 import { Typography } from '@/presentation/components/Typography';
-import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 import { useTripStore } from '@/presentation/store/useTripStore';
 import { colors } from '@/presentation/theme/colors';
-import { contactWhatsAppService, WHATSAPP_SERVICES } from '@/presentation/utils/whatsapp-services';
+import { contactWhatsAppService, WHATSAPP_SERVICES, type WhatsAppService } from '@/presentation/utils/whatsapp-services';
 
 /** Espacio que ocupa la barra de navegación flotante sobre el contenido. */
 const TAB_BAR_SPACE = 112;
+const HERO_HEIGHT = 192;
+const AVATAR_SIZE = 62;
 
-/** Ilustracion de cada servicio por WhatsApp, por `id` de `WHATSAPP_SERVICES`. */
+const HERO_IMAGE = require('../../../assets/images/services/viaje-privado.jpg');
+
+/** Foto de cada servicio por WhatsApp, por `id` de `WHATSAPP_SERVICES`. */
 const SERVICE_IMAGES: Record<string, ImageSourcePropType> = {
   tow: require('../../../assets/images/services/grua.jpg'),
   bus: require('../../../assets/images/services/colectivos.jpg'),
@@ -21,18 +26,81 @@ const SERVICE_IMAGES: Record<string, ImageSourcePropType> = {
   other: require('../../../assets/images/services/otros.jpg'),
 };
 
-const STEPS = [
-  'Elegís el servicio.',
-  'Abrimos WhatsApp con tu pedido ya escrito.',
-  'La agencia te confirma precio y horario.',
-];
+// Orden del Figma (05): el colectivo, el mas pedido, primero.
+const ORDER = ['bus', 'tow', 'freight', 'other'];
+const SERVICES = [...WHATSAPP_SERVICES].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+
+/** Oscurece la mitad izquierda de la foto para que se lea el texto; el auto, a la derecha, queda limpio. */
+function HeroScrim() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="services-hero-scrim" x1="0%" y1="0%" x2="100%" y2="0%">
+            <Stop offset={0} stopColor={colors.obsidian} stopOpacity={0.94} />
+            <Stop offset={0.6} stopColor={colors.obsidian} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#services-hero-scrim)" />
+      </Svg>
+    </View>
+  );
+}
+
+function QuickAction({ icon: Icon, label, onPress }: { icon: LucideIcon; label: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      className="min-h-12 flex-1 flex-row items-center justify-center gap-2.5 active:opacity-70"
+    >
+      <Icon size={19} color={colors.gold} />
+      <Typography variant="bodyLarge" weight="semibold">
+        {label}
+      </Typography>
+    </Pressable>
+  );
+}
+
+function ServiceRow({ service, onPress }: { service: WhatsAppService; onPress: () => void }) {
+  // "Otros" abre el directorio de emergencias dentro de la app; el resto, WhatsApp.
+  const isDirectory = service.id === 'other';
+  const description = isDirectory ? 'Emergencias y consultas' : service.description;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${service.name}, ${description}${isDirectory ? '' : '. Coordinar por WhatsApp'}`}
+      onPress={onPress}
+      className="min-h-[77px] flex-row items-center gap-4 active:opacity-70"
+    >
+      <Image
+        source={SERVICE_IMAGES[service.id]}
+        resizeMode="cover"
+        accessibilityIgnoresInvertColors
+        style={{ width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2 }}
+      />
+      <View className="flex-1 gap-0.5">
+        <Typography variant="bodyLarge" weight="semibold">
+          {service.name}
+        </Typography>
+        <Typography variant="caption" tone="secondary" numberOfLines={1}>
+          {description}
+        </Typography>
+      </View>
+      {isDirectory ? <ArrowRight size={20} color={colors.gold} /> : <ArrowUpRight size={20} color={colors.ash} />}
+    </Pressable>
+  );
+}
 
 /**
- * Pestaña Servicios (Figma 05 · Servicios): el viaje privado que se pide en
- * la app y, aparte, los servicios que se coordinan por WhatsApp.
+ * Pestaña Servicios (Figma 05 · Servicios): el viaje privado que se pide en la
+ * app, reserva y empresas, los servicios que se coordinan por WhatsApp y el
+ * acceso a Emergencias (05.1).
  */
 export function ServicesScreen() {
   const insets = useSafeInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const setDestination = useTripStore((state) => state.setDestination);
   const clearStops = useTripStore((state) => state.clearStops);
   const setPreferredPaymentMethod = useTripStore((state) => state.setPreferredPaymentMethod);
@@ -45,133 +113,90 @@ export function ServicesScreen() {
     router.push('/search');
   };
 
-  const halfWidth = { width: '48%' } as const;
+  const openEmergencies = () => router.push('/emergencies');
 
   return (
     <ScrollView
       className="flex-1 bg-obsidian"
-      contentContainerClassName="gap-6 px-5"
-      contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
       showsVerticalScrollIndicator={false}
     >
-      <View className="gap-1">
-        <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
-          Transfer Black
+      <View className="flex-row items-center justify-between px-5">
+        <Typography variant="h2" accessibilityRole="header">
+          Servicios
         </Typography>
-        <Typography variant="h2">Servicios</Typography>
-        <Typography tone="secondary">Todo lo que podés pedir, en un solo lugar.</Typography>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Emergencias"
+          onPress={openEmergencies}
+          className="min-h-11 flex-row items-center gap-2.5 rounded-full bg-danger/15 px-4 active:opacity-80"
+        >
+          <Phone size={17} color={colors.danger} />
+          <Typography variant="caption" weight="semibold" tone="danger">
+            Emergencias
+          </Typography>
+        </Pressable>
       </View>
 
       <MotionPressable
         accessibilityRole="button"
-        accessibilityLabel="Viaje privado, cotizá y pedí tu chofer al instante"
+        accessibilityLabel="Viaje privado. Pedir viaje"
         onPress={startPrivateTrip}
-        className="flex-row items-center gap-4 overflow-hidden rounded-3xl border border-gold/40 p-4 active:opacity-80"
+        className="mt-3.5 justify-center overflow-hidden px-5"
+        style={{ height: HERO_HEIGHT }}
       >
-        <VisualGradient tone="benefit" />
-        <View className="items-center justify-center rounded-2xl border border-charcoal bg-field" style={{ width: 52, height: 52 }}>
-          <Car size={22} color={colors.gold} />
-        </View>
-        <View className="flex-1 items-start gap-1">
-          <View className="rounded-lg border border-gold/40 bg-gold/10 px-2 py-0.5">
-            <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
-              En la app
-            </Typography>
-          </View>
-          <Typography variant="bodyLarge" weight="bold">Viaje privado</Typography>
-          <Typography variant="caption" tone="secondary">Cotizá y pedí tu chofer al instante.</Typography>
-        </View>
-        <View className="h-10 w-10 items-center justify-center overflow-hidden rounded-full">
-          <VisualGradient tone="electrum" />
+        <Image
+          source={HERO_IMAGE}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+          // Foto ya recortada a la proporcion del banner, con el auto a la derecha:
+          // medidas explicitas para que el recorte no dependa del padding del banner.
+          style={{ position: 'absolute', top: 0, left: 0, width: screenWidth, height: HERO_HEIGHT }}
+        />
+        <HeroScrim />
+        <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
+          Transfer Black
+        </Typography>
+        <Typography variant="h2" className="mt-1">
+          Viaje privado
+        </Typography>
+        <View className="mt-5 h-[46px] flex-row items-center gap-2.5 self-start rounded-full bg-gold px-4">
+          <Typography variant="bodyLarge" weight="semibold" tone="inverse">
+            Pedir viaje
+          </Typography>
           <ArrowRight size={20} color={colors.obsidian} />
         </View>
       </MotionPressable>
 
-      <View className="gap-3">
-        <View className="flex-row items-center justify-between">
-          <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">
-            Otros servicios
-          </Typography>
-          <Typography variant="caption" tone="secondary">Te respondemos por WhatsApp</Typography>
-        </View>
+      <View className="flex-row items-center px-5 py-2">
+        <QuickAction icon={CalendarCheck} label="Reservar viaje" onPress={() => router.push('/reserve')} />
+        <View className="h-6 w-px bg-charcoal" />
+        <QuickAction icon={Building2} label="Empresas" onPress={() => router.push('/transfer-black-empresas')} />
+      </View>
 
-        <View className="flex-row flex-wrap justify-between gap-y-3">
-          {WHATSAPP_SERVICES.map((service) => (
-            <MotionPressable
-              key={service.id}
-              accessibilityRole="button"
-              accessibilityLabel={`${service.name}, ${service.description}. Coordinar por WhatsApp`}
+      <View className="mx-5 h-px bg-charcoal" />
+
+      <View className="mt-5 flex-row items-center justify-between px-5">
+        <Typography variant="bodyLarge" weight="semibold">
+          Otros servicios
+        </Typography>
+        <Typography variant="caption" tone="secondary">
+          Por WhatsApp
+        </Typography>
+      </View>
+
+      <View className="mt-2 px-5">
+        {SERVICES.map((service, index) => (
+          <Fragment key={service.id}>
+            {index > 0 ? <View className="ml-[78px] h-px bg-charcoal" /> : null}
+            <ServiceRow
+              service={service}
               // Desde esta pestaña no hay recorrido elegido: el mensaje sale sin origen ni destino.
-              onPress={() => contactWhatsAppService(service)}
-              containerStyle={halfWidth}
-              className="gap-3 overflow-hidden rounded-2xl border border-charcoal p-3 active:opacity-80"
-            >
-              <VisualGradient />
-              <View className="overflow-hidden rounded-xl border border-platinum/10">
-                <Image
-                  source={SERVICE_IMAGES[service.id]}
-                  resizeMode="cover"
-                  accessibilityIgnoresInvertColors
-                  style={{ width: '100%', height: 96 }}
-                />
-              </View>
-              <View className="gap-0.5">
-                <Typography variant="bodyLarge" weight="semibold">{service.name}</Typography>
-                <Typography variant="caption" tone="secondary" numberOfLines={2}>{service.description}</Typography>
-              </View>
-              <View className="flex-row items-center gap-1.5 border-t border-charcoal pt-2">
-                <MessageCircle size={14} color={colors.gold} />
-                <Typography variant="caption" weight="semibold" tone="accent" className="flex-1">WhatsApp</Typography>
-                <ArrowRight size={14} color={colors.gold} />
-              </View>
-            </MotionPressable>
-          ))}
-        </View>
-      </View>
-
-      <View className="gap-3 overflow-hidden rounded-2xl border border-charcoal p-4">
-        <VisualGradient />
-        <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">
-          Cómo funciona
-        </Typography>
-        {STEPS.map((step, index) => (
-          <View key={step} className="flex-row items-center gap-3">
-            <View className="h-6 w-6 items-center justify-center rounded-full border border-gold/40 bg-gold/10">
-              <Typography variant="caption" weight="bold" tone="accent">{index + 1}</Typography>
-            </View>
-            <Typography tone="secondary" className="flex-1">{step}</Typography>
-          </View>
+              onPress={() => (service.id === 'other' ? openEmergencies() : contactWhatsAppService(service))}
+            />
+          </Fragment>
         ))}
-      </View>
-
-      <View className="gap-3">
-        <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">
-          También podés
-        </Typography>
-        <View className="flex-row gap-2.5">
-          <QuickAction icon={CalendarCheck} label="Reservar viaje" onPress={() => router.push('/reserve')} />
-          <QuickAction icon={Building2} label="Empresas" onPress={() => router.push('/transfer-black-empresas')} />
-        </View>
       </View>
     </ScrollView>
   );
 }
-
-function QuickAction({ icon: Icon, label, onPress }: { icon: LucideIcon; label: string; onPress: () => void }) {
-  return (
-    <MotionPressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      containerStyle={{ flex: 1 }}
-      className="items-start gap-2 overflow-hidden rounded-2xl border border-charcoal p-3 active:opacity-80"
-    >
-      <VisualGradient />
-      <View className="h-9 w-9 items-center justify-center rounded-full border border-charcoal bg-field">
-        <Icon size={17} color={colors.gold} />
-      </View>
-      <Typography variant="caption" weight="semibold">{label}</Typography>
-    </MotionPressable>
-  );
-}
-
