@@ -31,7 +31,7 @@ export function BenefitsScreen() {
   const header = (
     <View className="gap-6 pb-3">
       {/* Encabezado con foto de borde a borde (Figma 05.2), pegado a la barra de estado. */}
-      <View className="-mx-5 -mt-4">
+      <View className="-mx-5">
         <PhotoBanner
           image={require('../../../assets/images/headers/beneficios.jpg')}
           overline="Transfer Black"
@@ -161,6 +161,8 @@ export function BenefitsScreen() {
 
   return (
     <View className="flex-1 bg-obsidian">
+      {/* Franja con la altura de la barra de estado: al desplazar, nada pasa por debajo. */}
+      <View className="bg-obsidian" style={{ height: insets.top }} />
       <FlatList<Promotion>
         // Mientras carga la primera pagina (busqueda o filtros nuevos) se muestra el spinner, no la lista vieja.
         data={catalog.isLoading || catalog.error ? [] : catalog.promotions}
@@ -180,7 +182,7 @@ export function BenefitsScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerClassName="px-5"
-        contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl refreshing={catalog.isRefreshing} onRefresh={catalog.refresh} tintColor={colors.gold} />
