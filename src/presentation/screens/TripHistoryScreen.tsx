@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, SectionList, 
 import type { TripHistoryFilter, TripHistoryItem } from '@/infrastructure/interfaces/trips';
 import { FINISHED_TRIP_STATUSES } from '@/infrastructure/interfaces/trips';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
+import { PhotoBanner } from '@/presentation/components/PhotoBanner';
 import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { Skeleton } from '@/presentation/components/Skeleton';
 import { TripHistoryCard } from '@/presentation/components/TripHistoryCard';
@@ -105,9 +106,16 @@ export function TripHistoryScreen() {
 
   return (
     <View className="flex-1 bg-obsidian px-5" style={{ paddingTop: insets.top + 16 }}>
-      <View className="mb-4 gap-1">
-        <Typography variant="h2">Tus viajes</Typography>
-        <Typography variant="caption" tone="secondary">Recorridos, pagos y comprobantes.</Typography>
+      {/* Encabezado con foto de borde a borde (Figma 17), pegado a la barra de estado. */}
+      <View className="-mx-5 -mt-4 mb-4">
+        <PhotoBanner
+          image={require('../../../assets/images/headers/historial.jpg')}
+          overline="Transfer Black"
+          title="Tus viajes"
+          description="Recorridos, pagos y comprobantes."
+          actionLabel="Reservar viaje"
+          onAction={() => router.push('/reserve')}
+        />
       </View>
 
       <FilterChips value={filter} onChange={setFilter} />

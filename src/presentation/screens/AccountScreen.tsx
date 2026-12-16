@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
 import {
-  Building2,
   Camera,
   ChevronRight,
   Headset,
@@ -14,6 +13,7 @@ import {
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, BackHandler, Image, Pressable, ScrollView, View } from 'react-native';
 
+import { PhotoBanner } from '@/presentation/components/PhotoBanner';
 import { Typography } from '@/presentation/components/Typography';
 import { VisualGradient } from '@/presentation/components/VisualGradient';
 import { useProfileAvatar } from '@/presentation/hooks/useProfileAvatar';
@@ -158,28 +158,16 @@ export function AccountScreen() {
 
         <PreferencesCard preferences={user.tripPreferences} />
 
-        {/* Empresas: tarjeta destacada, como "Beneficios" en el conductor. */}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Transfer Black Empresas"
-          onPress={() => router.push('/transfer-black-empresas')}
-          className="flex-row items-center gap-4 overflow-hidden rounded-3xl border border-gold/40 p-4 active:opacity-80"
-        >
-          <VisualGradient tone="benefit" />
-          <View className="h-11 w-11 items-center justify-center rounded-2xl bg-gold/15">
-            <Building2 size={20} color={colors.gold} />
-          </View>
-          <View className="flex-1 gap-0.5">
-            <View className="flex-row items-center gap-2">
-              <Typography weight="semibold">Transfer Black Empresas</Typography>
-              <Badge label="Empresas" />
-            </View>
-            <Typography variant="caption" tone="secondary">
-              Vinculá el beneficio de tu empresa y viajá con su saldo
-            </Typography>
-          </View>
-          <ChevronRight size={20} color={colors.gold} />
-        </Pressable>
+        {/* Empresas: tarjeta destacada con foto (Figma 19). */}
+        <PhotoBanner
+          card
+          image={require('../../../assets/images/headers/empresas.jpg')}
+          overline="Transfer Black"
+          title="Empresas"
+          description="Viajá con el saldo prepago de tu empresa."
+          actionLabel="Vincular empresa"
+          onAction={() => router.push('/transfer-black-empresas')}
+        />
 
         <View className="flex-row gap-3">
           <ActionTile
