@@ -388,7 +388,7 @@ Para probar sin la app del chofer hace falta un chofer que esté conectado por s
 
 ## Mis viajes
 
-La pestaña "Viajes" (`(app)/(tabs)/activity.tsx`, ruta `/activity`) es `TripHistoryScreen`: historial paginado con filtros Todos / Reservados / Completados / Cancelados, scroll infinito, pull to refresh y estado vacío.
+La pestaña "Viajes" (`(app)/(tabs)/activity.tsx`, ruta `/activity`) es `TripHistoryScreen`: encabezado con foto y "Reservar viaje" (`PhotoBanner`, el mismo de Beneficios y de la tarjeta de Empresas en Cuenta; las fotos van ya recortadas a 390 × 192 en `assets/images/headers/`), historial paginado con filtros Todos / Reservados / Completados / Cancelados, scroll infinito, pull to refresh y estado vacío.
 
 - **Listado**: `GET /rides?page&limit&status` (rol pasajero, solicitante o pasajero, sin borradores). "Todos" no manda `status`: el backend ya devuelve todo lo no-borrador, incluidos los viajes en curso, así que ese filtro también muestra lo que está pasando ahora. "Reservados", "Completados" y "Cancelados" mandan `status=scheduled` / `completed` / `cancelled`; el backend también acepta el alias `active` (todo lo que no sea `completed` ni `cancelled`), pero la app no lo necesita porque no ofrece ese filtro.
 - **Paginación**: a mano, sin TanStack Query (decisión del ticket). `useTripHistory` guarda un `requestId` que se incrementa en cada pedido: una respuesta que llega con un id viejo (por ejemplo, la del filtro anterior, tarde) se descarta en vez de pisar la lista. Cambiar de filtro reinicia la página a 1; `loadMore` no dispara un segundo pedido mientras uno sigue en marcha ni pasado el último `total_pages`.

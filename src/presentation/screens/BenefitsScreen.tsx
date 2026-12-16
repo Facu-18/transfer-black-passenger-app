@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, TextInput, View
 
 import type { Promotion } from '@/infrastructure/interfaces/promotions';
 import { PromotionCard } from '@/presentation/components/PromotionCard';
+import { PhotoBanner } from '@/presentation/components/PhotoBanner';
 import { PromotionFiltersSheet } from '@/presentation/components/PromotionFiltersSheet';
 import { SecondaryButton } from '@/presentation/components/SecondaryButton';
 import { Typography } from '@/presentation/components/Typography';
@@ -29,12 +30,14 @@ export function BenefitsScreen() {
 
   const header = (
     <View className="gap-6 pb-3">
-      <View className="gap-1">
-        <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
-          Transfer Black
-        </Typography>
-        <Typography variant="h2">Beneficios</Typography>
-        <Typography tone="secondary">Descuentos en comercios para pasajeros. Obtené tu cupón y mostralo al pagar.</Typography>
+      {/* Encabezado con foto de borde a borde (Figma 05.2), pegado a la barra de estado. */}
+      <View className="-mx-5 -mt-4">
+        <PhotoBanner
+          image={require('../../../assets/images/headers/beneficios.jpg')}
+          overline="Transfer Black"
+          title="Beneficios"
+          description="Descuentos en comercios para pasajeros. Obtené tu cupón y mostralo al pagar."
+        />
       </View>
 
       {catalog.vouchers.length > 0 ? (
