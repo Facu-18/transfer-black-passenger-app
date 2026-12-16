@@ -80,6 +80,8 @@ export default function AppLayout() {
       {/* Desde "Mi cuenta": preferencias que el chofer ve en cada viaje. */}
       <Stack.Screen name="trip-preferences" />
       <Stack.Screen name="transfer-black-empresas" />
+      {/* Desde "Otros" de Servicios: telefonos de emergencia y contacto de Transfer Black. */}
+      <Stack.Screen name="emergencies" />
       <Stack.Screen name="search" />
       {/* "Elegir en el mapa" desde la busqueda: el destino se fija moviendo el mapa. */}
       <Stack.Screen name="search-map" />
