@@ -12,10 +12,10 @@ const colors = {
   // Paleta base
   obsidian: '#0A090C',
   gold: '#DFBE6A',
-  // Extremo oscuro del metal dorado (degradado electrum) y su sombra bronce:
-  // la ruta del mapa los usa para verse dorada y no amarilla.
+  // Extremos del metal dorado (degradado electrum de la tarjeta de tarifa y
+  // el boton principal); la ruta del mapa usa los mismos tres tonos.
+  goldLight: '#F0D893',
   goldDeep: '#BC9A45',
-  bronze: '#6E5524',
   platinum: '#F1F2F6',
   ash: '#9CA1B5',
   charcoal: '#2E2B38',
