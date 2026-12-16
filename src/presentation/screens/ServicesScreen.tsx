@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ArrowRight, ArrowUpRight, Building2, CalendarCheck, Phone, type LucideIcon } from 'lucide-react-native';
 import { Fragment } from 'react';
-import { Image, type ImageSourcePropType, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, type ImageSourcePropType, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { MotionPressable } from '@/presentation/components/MotionPressable';
@@ -30,7 +30,7 @@ const SERVICE_IMAGES: Record<string, ImageSourcePropType> = {
 const ORDER = ['bus', 'tow', 'freight', 'other'];
 const SERVICES = [...WHATSAPP_SERVICES].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
-/** Oscurece la foto del viaje privado de izquierda a derecha para que se lea el texto. */
+/** Oscurece la mitad izquierda de la foto para que se lea el texto; el auto, a la derecha, queda limpio. */
 function HeroScrim() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -38,7 +38,7 @@ function HeroScrim() {
         <Defs>
           <LinearGradient id="services-hero-scrim" x1="0%" y1="0%" x2="100%" y2="0%">
             <Stop offset={0} stopColor={colors.obsidian} stopOpacity={0.94} />
-            <Stop offset={1} stopColor={colors.obsidian} stopOpacity={0.01} />
+            <Stop offset={0.6} stopColor={colors.obsidian} stopOpacity={0} />
           </LinearGradient>
         </Defs>
         <Rect width="100%" height="100%" fill="url(#services-hero-scrim)" />
@@ -100,6 +100,7 @@ function ServiceRow({ service, onPress }: { service: WhatsAppService; onPress: (
  */
 export function ServicesScreen() {
   const insets = useSafeInsets();
+  const { width: screenWidth } = useWindowDimensions();
   const setDestination = useTripStore((state) => state.setDestination);
   const clearStops = useTripStore((state) => state.clearStops);
   const setPreferredPaymentMethod = useTripStore((state) => state.setPreferredPaymentMethod);
@@ -148,7 +149,9 @@ export function ServicesScreen() {
           source={HERO_IMAGE}
           resizeMode="cover"
           accessibilityIgnoresInvertColors
-          style={StyleSheet.absoluteFill}
+          // Foto ya recortada a la proporcion del banner, con el auto a la derecha:
+          // medidas explicitas para que el recorte no dependa del padding del banner.
+          style={{ position: 'absolute', top: 0, left: 0, width: screenWidth, height: HERO_HEIGHT }}
         />
         <HeroScrim />
         <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
