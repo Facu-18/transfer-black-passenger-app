@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ArrowRight, ArrowUpRight, Building2, CalendarCheck, Phone, type LucideIcon } from 'lucide-react-native';
 import { Fragment } from 'react';
-import { Image, type ImageSourcePropType, Pressable, ScrollView, View } from 'react-native';
+import { Image, type ImageSourcePropType, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { MotionPressable } from '@/presentation/components/MotionPressable';
@@ -33,7 +33,7 @@ const SERVICES = [...WHATSAPP_SERVICES].sort((a, b) => ORDER.indexOf(a.id) - ORD
 /** Oscurece la foto del viaje privado de izquierda a derecha para que se lea el texto. */
 function HeroScrim() {
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}>
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="services-hero-scrim" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -148,7 +148,7 @@ export function ServicesScreen() {
           source={HERO_IMAGE}
           resizeMode="cover"
           accessibilityIgnoresInvertColors
-          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+          style={StyleSheet.absoluteFill}
         />
         <HeroScrim />
         <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">

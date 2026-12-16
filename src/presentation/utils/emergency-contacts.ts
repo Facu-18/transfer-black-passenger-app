@@ -33,8 +33,8 @@ export const PUBLIC_EMERGENCY_CONTACTS: EmergencyContact[] = [
 export const TRANSFER_BLACK_EMERGENCY_CONTACT: EmergencyContact = {
   id: 'transfer-black',
   name: 'Christian Emiliano Arrach',
-  displayNumber: '351 660 3274',
-  dialNumber: '+543516603274',
+  displayNumber: '351 809 4362',
+  dialNumber: '+5493518094362',
 };
 
 /** Iniciales para el avatar sin foto: "Christian Emiliano Arrach" -> "EA". */
