@@ -104,10 +104,12 @@ export function TripHistoryScreen() {
     router.push({ pathname: '/trip/[tripId]', params: { tripId: item.id } });
   };
 
-  return (
-    <View className="flex-1 bg-obsidian px-5" style={{ paddingTop: insets.top + 16 }}>
+  // Encabezado y filtros se desplazan con la lista: si quedaran fijos, las
+  // tarjetas se cortarian de golpe contra el borde inferior de los filtros.
+  const header = (
+    <View className="gap-4 pb-1">
       {/* Encabezado con foto de borde a borde (Figma 17), pegado a la barra de estado. */}
-      <View className="-mx-5 -mt-4 mb-4">
+      <View className="-mx-5">
         <PhotoBanner
           image={require('../../../assets/images/headers/historial.jpg')}
           overline="Transfer Black"
@@ -117,64 +119,71 @@ export function TripHistoryScreen() {
           onAction={() => router.push('/reserve')}
         />
       </View>
-
       <FilterChips value={filter} onChange={setFilter} />
+    </View>
+  );
 
-      <View className="flex-1">
-        {isLoading ? (
-          <View className="mt-4 gap-2.5">
-            <Skeleton className="h-32 w-full rounded-2xl" />
-            <Skeleton className="h-32 w-full rounded-2xl" />
-            <Skeleton className="h-32 w-full rounded-2xl" />
-          </View>
-        ) : error && items.length === 0 ? (
-          <GlassSurface className="mt-4 gap-4 rounded-2xl px-6 py-10">
-            <Typography tone="danger" className="text-center">
-              {error}
-            </Typography>
-            <VIPButton title="Reintentar" onPress={retry} />
-          </GlassSurface>
-        ) : (
-          <SectionList
-            sections={sections}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => <TripHistoryCard item={item} now={now} onPress={() => goToTrip(item)} />}
-            renderSectionHeader={({ section }) => (
-              <Typography variant="caption" weight="semibold" tone="secondary" className="bg-obsidian pb-2.5 pt-4 uppercase tracking-wider">
-                {section.title}
-              </Typography>
-            )}
-            stickySectionHeadersEnabled={false}
-            ItemSeparatorComponent={() => <View className="h-2.5" />}
-            contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              <RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor={colors.gold} colors={[colors.gold]} />
-            }
-            onEndReachedThreshold={0.4}
-            onEndReached={loadMore}
-            ListEmptyComponent={<EmptyState filter={filter} />}
-            ListFooterComponent={
-              isLoadingMore ? (
-                <View className="items-center py-4">
-                  <ActivityIndicator color={colors.gold} />
-                </View>
-              ) : error && items.length > 0 ? (
-                <View className="items-center gap-3 py-4">
-                  <Typography tone="danger" variant="caption" className="text-center">
-                    {error}
-                  </Typography>
-                  <Pressable accessibilityRole="button" onPress={retry}>
-                    <Typography weight="semibold" tone="accent">
-                      Reintentar
-                    </Typography>
-                  </Pressable>
-                </View>
-              ) : undefined
-            }
-          />
+  const empty = isLoading ? (
+    <View className="mt-4 gap-2.5">
+      <Skeleton className="h-32 w-full rounded-2xl" />
+      <Skeleton className="h-32 w-full rounded-2xl" />
+      <Skeleton className="h-32 w-full rounded-2xl" />
+    </View>
+  ) : error ? (
+    <GlassSurface className="mt-4 gap-4 rounded-2xl px-6 py-10">
+      <Typography tone="danger" className="text-center">
+        {error}
+      </Typography>
+      <VIPButton title="Reintentar" onPress={retry} />
+    </GlassSurface>
+  ) : (
+    <EmptyState filter={filter} />
+  );
+
+  return (
+    <View className="flex-1 bg-obsidian">
+      {/* Franja con la altura de la barra de estado: al desplazar, nada pasa por debajo. */}
+      <View className="bg-obsidian" style={{ height: insets.top }} />
+      <SectionList
+        sections={isLoading || (error && items.length === 0) ? [] : sections}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <TripHistoryCard item={item} now={now} onPress={() => goToTrip(item)} />}
+        renderSectionHeader={({ section }) => (
+          <Typography variant="caption" weight="semibold" tone="secondary" className="bg-obsidian pb-2.5 pt-4 uppercase tracking-wider">
+            {section.title}
+          </Typography>
         )}
-      </View>
+        stickySectionHeadersEnabled={false}
+        ItemSeparatorComponent={() => <View className="h-2.5" />}
+        ListHeaderComponent={header}
+        contentContainerClassName="px-5"
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={isRefreshing} onRefresh={refresh} tintColor={colors.gold} colors={[colors.gold]} />
+        }
+        onEndReachedThreshold={0.4}
+        onEndReached={loadMore}
+        ListEmptyComponent={empty}
+        ListFooterComponent={
+          isLoadingMore ? (
+            <View className="items-center py-4">
+              <ActivityIndicator color={colors.gold} />
+            </View>
+          ) : error && items.length > 0 ? (
+            <View className="items-center gap-3 py-4">
+              <Typography tone="danger" variant="caption" className="text-center">
+                {error}
+              </Typography>
+              <Pressable accessibilityRole="button" onPress={retry}>
+                <Typography weight="semibold" tone="accent">
+                  Reintentar
+                </Typography>
+              </Pressable>
+            </View>
+          ) : undefined
+        }
+      />
     </View>
   );
 }
