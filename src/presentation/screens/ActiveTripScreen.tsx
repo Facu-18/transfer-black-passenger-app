@@ -334,6 +334,8 @@ export function ActiveTripScreen() {
               etaMinutes={eta.minutes}
               unreadChatCount={unreadChatCount}
               onFocusDestination={focusDestination}
+              isCancelling={isCancelling}
+              onCancel={() => void requestCancel('onBoard')}
             />
           ) : (
             <TripStatusPanel
@@ -343,6 +345,8 @@ export function ActiveTripScreen() {
               reasonCode={trip?.cancellationReasonCode ?? null}
               paymentMethod={trip?.paymentMethod ?? null}
               paymentStatus={trip?.paymentStatus ?? null}
+              earlySettlement={trip?.earlySettlement ?? null}
+              refund={trip?.refund ?? null}
               {...(isFinished ? { onGoHome: goHome } : {})}
               {...(noDriverFound ? { onRetry: retrySearch } : {})}
               {...(paymentPending ? { onCancelPending: () => void requestCancel('payment'), isCancelling } : {})}

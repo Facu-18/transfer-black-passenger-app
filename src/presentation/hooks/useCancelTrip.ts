@@ -25,13 +25,20 @@ export function useCancelTrip(tripId: string | null, { onRefresh }: UseCancelTri
   const [isCancelling, setIsCancelling] = useState(false);
   const resetTrip = useTripStore((state) => state.resetTrip);
 
-  const cancel = async () => {
+  const cancel = async (stage: CancelStage) => {
     if (!tripId || isCancelling) return;
 
     setIsCancelling(true);
 
     try {
       const result = await cancelTripAction(tripId);
+
+      // A bordo se queda en el viaje: la pantalla de estado muestra lo recorrido y lo cobrado.
+      if (stage === 'onBoard') {
+        onRefresh();
+        return;
+      }
+
       resetTrip();
 
       const refundMessage = buildCancelledRefundMessage(result);
@@ -98,12 +105,17 @@ export function useCancelTrip(tripId: string | null, { onRefresh }: UseCancelTri
       return;
     }
 
+    const onBoard = stage === 'onBoard';
     appAlert(
       CANCEL_CONFIRMATION_TITLE[stage],
       buildCancelConfirmationMessage(stage, preview),
       [
-        { text: 'Seguir esperando', style: 'cancel' },
-        { text: preview ? 'Cancelar' : 'Cancelar igual', style: 'destructive', onPress: () => void cancel() },
+        { text: onBoard ? 'Seguir viaje' : 'Seguir esperando', style: 'cancel' },
+        {
+          text: onBoard ? 'Finalizar viaje' : preview ? 'Cancelar' : 'Cancelar igual',
+          style: 'destructive',
+          onPress: () => void cancel(stage),
+        },
       ],
     );
   };

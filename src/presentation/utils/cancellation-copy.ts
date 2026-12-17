@@ -1,7 +1,13 @@
 // Textos de la politica de cancelacion: motivo mostrado en el detalle, y los
 // mensajes de la confirmacion antes de cancelar y del aviso despues de hacerlo.
 
-import type { CancellationPreview, CancellationResult, FareBreakdownItem, RefundMode } from '@/infrastructure/interfaces/trips';
+import type {
+  CancellationPreview,
+  CancellationResult,
+  CancellationSettlementMode,
+  FareBreakdownItem,
+  RefundMode,
+} from '@/infrastructure/interfaces/trips';
 
 const clockFormatter = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
 
@@ -29,7 +35,7 @@ function refundLine(refundMode: RefundMode, formattedRefund: string, autoRefundW
 }
 
 /** En que punto del viaje se cancela: cambia lo que se le avisa al pasajero. */
-export type CancelStage = 'payment' | 'searching' | 'driver' | 'arrived' | 'reserved';
+export type CancelStage = 'payment' | 'searching' | 'driver' | 'arrived' | 'reserved' | 'onBoard';
 
 export const CANCEL_CONFIRMATION_TITLE: Record<CancelStage, string> = {
   payment: '¿Cancelar el pedido?',
@@ -37,6 +43,7 @@ export const CANCEL_CONFIRMATION_TITLE: Record<CancelStage, string> = {
   driver: '¿Cancelar el viaje?',
   arrived: '¿Cancelar con el chofer esperándote?',
   reserved: '¿Cancelar la reserva?',
+  onBoard: '¿Finalizar el viaje acá?',
 };
 
 const CANCEL_CONFIRMATION_BASE: Record<CancelStage, string> = {
@@ -47,6 +54,8 @@ const CANCEL_CONFIRMATION_BASE: Record<CancelStage, string> = {
   // Con el chofer en el punto de retiro, cancelar tiene penalidad (`driver_arrived_penalty`).
   arrived: 'Tu chofer ya llegó y te está esperando. Cancelar ahora tiene un cargo.',
   reserved: 'Vas a cancelar este viaje reservado.',
+  // A bordo no hay penalidad: se cobra el tramo recorrido, proporcional a lo cotizado.
+  onBoard: 'El chofer te deja donde estás y se cobra solo el tramo recorrido hasta ahora.',
 };
 
 /** Primeros minutos desde que llego el chofer (`free_arrival_grace`): todavia es gratis. */
@@ -61,6 +70,7 @@ const NO_PREVIEW_WARNING: Partial<Record<CancelStage, string>> = {
   driver: 'No pudimos consultar si cancelar tiene un cargo en este momento.',
   arrived: 'No pudimos consultar el cargo exacto: como tu chofer ya llegó, puede aplicarse una penalidad.',
   reserved: 'No pudimos consultar si cancelar tiene un cargo.',
+  onBoard: 'No pudimos consultar el importe exacto del tramo.',
 };
 
 /** Como se cobra la penalidad, segun el medio de pago (el reembolso va aparte). */
@@ -75,6 +85,62 @@ function chargeLines(debt: FareBreakdownItem, companyCharge: FareBreakdownItem):
   return lines;
 }
 
+const kmFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
+
+/** "4,2 km en 12 min"; `null` si el backend no midio ninguno de los dos. */
+function travelledText(distanceKm: number | null, durationMinutes: number | null): string | null {
+  const parts = [
+    distanceKm !== null ? `${kmFormatter.format(distanceKm)} km` : null,
+    durationMinutes !== null ? `${durationMinutes} min` : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(' en ') : null;
+}
+
+/**
+ * Que pasa con la plata segun el medio de pago (`settlement_mode`) en un
+ * viaje cortado en curso. `null` si no hay nada que mover (`none`).
+ */
+export function describeEarlySettlement(
+  settlementMode: CancellationSettlementMode,
+  amounts: { refund: FareBreakdownItem; debt: FareBreakdownItem; companyCharge: FareBreakdownItem; refundMode: RefundMode },
+): string | null {
+  switch (settlementMode) {
+    case 'mercado_pago_partial_refund':
+    case 'mercado_pago_full_refund':
+      return amounts.refundMode === 'claim'
+        ? `La diferencia de ${amounts.refund.formattedAmount} se devuelve por reclamo con la agencia.`
+        : `Te devolvemos la diferencia, ${amounts.refund.formattedAmount}, automáticamente a Mercado Pago.`;
+    case 'cash_passenger_debt':
+      return `Como pagás en efectivo, ${amounts.debt.formattedAmount} quedan como saldo pendiente y se suman automáticamente a tu próximo viaje.`;
+    case 'corporate_charge':
+      return `Se imputan ${amounts.companyCharge.formattedAmount} a la cuenta corporativa de tu empresa.`;
+    default:
+      return null;
+  }
+}
+
+/**
+ * Confirmacion a bordo: lo recorrido, el importe proporcional exacto y como se
+ * liquida segun el medio de pago. Todo sale de la vista previa del backend.
+ */
+function buildOnBoardConfirmationMessage(preview: CancellationPreview): string {
+  const lines = [CANCEL_CONFIRMATION_BASE.onBoard];
+  const travelled = travelledText(preview.actualDistanceKm, preview.actualDurationMinutes);
+  if (travelled) {
+    lines.push(`Recorriste ${travelled}.`);
+  }
+  lines.push(
+    preview.quotedFare
+      ? `Se cobra ${preview.penalty.formattedAmount} de los ${preview.quotedFare.formattedAmount} cotizados.`
+      : `Se cobra ${preview.penalty.formattedAmount}.`,
+  );
+  const settlement = describeEarlySettlement(preview.settlementMode, preview);
+  if (settlement) {
+    lines.push(settlement);
+  }
+  return lines.join(' ');
+}
+
 /**
  * Mensaje de la confirmacion antes de cancelar: el texto de siempre segun la
  * etapa del viaje, mas la penalidad (si aplica) y que pasa con el reembolso.
@@ -85,6 +151,10 @@ export function buildCancelConfirmationMessage(stage: CancelStage, preview: Canc
   if (!preview) {
     const warning = NO_PREVIEW_WARNING[stage];
     return warning ? `${CANCEL_CONFIRMATION_BASE[stage]} ${warning}` : CANCEL_CONFIRMATION_BASE[stage];
+  }
+
+  if (stage === 'onBoard') {
+    return buildOnBoardConfirmationMessage(preview);
   }
 
   // El backend sabe mejor que la pantalla si el chofer ya llego y si sigue la gracia.

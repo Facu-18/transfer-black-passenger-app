@@ -20,6 +20,10 @@ export const CancellationMapper = {
       refundKind: response.refund_kind,
       refundMode: response.refund_mode,
       autoRefundWindowEndsAt: response.auto_refund_window_ends_at ? new Date(response.auto_refund_window_ends_at) : null,
+      settlementMode: response.settlement_mode ?? 'none',
+      quotedFare: response.estimated_fare ? toMoneyItem(response.estimated_fare, response.currency) : null,
+      actualDistanceKm: typeof response.actual_distance_m === 'number' ? response.actual_distance_m / 1000 : null,
+      actualDurationMinutes: typeof response.actual_duration_s === 'number' ? Math.round(response.actual_duration_s / 60) : null,
     };
   },
 

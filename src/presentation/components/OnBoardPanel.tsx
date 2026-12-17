@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { MapPin, MessageCircle, Navigation, type LucideIcon } from 'lucide-react-native';
-import { Pressable, View } from 'react-native';
+import { CircleStop, MapPin, MessageCircle, Navigation, type LucideIcon } from 'lucide-react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import type { Trip } from '@/infrastructure/interfaces/trips';
 import { colors } from '@/presentation/theme/colors';
@@ -17,6 +17,9 @@ interface OnBoardPanelProps {
   unreadChatCount?: number;
   /** Centra el mapa en el destino del viaje. */
   onFocusDestination: () => void;
+  /** Finaliza el viaje antes de llegar: pide la vista previa y confirma. */
+  onCancel: () => void;
+  isCancelling: boolean;
 }
 
 const timeFormatter = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -57,7 +60,14 @@ function QuickAction({
 }
 
 /** Panel "a bordo": cuanto falta para llegar, a donde, y con quien. */
-export function OnBoardPanel({ trip, etaMinutes, unreadChatCount = 0, onFocusDestination }: OnBoardPanelProps) {
+export function OnBoardPanel({
+  trip,
+  etaMinutes,
+  unreadChatCount = 0,
+  onFocusDestination,
+  onCancel,
+  isCancelling,
+}: OnBoardPanelProps) {
   const { driver, vehicle } = trip;
   const arrivalTime = etaMinutes !== null ? timeFormatter.format(new Date(Date.now() + etaMinutes * 60_000)) : null;
 
@@ -98,6 +108,25 @@ export function OnBoardPanel({ trip, etaMinutes, unreadChatCount = 0, onFocusDes
           onPress={() => router.push({ pathname: '/chat/[tripId]', params: { tripId: trip.id } })}
         />
         <QuickAction icon={Navigation} label="Destino" onPress={onFocusDestination} />
+      </View>
+
+      {/* Accion destructiva aparte, como texto y bajo un divisor: no se toca sin querer junto a los accesos rapidos. */}
+      <View className="items-center gap-3">
+        <View className="h-px w-full bg-charcoal" />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Finalizar o cancelar el viaje antes de llegar"
+          accessibilityState={{ disabled: isCancelling, busy: isCancelling }}
+          disabled={isCancelling}
+          hitSlop={8}
+          onPress={onCancel}
+          className="min-h-11 flex-row items-center justify-center gap-2 px-4 active:opacity-70"
+        >
+          {isCancelling ? <ActivityIndicator size="small" color={colors.danger} /> : <CircleStop size={16} color={colors.danger} />}
+          <Typography weight="semibold" tone="danger">
+            {isCancelling ? 'Un momento…' : 'Finalizar / Cancelar viaje'}
+          </Typography>
+        </Pressable>
       </View>
     </View>
   );
