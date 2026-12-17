@@ -14,5 +14,6 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   failed: 'Rechazado',
   cancelled: 'Cancelado',
   refunded: 'Reembolsado',
+  partially_refunded: 'Reembolso parcial',
   charged_back: 'Contracargo',
 };

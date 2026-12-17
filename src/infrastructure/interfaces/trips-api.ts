@@ -171,6 +171,12 @@ export interface TripDetailResponse extends TripResponse {
   /** Motivo en snake_case, por ejemplo `passenger_cancelled`. */
   cancellation_reason_code?: string | null;
   estimated_distance_meters?: number;
+  /** Km y segundos reales recorridos (odometro desde el PIN); `null` sin medicion. */
+  actual_distance_m?: number | null;
+  actual_duration_s?: number | null;
+  /** El viaje se corto en curso (`in_progress` -> `cancelled`): `final_fare` es lo cobrado por el tramo. */
+  ended_early?: boolean;
+  cancelled_by_role?: CancelledByRoleResponse | null;
   payment_status?: PaymentStatusResponse | null;
   rating?: { rating: number; created_at: string } | null;
   /** Invitado que viaja; `null` si el titular viaja. Ausente en un backend que todavia no lo manda. */
@@ -190,7 +196,25 @@ export interface TripDetailResponse extends TripResponse {
   refund?: { status: PaymentRefundStatusResponse; amount: string } | null;
 }
 
-export type PaymentStatusResponse = 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded' | 'charged_back';
+export type PaymentStatusResponse =
+  | 'pending'
+  | 'paid'
+  | 'failed'
+  | 'cancelled'
+  | 'refunded'
+  | 'partially_refunded'
+  | 'charged_back';
+
+/** Quien cancelo el viaje; `null` si no se cancelo. */
+export type CancelledByRoleResponse = 'passenger' | 'driver' | 'admin' | 'system';
+
+/** Como se liquida una cancelacion segun el medio de pago. */
+export type CancellationSettlementModeResponse =
+  | 'mercado_pago_partial_refund'
+  | 'mercado_pago_full_refund'
+  | 'cash_passenger_debt'
+  | 'corporate_charge'
+  | 'none';
 
 /** `GET /rides/{tripId}`: nombre y codigo de la categoria elegida al confirmar. */
 export interface TripServiceTypeResponse {
@@ -284,6 +308,12 @@ export interface CancellationPreviewResponse {
   refund_mode: RefundModeResponse;
   /** Fin de la ventana de reembolso automatico; `null` sin pago acreditado todavia. */
   auto_refund_window_ends_at: string | null;
+  /** Solo en un backend con cobro proporcional; ausentes en uno anterior. */
+  settlement_mode?: CancellationSettlementModeResponse;
+  /** En curso: km y segundos recorridos hasta ahora. */
+  actual_distance_m?: number | null;
+  actual_duration_s?: number | null;
+  estimated_fare?: string | null;
 }
 
 /** Estado del reintegro hacia Mercado Pago; `claim_required` queda a cargo de un admin. */

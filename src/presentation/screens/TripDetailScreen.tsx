@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { Image, Pressable, ScrollView, View } from 'react-native';
 
 import { FINISHED_TRIP_STATUSES, type RefundClaimStatus, type TripStatus } from '@/infrastructure/interfaces/trips';
+import { EarlySettlementCard } from '@/presentation/components/EarlySettlementCard';
 import { PlatePill } from '@/presentation/components/PlatePill';
 import { RatingStars } from '@/presentation/components/RatingStars';
 import { SecondaryButton } from '@/presentation/components/SecondaryButton';
@@ -325,6 +326,12 @@ export function TripDetailScreen() {
               </Section>
             ) : null}
 
+            {trip.earlySettlement ? (
+              <Section title="Viaje finalizado antes de llegar">
+                <EarlySettlementCard settlement={trip.earlySettlement} trip={trip} />
+              </Section>
+            ) : null}
+
             {trip.status === 'cancelled' ? (
               <Section title="Cancelación">
                 {trip.cancelledAt ? (
@@ -374,8 +381,8 @@ export function TripDetailScreen() {
               />
             ) : null}
 
-            {/* Solo hay comprobante de un viaje cobrado: uno cancelado o en curso no tiene. */}
-            {trip.status === 'completed' ? (
+            {/* Solo hay comprobante de un viaje cobrado: completado, o cortado en curso con un tramo cobrado. */}
+            {trip.status === 'completed' || (trip.earlySettlement && trip.earlySettlement.charged.amount > 0) ? (
               <View className="gap-2">
                 <SecondaryButton
                   title={isDownloading ? 'Generando comprobante…' : 'Descargar comprobante en PDF'}

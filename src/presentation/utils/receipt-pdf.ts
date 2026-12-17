@@ -3,6 +3,7 @@
 
 import type { Trip } from '@/infrastructure/interfaces/trips';
 import { colors } from '@/presentation/theme/colors';
+import { describeTravelled, endedByShortLabel } from '@/presentation/utils/early-settlement-copy';
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from '@/presentation/utils/payment-labels';
 
 const dateTimeFormatter = new Intl.DateTimeFormat('es-AR', {
@@ -34,6 +35,11 @@ function row(label: string, value: string | null): string {
 }
 
 function tripFacts(trip: Trip): string | null {
+  // Cortado en curso: lo recorrido de verdad, no la ruta cotizada.
+  if (trip.earlySettlement) {
+    return describeTravelled(trip.earlySettlement.distanceKm, trip.earlySettlement.durationMinutes);
+  }
+
   const facts: string[] = [];
 
   if (trip.startedAt && trip.finishedAt) {
@@ -177,7 +183,16 @@ export function buildReceiptHtml(trip: Trip): string {
           ${row('Recorrido', tripFacts(trip))}
         </table>
 
-        ${fareBreakdownRows(trip)}
+        ${
+          trip.earlySettlement
+            ? `<table class="section">
+                <tr><th colspan="2">Viaje finalizado antes de llegar</th></tr>
+                ${row('Finalizado por', endedByShortLabel(trip.earlySettlement.endedBy))}
+                ${row('Total cotizado', trip.earlySettlement.quoted?.formattedAmount ?? null)}
+                ${row('Total cobrado', trip.earlySettlement.charged.formattedAmount)}
+              </table>`
+            : fareBreakdownRows(trip)
+        }
 
         <table class="section">
           <tr><th colspan="2">Pago</th></tr>

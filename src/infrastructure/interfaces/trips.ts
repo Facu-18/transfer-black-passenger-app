@@ -166,6 +166,8 @@ export interface Trip {
   cancellationReasonCode: string | null;
   /** Distancia de la ruta cotizada, en km. */
   distanceKm: number | null;
+  /** Solo en un viaje cancelado en curso (`ended_early`); `null` en cualquier otro caso. */
+  earlySettlement: TripEarlySettlement | null;
   paymentStatus: PaymentStatus | null;
   /** Reintegro en curso hacia Mercado Pago; `null` sin ninguno (ver `TripRefund`). */
   refund: TripRefund | null;
@@ -265,7 +267,37 @@ export interface TripHistoryPage {
   total: number;
 }
 
-export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded' | 'charged_back';
+export type PaymentStatus =
+  | 'pending'
+  | 'paid'
+  | 'failed'
+  | 'cancelled'
+  | 'refunded'
+  | 'partially_refunded'
+  | 'charged_back';
+
+export type CancelledByRole = 'passenger' | 'driver' | 'admin' | 'system';
+
+export type CancellationSettlementMode =
+  | 'mercado_pago_partial_refund'
+  | 'mercado_pago_full_refund'
+  | 'cash_passenger_debt'
+  | 'corporate_charge'
+  | 'none';
+
+/** Viaje cortado en curso: lo recorrido y lo cobrado por ese tramo. */
+export interface TripEarlySettlement {
+  /** Quien lo finalizo; `null` si el backend no lo informa. */
+  endedBy: CancelledByRole | null;
+  /** Km recorridos; `null` sin medicion del odometro. */
+  distanceKm: number | null;
+  /** Minutos recorridos; `null` sin dato. */
+  durationMinutes: number | null;
+  /** Total cotizado al pedir el viaje. */
+  quoted: FareBreakdownItem | null;
+  /** Lo cobrado por el tramo (`final_fare`). */
+  charged: FareBreakdownItem;
+}
 
 /** Como se reintegra `refund`, cuando corresponde: `automatic` (un worker llama a Mercado Pago),
  *  `claim` (reclamo: lo resuelve un admin a mano) o `none` (no hay nada que reintegrar). */
@@ -295,6 +327,13 @@ export interface CancellationPreview {
   refundMode: RefundMode;
   /** Fin de la ventana de reembolso automatico; `null` sin pago acreditado todavia. */
   autoRefundWindowEndsAt: Date | null;
+  /** Como se liquida segun el medio de pago; `none` con un backend anterior. */
+  settlementMode: CancellationSettlementMode;
+  /** Total cotizado al pedir el viaje; `null` si el backend no lo manda. */
+  quotedFare: FareBreakdownItem | null;
+  /** En curso: km y minutos recorridos hasta ahora; `null` sin dato. */
+  actualDistanceKm: number | null;
+  actualDurationMinutes: number | null;
 }
 
 /** Como quedo la cancelacion recien hecha (respuesta de `POST /rides/{tripId}/cancel`). */
