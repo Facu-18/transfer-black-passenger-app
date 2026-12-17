@@ -294,7 +294,6 @@ export function PricingScreen() {
                   option={option}
                   selected={option.code === selectedFare?.code}
                   stopsCount={stops.length}
-                  compare={quote.options.length > 1}
                   onPress={() => selectFare(option.code)}
                 />
               ))}
