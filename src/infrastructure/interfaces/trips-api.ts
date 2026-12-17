@@ -23,7 +23,10 @@ export interface RideQuoteResponse {
   quotes: Array<{
     /** Es el `fare_quote_id` de la confirmacion. */
     id: string;
-    service_type: { code: string; name: string };
+    /** `route_preference`: `fastest` (Prioridad) o `shortest` (Estandar). Opcional: un backend anterior no lo manda. */
+    service_type: { code: string; name: string; route_preference?: 'fastest' | 'shortest' };
+    /** Ruta con la que se cotizo esta tarifa. Opcional: un backend anterior solo manda el `route` raiz. */
+    route?: { distance_km: number; duration_minutes: number; polyline: string };
     /** `red_zone_surcharge_amount` solo viene si la Zona Roja suma recargo; ya esta incluido en `total_amount`. */
     pricing: { total_amount: string; red_zone_surcharge_amount?: string };
     currency: string;

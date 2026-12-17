@@ -1,3 +1,4 @@
+import { Clock, Route } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import type { FareOption } from '@/infrastructure/interfaces/trips';
@@ -11,8 +12,6 @@ import { VisualGradient } from './VisualGradient';
 interface QuoteFareCardProps {
   option: FareOption;
   selected: boolean;
-  distanceKm: number;
-  durationMinutes: number;
   stopsCount: number;
   onPress: () => void;
 }
@@ -20,55 +19,51 @@ interface QuoteFareCardProps {
 const kmFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 });
 
 /**
- * Tarifa de una categoria (Figma, 09 · "Tarifa · Prioridad"): la elegida en
- * metal dorado, el resto apagadas. El backend no manda el auto de la
- * categoria ni cuanto tarda el chofer: se muestra el recorrido cotizado.
+ * Tarifa de una categoria (Figma, 09 · "Tarifa · Estándar" / "Tarifa ·
+ * Prioridad"): la elegida en metal dorado y la otra en metal plateado; el
+ * color es lo que marca la seleccion. Las dos usan el mismo auto: lo que
+ * cambia es el recorrido, por eso cada una muestra en cuanto llega (bajo el
+ * nombre) y los km de su propia ruta (bajo el precio). El backend no manda el
+ * auto de la categoria ni cuanto tarda el chofer en llegar.
  */
-export function QuoteFareCard({ option, selected, distanceKm, durationMinutes, stopsCount, onPress }: QuoteFareCardProps) {
-  const tone = selected ? 'inverse' : 'primary';
-  const detail = [
-    `${kmFormatter.format(distanceKm)} km`,
-    stopsCount > 0 ? `${stopsCount} ${stopsCount === 1 ? 'parada' : 'paradas'}` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+export function QuoteFareCard({ option, selected, stopsCount, onPress }: QuoteFareCardProps) {
+  const arrival = `Llegás en ${option.route.durationMinutes} min`;
+  const distance = `${kmFormatter.format(option.route.distanceKm)} km`;
+  const stops = stopsCount > 0 ? `${stopsCount} ${stopsCount === 1 ? 'parada' : 'paradas'}` : null;
 
   return (
     <MotionPressable
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
-      accessibilityLabel={`${option.name}, ${option.formattedTotal}, tarifa fija`}
+      accessibilityLabel={`${option.name}, ${option.formattedTotal}, ${arrival}, ${distance} de recorrido, tarifa fija`}
       onPress={onPress}
-      className={`gap-2.5 overflow-hidden rounded-[18px] px-[18px] pb-3 pt-4 active:opacity-90 ${
-        selected ? '' : 'border border-charcoal'
-      }`}
+      className="min-h-[74px] flex-row items-center justify-between gap-3 overflow-hidden rounded-[17px] px-4 py-3.5 active:opacity-90"
       style={selected ? { elevation: 4, shadowColor: colors.gold, shadowOpacity: 0.28, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } } : undefined}
     >
-      <VisualGradient tone={selected ? 'electrum' : 'surface'} />
+      <VisualGradient tone={selected ? 'electrum' : 'rhodium'} />
 
-      <View className="gap-1.5">
-        <View className="flex-row items-center justify-between gap-3">
-          <Typography variant="h2" tone={tone} numberOfLines={1} className="shrink">
-            {option.name}
-          </Typography>
-          <Typography variant="h2" tone={tone}>
-            {option.formattedTotal}
+      <View className="shrink gap-1">
+        <Typography variant="h3" tone="inverse" numberOfLines={1}>
+          {option.name}
+        </Typography>
+        <View className="flex-row items-center gap-1.5">
+          <Clock size={14} strokeWidth={2.25} color={colors.obsidian} />
+          <Typography variant="body" weight="semibold" tone="inverse">
+            {arrival}
           </Typography>
         </View>
-        <Typography variant="caption" tone={selected ? 'inverse' : 'secondary'}>
-          {detail}
-        </Typography>
       </View>
 
-      <View className={`h-px ${selected ? 'bg-obsidian/20' : 'bg-charcoal'}`} />
-
-      <View className="flex-row items-center justify-between">
-        <Typography variant="caption" weight="semibold" tone={selected ? 'inverse' : 'secondary'}>
-          Tarifa fija
+      <View className="items-end gap-1">
+        <Typography variant="h2" tone="inverse">
+          {option.formattedTotal}
         </Typography>
-        <Typography variant="caption" weight="semibold" tone={selected ? 'inverse' : 'secondary'}>
-          Viaje de ~{durationMinutes} min
-        </Typography>
+        <View className="flex-row items-center gap-1.5">
+          <Route size={14} strokeWidth={2.25} color={colors.obsidian} />
+          <Typography variant="body" weight="semibold" tone="inverse" numberOfLines={1}>
+            {[distance, stops].filter(Boolean).join(' · ')}
+          </Typography>
+        </View>
       </View>
     </MotionPressable>
   );
