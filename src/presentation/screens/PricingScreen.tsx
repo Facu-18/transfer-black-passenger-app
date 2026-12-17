@@ -151,7 +151,9 @@ export function PricingScreen() {
     return <Redirect href="/search" />;
   }
 
-  const confirmLabel = selectedFare ? `Confirmar viaje · ${selectedFare.formattedTotal}` : 'Confirmar viaje';
+  const confirmLabel = selectedFare ? `Confirmar ${selectedFare.name} · ${selectedFare.formattedTotal}` : 'Confirmar viaje';
+  // El mapa y el resumen muestran la ruta de la tarifa elegida: Estandar va por otra que Prioridad.
+  const selectedRoute = selectedFare?.route ?? quote?.route ?? null;
   const changeRoute = () => (router.canGoBack() ? router.back() : router.replace('/search'));
 
   // Zona Roja: con `blocked` no se puede pedir hasta cambiar el punto; con una
@@ -183,7 +185,7 @@ export function PricingScreen() {
         origin={origin.coordinates}
         destination={destination.coordinates}
         stops={stops.map((stop) => stop.coordinates)}
-        points={quote?.route.points ?? []}
+        points={selectedRoute?.points ?? []}
         bottomInset={panelHeight}
       />
 
@@ -208,11 +210,11 @@ export function PricingScreen() {
           <Typography variant="caption" weight="semibold" numberOfLines={1} className="shrink">
             {destination.name}
           </Typography>
-          {stops.length > 0 || quote ? (
+          {stops.length > 0 || selectedRoute ? (
             <Typography variant="caption" tone="secondary">
               {[
                 stops.length > 0 ? `${stops.length} ${stops.length === 1 ? 'parada' : 'paradas'}` : null,
-                quote ? `${quote.route.durationMinutes} min` : null,
+                selectedRoute ? `${selectedRoute.durationMinutes} min` : null,
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -277,16 +279,19 @@ export function PricingScreen() {
             ) : null}
 
             <View className={`gap-2.5 ${isStale ? 'opacity-50' : ''}`} pointerEvents={isStale ? 'none' : 'auto'}>
-              <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">
-                Servicio
-              </Typography>
+              <View className="flex-row items-center justify-between">
+                <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">
+                  Elegí tu servicio
+                </Typography>
+                <Typography variant="caption" tone="secondary">
+                  Tarifa fija
+                </Typography>
+              </View>
               {quote.options.map((option) => (
                 <QuoteFareCard
                   key={option.id}
                   option={option}
                   selected={option.code === selectedFare?.code}
-                  distanceKm={quote.route.distanceKm}
-                  durationMinutes={quote.route.durationMinutes}
                   stopsCount={stops.length}
                   onPress={() => selectFare(option.code)}
                 />

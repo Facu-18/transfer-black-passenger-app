@@ -16,6 +16,9 @@ const colors = {
   // el boton principal); la ruta del mapa usa los mismos tres tonos.
   goldLight: '#F0D893',
   goldDeep: '#BC9A45',
+  // Metal plateado (rhodium): tarjeta de una tarifa sin elegir.
+  rhodiumLight: '#F6F7FA',
+  rhodiumDeep: '#C9CCD8',
   platinum: '#F1F2F6',
   ash: '#9CA1B5',
   charcoal: '#2E2B38',

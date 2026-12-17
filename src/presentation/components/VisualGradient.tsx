@@ -8,6 +8,7 @@ const GRADIENTS = {
   surface: ['#27242F', '#1A1820'],
   sheet: ['#1E1B25', '#16141C'],
   electrum: [colors.goldLight, colors.gold, colors.goldDeep],
+  rhodium: [colors.rhodiumLight, colors.rhodiumDeep],
   benefit: ['#2A2418', '#16141C', '#16141C'],
   tab: ['#2E2936', '#1E1B25'],
 } as const;
