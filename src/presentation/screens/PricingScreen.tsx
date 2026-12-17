@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   Pencil,
   Plus,
+  ShieldCheck,
   UserPlus,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -293,9 +294,18 @@ export function PricingScreen() {
                   option={option}
                   selected={option.code === selectedFare?.code}
                   stopsCount={stops.length}
+                  compare={quote.options.length > 1}
                   onPress={() => selectFare(option.code)}
                 />
               ))}
+              {quote.options.length > 1 ? (
+                <View className="flex-row items-center justify-center gap-1.5 pt-0.5">
+                  <ShieldCheck size={14} color={colors.ash} />
+                  <Typography variant="caption" tone="secondary" className="shrink text-center">
+                    Mismo vehículo y misma calidad: solo cambia el recorrido.
+                  </Typography>
+                </View>
+              ) : null}
             </View>
 
             {redZone ? (
