@@ -1,6 +1,8 @@
 import { X } from 'lucide-react-native';
 import { View } from 'react-native';
 
+import { REASSIGNING_DRIVER_DESCRIPTION, REASSIGNING_DRIVER_TITLE } from '@/presentation/utils/driver-availability';
+
 import { SecondaryButton } from './SecondaryButton';
 import { TripRouteCard } from './TripRouteCard';
 import { Typography } from './Typography';
@@ -13,10 +15,20 @@ interface TripSearchingPanelProps {
   fare: string | null;
   isCancelling: boolean;
   onCancel: () => void;
+  /** El chofer reservado no tomo el viaje y se busca otro: copia neutra, sin el motivo. */
+  reassigning?: boolean;
 }
 
 /** Panel del radar: la busqueda en curso y la salida para cancelarla. */
-export function TripSearchingPanel({ origin, destination, stops, fare, isCancelling, onCancel }: TripSearchingPanelProps) {
+export function TripSearchingPanel({
+  origin,
+  destination,
+  stops,
+  fare,
+  isCancelling,
+  onCancel,
+  reassigning = false,
+}: TripSearchingPanelProps) {
   return (
     <View className="gap-5">
       <View className="items-center gap-2">
@@ -27,10 +39,12 @@ export function TripSearchingPanel({ origin, destination, stops, fare, isCancell
           </Typography>
         </View>
         <Typography variant="h2" className="text-center">
-          Contactando choferes VIP…
+          {reassigning ? REASSIGNING_DRIVER_TITLE : 'Contactando choferes VIP…'}
         </Typography>
         <Typography tone="secondary" className="text-center leading-5">
-          Le avisamos a los choferes más cercanos. Te confirmamos apenas uno acepte.
+          {reassigning
+            ? REASSIGNING_DRIVER_DESCRIPTION
+            : 'Le avisamos a los choferes más cercanos. Te confirmamos apenas uno acepte.'}
         </Typography>
       </View>
 
