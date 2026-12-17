@@ -7,6 +7,7 @@ import { colors } from '@/presentation/theme/colors';
 import { EarlySettlementCard } from './EarlySettlementCard';
 import { Typography } from './Typography';
 import { GlassSurface } from './GlassSurface';
+import { SecondaryButton } from './SecondaryButton';
 import { VIPButton } from './VIPButton';
 
 interface StatusCopy {
@@ -18,20 +19,28 @@ interface StatusCopy {
 }
 
 /** El sistema cancelo porque nadie busco mas de `TRIP_SEARCH_TIMEOUT_MINUTES`: estado propio, con reintento. */
-function describeNoDriverFound(paidByMp: boolean): StatusCopy {
+function describeNoDriverFound(paidByMp: boolean, paidInCash: boolean): StatusCopy {
   return {
     icon: CircleSlash,
     title: 'No encontramos un chofer disponible',
     description: paidByMp
       ? 'Te devolvemos el pago automáticamente. Podés volver a intentarlo cuando quieras.'
-      : 'Podés volver a intentarlo cuando quieras.',
+      : paidInCash
+        ? 'Con Mercado Pago tenés más choferes disponibles. Podés reintentar pagando así o volver a probar en efectivo.'
+        : 'Podés volver a intentarlo cuando quieras.',
     waiting: false,
   };
 }
 
-function describe(status: TripStatus | null, reasonCode: string | null, paidByMp: boolean, endedEarly: boolean): StatusCopy {
+function describe(
+  status: TripStatus | null,
+  reasonCode: string | null,
+  paidByMp: boolean,
+  endedEarly: boolean,
+  paymentMethod: string | null,
+): StatusCopy {
   if (status === 'cancelled' && reasonCode === 'no_driver_found') {
-    return describeNoDriverFound(paidByMp);
+    return describeNoDriverFound(paidByMp, paymentMethod === 'cash');
   }
 
   // Cortado en curso: se cobra solo el tramo; el detalle va en la tarjeta de liquidacion.
@@ -107,6 +116,8 @@ interface TripStatusPanelProps {
   onGoHome?: () => void;
   /** Sin chofer disponible: vuelve a cotizar el mismo origen/destino. Reemplaza a "Volver al inicio" como accion principal. */
   onRetry?: () => void;
+  /** Efectivo sin chofer: reintenta con Mercado Pago ya elegido. Pasa a ser la accion principal. */
+  onRetryWithMercadoPago?: () => void;
   /** Pago pendiente: reabre el checkout; no se ofrece si ya no tenemos la URL. */
   onResumePayment?: () => void;
   /** Pago pendiente: sin esto, el pasajero que cerro el checkout queda sin salida. */
@@ -127,6 +138,7 @@ export function TripStatusPanel({
   paymentStatus = null,
   onGoHome,
   onRetry,
+  onRetryWithMercadoPago,
   onResumePayment,
   onCancelPending,
   isCancelling = false,
@@ -134,7 +146,7 @@ export function TripStatusPanel({
   refund = null,
 }: TripStatusPanelProps) {
   const paidByMp = paymentMethod === 'account_money' && paymentStatus === 'paid';
-  const { icon: Icon, title, description, waiting } = describe(status, reasonCode, paidByMp, earlySettlement !== null);
+  const { icon: Icon, title, description, waiting } = describe(status, reasonCode, paidByMp, earlySettlement !== null, paymentMethod);
 
   return (
     <View className="gap-5">
@@ -197,7 +209,14 @@ export function TripStatusPanel({
 
       {onRetry ? (
         <View className="gap-3">
-          <VIPButton title="Volver a intentar" onPress={onRetry} />
+          {onRetryWithMercadoPago ? (
+            <>
+              <VIPButton title="Reintentar con Mercado Pago" onPress={onRetryWithMercadoPago} />
+              <SecondaryButton title="Volver a intentar en efectivo" onPress={onRetry} />
+            </>
+          ) : (
+            <VIPButton title="Volver a intentar" onPress={onRetry} />
+          )}
           {onGoHome ? (
             <Pressable accessibilityRole="button" hitSlop={8} onPress={onGoHome} className="items-center">
               <Typography tone="secondary" weight="medium">

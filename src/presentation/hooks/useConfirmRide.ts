@@ -14,6 +14,7 @@ import { handleExpiredSession } from '@/presentation/utils/expired-session';
 import { handleIncompleteProfile } from '@/presentation/utils/incomplete-profile';
 import { openCheckout } from '@/presentation/utils/open-checkout';
 import { appAlert } from '@/presentation/utils/app-alert';
+import { NO_CASH_DRIVERS_MESSAGE, NO_CASH_DRIVERS_TITLE, shouldSuggestMercadoPago } from '@/presentation/utils/driver-availability';
 import { DEFAULT_PAYMENT_OPTION, toPaymentMethod, toPaymentOption, type PaymentOption } from '@/presentation/utils/payment-options';
 
 interface UseConfirmRideOptions {
@@ -166,6 +167,15 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
         if (error.code === 'INVALID_TRIP_TRANSITION') {
           appAlert('Este viaje ya no se puede confirmar', 'Volvé a pedirlo desde el inicio.', [
             { text: 'Entendido', onPress: () => router.replace('/home') },
+          ]);
+          return;
+        }
+
+        // Sin choferes que acepten efectivo: un toque cambia a Mercado Pago y se vuelve a confirmar.
+        if (shouldSuggestMercadoPago(error.code, paymentMethod)) {
+          appAlert(NO_CASH_DRIVERS_TITLE, NO_CASH_DRIVERS_MESSAGE, [
+            { text: 'Ahora no', style: 'cancel' },
+            { text: 'Pagar con Mercado Pago', onPress: () => setPaymentOption('mercado_pago') },
           ]);
           return;
         }
