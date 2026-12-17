@@ -299,23 +299,11 @@ export function PricingScreen() {
                 />
               ))}
               {quote.options.length > 1 ? (
-                // Aviso destacado: las dos tarifas usan el mismo auto, solo cambia el recorrido.
-                <View
-                  accessibilityRole="text"
-                  className="flex-row items-center gap-3 overflow-hidden rounded-2xl border border-gold/40 px-4 py-3"
-                >
-                  <VisualGradient tone="benefit" />
-                  <View className="h-9 w-9 items-center justify-center rounded-full bg-gold/15">
-                    <ShieldCheck size={20} color={colors.gold} />
-                  </View>
-                  <View className="flex-1 gap-0.5">
-                    <Typography variant="body" weight="semibold" tone="accent">
-                      Mismo vehículo y misma calidad
-                    </Typography>
-                    <Typography variant="caption" tone="secondary">
-                      Solo cambia el recorrido: más rápido o más corto en km.
-                    </Typography>
-                  </View>
+                <View className="flex-row items-center justify-center gap-1.5 pt-0.5">
+                  <ShieldCheck size={14} color={colors.ash} />
+                  <Typography variant="caption" tone="secondary" className="shrink text-center">
+                    Mismo vehículo y misma calidad: solo cambia el recorrido.
+                  </Typography>
                 </View>
               ) : null}
             </View>
