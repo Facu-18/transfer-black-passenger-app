@@ -8,9 +8,13 @@ export type PaymentMethod = 'account_money' | 'cash' | 'corporate';
 export interface FareOption {
   /** `fare_quote_id` de la confirmacion. */
   id: string;
-  /** Codigo de la categoria en el backend (hoy solo `prioridad`; la lista la decide el backend). */
+  /** Codigo de la categoria en el backend (`prioridad`, `estandar`; la lista la decide el backend). */
   code: string;
   name: string;
+  /** `shortest`: ruta mas corta en km (Estandar). `fastest`: la mas rapida (Prioridad). */
+  routePreference: 'fastest' | 'shortest';
+  /** Km, minutos y trazado de esta tarifa: Estandar va por otra ruta que Prioridad. */
+  route: QuotedRoute;
   /** Importe exacto tal como lo mando el backend, para no perder centavos. */
   totalAmount: string;
   /** Mismo importe listo para mostrar, por ejemplo `$ 24.500`. */

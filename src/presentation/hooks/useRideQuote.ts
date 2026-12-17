@@ -8,6 +8,7 @@ import { DEFAULT_RATE_LIMIT_SECONDS, isRateLimitError, useRateLimitCooldown } fr
 import { useToast } from '@/presentation/hooks/useToast';
 import { useTripStore } from '@/presentation/store/useTripStore';
 import { getApiErrorMessage } from '@/presentation/utils/api-error-message';
+import { pickFareCode } from '@/presentation/utils/default-fare';
 import { handleExpiredSession } from '@/presentation/utils/expired-session';
 import { handleIncompleteProfile } from '@/presentation/utils/incomplete-profile';
 
@@ -95,11 +96,8 @@ export function useRideQuote() {
       quoteRef.current = result;
       setQuote(result);
       setQuoteRouteKey(requestRouteKey);
-      // La categoria elegida se conserva entre recotizaciones; si no, la primera.
-      setSelectedFareId((previous) => {
-        const stillThere = result.options.some((option) => option.code === previous);
-        return stillThere ? previous : (result.options[0]?.code ?? null);
-      });
+      // La categoria elegida se conserva entre recotizaciones; si no, Estandar.
+      setSelectedFareId((previous) => pickFareCode(result.options, previous));
     } catch (reason: unknown) {
       if (currentRequest !== requestId.current) return;
 
@@ -182,7 +180,7 @@ export function useRideQuote() {
 
   // Se identifica por `code` y no por `id`: al recotizar cambian los ids pero la categoria es la misma.
   const selectedFare: FareOption | null =
-    quote?.options.find((option) => option.code === selectedFareId) ?? quote?.options[0] ?? null;
+    quote?.options.find((option) => option.code === pickFareCode(quote.options, selectedFareId)) ?? null;
 
   return {
     quote,

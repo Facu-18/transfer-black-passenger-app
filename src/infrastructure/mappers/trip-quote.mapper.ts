@@ -5,6 +5,7 @@ import type {
   ConfirmedTrip,
   FareBreakdown,
   FareOption,
+  QuotedRoute,
   RideQuote,
   Trip,
   TripCoordinator,
@@ -191,10 +192,25 @@ export const TripQuoteMapper = {
   },
 
   toRideQuote(response: RideQuoteResponse): RideQuote {
+    const route: QuotedRoute = {
+      distanceKm: response.route.distance_km,
+      durationMinutes: response.route.duration_minutes,
+      points: decodePolyline(response.route.polyline),
+    };
+
     const options: FareOption[] = response.quotes.map((quote) => ({
       id: quote.id,
       code: quote.service_type.code,
       name: quote.service_type.name,
+      routePreference: quote.service_type.route_preference ?? 'fastest',
+      // Sin ruta propia (backend anterior a Estandar), la del viaje.
+      route: quote.route
+        ? {
+            distanceKm: quote.route.distance_km,
+            durationMinutes: quote.route.duration_minutes,
+            points: decodePolyline(quote.route.polyline),
+          }
+        : route,
       totalAmount: quote.pricing.total_amount,
       formattedTotal: formatAmount(quote.pricing.total_amount, quote.currency),
       currency: quote.currency,
@@ -212,11 +228,7 @@ export const TripQuoteMapper = {
       tripId: response.draft.id,
       publicCode: response.draft.public_code,
       expiresAt: new Date(response.draft.expires_at),
-      route: {
-        distanceKm: response.route.distance_km,
-        durationMinutes: response.route.duration_minutes,
-        points: decodePolyline(response.route.polyline),
-      },
+      route,
       options,
       pendingDebt: response.pending_debt
         ? { amount: Number(response.pending_debt.amount), formattedAmount: formatAmount(response.pending_debt.amount, response.pending_debt.currency) }
