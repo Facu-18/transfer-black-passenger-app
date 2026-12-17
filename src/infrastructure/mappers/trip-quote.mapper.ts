@@ -10,6 +10,7 @@ import type {
   Trip,
   TripCoordinator,
   TripDriver,
+  TripEarlySettlement,
   TripPoint,
   TripRefund,
   TripStatus,
@@ -152,6 +153,26 @@ function toTripCoordinator(chat: TripDetailResponse['chat']): TripCoordinator | 
   };
 }
 
+/**
+ * Viaje cortado en curso: lo recorrido y lo cobrado por el tramo. Solo con
+ * `status: cancelled` y `ended_early`; sin `final_fare` no hay nada que liquidar.
+ */
+function toEarlySettlement(trip: TripDetailResponse): TripEarlySettlement | null {
+  if (trip.status !== 'cancelled' || !trip.ended_early || !trip.final_fare) {
+    return null;
+  }
+
+  return {
+    endedBy: trip.cancelled_by_role ?? null,
+    distanceKm: typeof trip.actual_distance_m === 'number' ? trip.actual_distance_m / 1000 : null,
+    durationMinutes: typeof trip.actual_duration_s === 'number' ? Math.round(trip.actual_duration_s / 60) : null,
+    quoted: trip.estimated_fare
+      ? { amount: Number(trip.estimated_fare), formattedAmount: formatAmount(trip.estimated_fare, trip.currency) }
+      : null,
+    charged: { amount: Number(trip.final_fare), formattedAmount: formatAmount(trip.final_fare, trip.currency) },
+  };
+}
+
 export const TripQuoteMapper = {
   toTrip(trip: TripDetailResponse): Trip {
     return {
@@ -173,6 +194,7 @@ export const TripQuoteMapper = {
       cancelledAt: trip.cancelled_at ? new Date(trip.cancelled_at) : null,
       cancellationReasonCode: trip.cancellation_reason_code ?? null,
       distanceKm: trip.estimated_distance_meters !== undefined ? trip.estimated_distance_meters / 1000 : null,
+      earlySettlement: toEarlySettlement(trip),
       paymentStatus: trip.payment_status ?? null,
       refund: toTripRefund(trip.refund ?? null, trip.currency),
       ratingGiven: trip.rating?.rating ?? null,

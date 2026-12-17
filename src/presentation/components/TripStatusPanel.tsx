@@ -1,9 +1,10 @@
 import { Car, CircleCheckBig, CircleSlash, Clock, type LucideIcon } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
-import type { PaymentStatus, TripStatus } from '@/infrastructure/interfaces/trips';
+import type { PaymentStatus, Trip, TripStatus } from '@/infrastructure/interfaces/trips';
 import { colors } from '@/presentation/theme/colors';
 
+import { EarlySettlementCard } from './EarlySettlementCard';
 import { Typography } from './Typography';
 import { GlassSurface } from './GlassSurface';
 import { VIPButton } from './VIPButton';
@@ -28,9 +29,19 @@ function describeNoDriverFound(paidByMp: boolean): StatusCopy {
   };
 }
 
-function describe(status: TripStatus | null, reasonCode: string | null, paidByMp: boolean): StatusCopy {
+function describe(status: TripStatus | null, reasonCode: string | null, paidByMp: boolean, endedEarly: boolean): StatusCopy {
   if (status === 'cancelled' && reasonCode === 'no_driver_found') {
     return describeNoDriverFound(paidByMp);
+  }
+
+  // Cortado en curso: se cobra solo el tramo; el detalle va en la tarjeta de liquidacion.
+  if (status === 'cancelled' && endedEarly) {
+    return {
+      icon: CircleSlash,
+      title: 'Viaje finalizado antes de llegar',
+      description: 'Se cobra solo el tramo recorrido.',
+      waiting: false,
+    };
   }
 
   switch (status) {
@@ -101,6 +112,9 @@ interface TripStatusPanelProps {
   /** Pago pendiente: sin esto, el pasajero que cerro el checkout queda sin salida. */
   onCancelPending?: () => void;
   isCancelling?: boolean;
+  /** Viaje cortado en curso: muestra lo recorrido y lo cobrado. */
+  earlySettlement?: Trip['earlySettlement'];
+  refund?: Trip['refund'];
 }
 
 /** Estados sin mapa de seguimiento: pago pendiente, en curso, finalizado o cancelado. */
@@ -116,9 +130,11 @@ export function TripStatusPanel({
   onResumePayment,
   onCancelPending,
   isCancelling = false,
+  earlySettlement = null,
+  refund = null,
 }: TripStatusPanelProps) {
   const paidByMp = paymentMethod === 'account_money' && paymentStatus === 'paid';
-  const { icon: Icon, title, description, waiting } = describe(status, reasonCode, paidByMp);
+  const { icon: Icon, title, description, waiting } = describe(status, reasonCode, paidByMp, earlySettlement !== null);
 
   return (
     <View className="gap-5">
@@ -149,6 +165,15 @@ export function TripStatusPanel({
           </Typography>
         ) : null}
       </GlassSurface>
+
+      {earlySettlement ? (
+        <GlassSurface className="rounded-2xl px-4 py-4">
+          <EarlySettlementCard
+            settlement={earlySettlement}
+            trip={{ paymentMethod: paymentMethod ?? '', paymentStatus, refund }}
+          />
+        </GlassSurface>
+      ) : null}
 
       {onResumePayment || onCancelPending ? (
         <View className="gap-3">
