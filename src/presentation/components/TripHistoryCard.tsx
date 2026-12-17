@@ -48,7 +48,7 @@ export function TripHistoryCard({ item, now, onPress }: TripHistoryCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Viaje a ${destinationLabel}, ${badge.label}, ${dateLabel}`}
+      accessibilityLabel={`Viaje a ${destinationLabel}${item.serviceName ? `, ${item.serviceName}` : ''}, ${badge.label}, ${dateLabel}`}
       onPress={onPress}
       className={`gap-2.5 overflow-hidden rounded-2xl border px-4 py-3.5 active:opacity-80 ${
         tone === 'reserved' ? 'border-gold/40' : 'border-charcoal'
@@ -69,6 +69,12 @@ export function TripHistoryCard({ item, now, onPress }: TripHistoryCardProps) {
           </Typography>
         </View>
       </View>
+
+      {item.serviceName ? (
+        <Typography variant="caption" weight="semibold" tone="accent" numberOfLines={1} className="uppercase tracking-wider">
+          {item.serviceName}
+        </Typography>
+      ) : null}
 
       <Typography variant="caption" tone="secondary" numberOfLines={1}>
         {historyCardSubtitle(item, CANCELLATION_REASON_LABELS)}
