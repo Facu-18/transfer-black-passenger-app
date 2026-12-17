@@ -24,6 +24,7 @@ import { useDriverEta } from '@/presentation/hooks/useDriverEta';
 import { useLiveTripTracking } from '@/presentation/hooks/useLiveTripTracking';
 import { useNearbyDrivers } from '@/presentation/hooks/useNearbyDrivers';
 import { useResumeCheckout } from '@/presentation/hooks/useResumeCheckout';
+import { isReassigningDriver } from '@/presentation/utils/driver-availability';
 import { useTripStore } from '@/presentation/store/useTripStore';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 
@@ -60,7 +61,7 @@ const peekTimeFormatter = new Intl.DateTimeFormat('es-AR', { hour: '2-digit', mi
 function describePeekSummary(view: TripView, trip: Trip | null, etaMinutes: number | null): string {
   switch (view) {
     case 'searching':
-      return 'Buscando chofer…';
+      return isReassigningDriver(trip) ? 'Asignando un nuevo conductor…' : 'Buscando chofer…';
     case 'enRoute':
       return etaMinutes !== null
         ? `Tu chofer llega en ${etaMinutes} ${etaMinutes === 1 ? 'minuto' : 'minutos'}`
@@ -230,6 +231,13 @@ export function ActiveTripScreen() {
     router.replace('/pricing');
   }, []);
 
+  // Efectivo sin chofer: la cotizacion arranca con Mercado Pago elegido, en un toque.
+  const setPreferredPaymentMethod = useTripStore((state) => state.setPreferredPaymentMethod);
+  const retryWithMercadoPago = useCallback(() => {
+    setPreferredPaymentMethod('account_money');
+    router.replace('/pricing');
+  }, [setPreferredPaymentMethod]);
+
   // Mientras el viaje sigue, "atras" no saca de aca: se perderia el seguimiento
   // y hoy no hay otra forma de volver a esta pantalla.
   useFocusEffect(
@@ -315,6 +323,7 @@ export function ActiveTripScreen() {
                 fare={trip?.formattedFare ?? null}
                 isCancelling={isCancelling}
                 onCancel={() => void requestCancel('searching')}
+                reassigning={isReassigningDriver(trip)}
               />
             </GlassSurface>
           ) : (view === 'enRoute' || view === 'arrived') && trip ? (
@@ -349,6 +358,7 @@ export function ActiveTripScreen() {
               refund={trip?.refund ?? null}
               {...(isFinished ? { onGoHome: goHome } : {})}
               {...(noDriverFound ? { onRetry: retrySearch } : {})}
+              {...(noDriverFound && trip?.paymentMethod === 'cash' ? { onRetryWithMercadoPago: retryWithMercadoPago } : {})}
               {...(paymentPending ? { onCancelPending: () => void requestCancel('payment'), isCancelling } : {})}
               {...(paymentPending && checkoutUrl ? { onResumePayment: () => void resumeCheckout() } : {})}
             />
