@@ -29,16 +29,7 @@ export const PUBLIC_EMERGENCY_CONTACTS: EmergencyContact[] = [
   },
 ];
 
-/** Responsable de Transfer Black que atiende las urgencias de los pasajeros. */
-export const TRANSFER_BLACK_EMERGENCY_CONTACT: EmergencyContact = {
-  id: 'transfer-black',
-  name: 'Christian Emiliano Arrach',
-  displayNumber: '351 809 4362',
-  dialNumber: '+5493518094362',
-  image: require('../../../assets/images/services/emiliano.jpg'),
-};
-
-/** Iniciales para el avatar sin foto: "Christian Emiliano Arrach" -> "EA". */
+/** Iniciales para el avatar sin foto: "Juan Perez" -> "JP". */
 export function contactInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
   return parts

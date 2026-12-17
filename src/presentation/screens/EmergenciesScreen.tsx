@@ -10,7 +10,6 @@ import { appAlert } from '@/presentation/utils/app-alert';
 import {
   contactInitials,
   PUBLIC_EMERGENCY_CONTACTS,
-  TRANSFER_BLACK_EMERGENCY_CONTACT,
   type EmergencyContact,
 } from '@/presentation/utils/emergency-contacts';
 import { contactWhatsAppService, WHATSAPP_SERVICES } from '@/presentation/utils/whatsapp-services';
@@ -25,7 +24,7 @@ async function call(contact: EmergencyContact) {
   }
 }
 
-function ContactRow({ contact, highlighted = false }: { contact: EmergencyContact; highlighted?: boolean }) {
+function ContactRow({ contact }: { contact: EmergencyContact }) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -51,15 +50,15 @@ function ContactRow({ contact, highlighted = false }: { contact: EmergencyContac
         </View>
       )}
       <View className="flex-1 gap-1">
-        <Typography variant={highlighted ? 'caption' : 'bodyLarge'} weight="semibold" numberOfLines={1}>
+        <Typography variant="bodyLarge" weight="semibold" numberOfLines={1}>
           {contact.name}
         </Typography>
-        <Typography variant="h2" tone={highlighted ? 'accent' : 'primary'}>
+        <Typography variant="h2">
           {contact.displayNumber}
         </Typography>
       </View>
-      <View className={`h-[46px] w-[46px] items-center justify-center rounded-full ${highlighted ? 'bg-field' : 'bg-danger/15'}`}>
-        <Phone size={20} color={highlighted ? colors.gold : colors.danger} />
+      <View className="h-[46px] w-[46px] items-center justify-center rounded-full bg-danger/15">
+        <Phone size={20} color={colors.danger} />
       </View>
     </Pressable>
   );
@@ -67,7 +66,7 @@ function ContactRow({ contact, highlighted = false }: { contact: EmergencyContac
 
 /**
  * "Otros" de la pestaña Servicios (Figma 05.1): telefonos de emergencia de
- * Cordoba, el contacto de Transfer Black y la consulta por WhatsApp.
+ * Cordoba y la consulta por WhatsApp.
  */
 export function EmergenciesScreen() {
   const insets = useSafeInsets();
@@ -113,13 +112,6 @@ export function EmergenciesScreen() {
       </View>
 
       <View className="mt-1.5 h-px bg-charcoal" />
-
-      <Typography variant="caption" weight="semibold" tone="accent" className="mt-6 uppercase tracking-widest">
-        Contacto de Transfer Black
-      </Typography>
-      <ContactRow contact={TRANSFER_BLACK_EMERGENCY_CONTACT} highlighted />
-
-      <View className="mt-1 h-px bg-charcoal" />
 
       {otherService ? (
         <View className="mt-7 gap-3">
