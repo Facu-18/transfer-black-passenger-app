@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
 
 import type { Coordinates } from '@/infrastructure/interfaces/places';
+import { DriverCarMarker } from '@/presentation/components/DriverCarMarker';
 import { RouteLine } from '@/presentation/components/RouteLine';
 import { StopMarkerBadge } from '@/presentation/components/StopMarkerBadge';
 import { ViewMarker } from '@/presentation/components/ViewMarker';
+import { nearbyDriverKey } from '@/presentation/hooks/useNearbyDrivers';
 import { darkMapStyle } from '@/presentation/theme/map-style';
+import { routeFitKey } from '@/presentation/utils/route-fit-key';
 
 interface RoutePreviewMapProps {
   origin: Coordinates;
@@ -19,17 +22,40 @@ interface RoutePreviewMapProps {
   bottomInset: number;
   /** Margen superior del encuadre: lo que tapan los controles flotantes de arriba. */
   topInset?: number;
+  /** Autos disponibles cerca de la partida, de referencia mientras se cotiza. */
+  nearbyDrivers?: Coordinates[];
 }
 
+const NONE: Coordinates[] = [];
+
 /** Mapa oscuro con la ruta del viaje, encuadrada entre origen y destino. */
-export function RoutePreviewMap({ origin, destination, stops = [], points, bottomInset, topInset = 140 }: RoutePreviewMapProps) {
+export function RoutePreviewMap({
+  origin,
+  destination,
+  stops = NONE,
+  points,
+  bottomInset,
+  topInset = 140,
+  nearbyDrivers = NONE,
+}: RoutePreviewMapProps) {
   const mapRef = useRef<MapView>(null);
   const [mapReady, setMapReady] = useState(false);
   // Alto del mapa ya medido: con cada cambio de tamaño se vuelve a encuadrar.
   const [mapHeight, setMapHeight] = useState(0);
 
+  // Lo que se encuadra: la ruta cotizada o, mientras llega, los puntos del recorrido.
+  const fitCoordinates = useMemo(
+    () => (points.length > 0 ? points : [origin, ...stops, destination]),
+    [points, origin, stops, destination],
+  );
+  // Quien llama pasa arrays nuevos en cada render (`points ?? []`): se encuadra
+  // por contenido, no por referencia, o la camara no para de moverse.
+  const fitKey = routeFitKey(fitCoordinates);
+  const fitCoordinatesRef = useRef(fitCoordinates);
+  fitCoordinatesRef.current = fitCoordinates;
+
   useEffect(() => {
-    const coordinates = points.length > 0 ? points : [origin, ...stops, destination];
+    const coordinates = fitCoordinatesRef.current;
 
     if (!mapReady || mapHeight === 0) return;
     // El mapa ya termina donde empieza el panel (ver `marginBottom`): solo hace
@@ -38,10 +64,7 @@ export function RoutePreviewMap({ origin, destination, stops = [], points, botto
       edgePadding: { top: topInset, right: 64, bottom: 48, left: 64 },
       animated: true,
     });
-    // `stops` solo cuenta sin ruta todavia (llega en cada render como array nuevo): no se
-    // pone como dependencia para no reencuadrar en cada render; la ruta nueva ya las incluye.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [points, origin, destination, mapReady, mapHeight, topInset]);
+  }, [fitKey, mapReady, mapHeight, topInset]);
 
   return (
     <MapView
@@ -88,6 +111,11 @@ export function RoutePreviewMap({ origin, destination, stops = [], points, botto
       <ViewMarker coordinate={destination} anchor={{ x: 0.5, y: 0.5 }}>
         <View className="h-4 w-4 border-2 border-obsidian bg-platinum" />
       </ViewMarker>
+
+      {/* Detras de `mapReady`, como en el seguimiento: en Android un Marker con imagen agregado antes no siempre se dibuja. */}
+      {mapReady
+        ? nearbyDrivers.map((point) => <DriverCarMarker key={nearbyDriverKey(point)} coordinate={point} />)
+        : null}
     </MapView>
   );
 }
