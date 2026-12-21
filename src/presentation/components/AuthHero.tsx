@@ -1,6 +1,6 @@
 import { ChevronLeft, ShieldCheck } from 'lucide-react-native';
 import { useId } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { AUTH_ISOTYPE } from '@/presentation/components/AuthMark';
@@ -36,19 +36,21 @@ interface AuthHeroProps {
  */
 export function AuthHero({ overline, onBack, backLabel = 'Volver', backDisabled = false, steps }: AuthHeroProps) {
   const insets = useSafeInsets();
+  const { width } = useWindowDimensions();
   const id = useId().replace(/:/g, '');
   const height = insets.top + HERO_BODY_HEIGHT;
 
   return (
     <View
-      style={{ height, marginTop: -(insets.top + SCREEN_TOP_GAP), marginHorizontal: -SCREEN_SIDE_GAP }}
+      style={{ width, height, marginTop: -(insets.top + SCREEN_TOP_GAP), marginLeft: -SCREEN_SIDE_GAP }}
       className="overflow-hidden bg-obsidian"
     >
+      {/* Medidas explicitas, como en `PhotoBanner`: la foto no depende del layout del contenedor. */}
       <Image
         source={HERO_PHOTO}
         resizeMode="cover"
         accessibilityIgnoresInvertColors
-        style={StyleSheet.absoluteFill}
+        style={{ position: 'absolute', top: 0, left: 0, width, height }}
       />
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Svg width="100%" height="100%">
