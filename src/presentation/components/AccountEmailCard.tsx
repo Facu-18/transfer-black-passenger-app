@@ -46,7 +46,9 @@ export function AccountEmailCard({ onVerified }: AccountEmailCardProps) {
       <View className="gap-1">
         <Typography weight="semibold">Verificá tu correo</Typography>
         <Typography variant="caption" tone="secondary">
-          Lo necesitás para pedir viajes desde la app. Te mandamos un código de 6 dígitos.
+          {user?.phoneVerified
+            ? 'Para recibir tus recibos y recuperar tu contraseña. Te mandamos un código de 6 dígitos.'
+            : 'Lo necesitás para pedir viajes desde la app. Te mandamos un código de 6 dígitos.'}
         </Typography>
       </View>
 

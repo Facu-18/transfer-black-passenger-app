@@ -1,5 +1,6 @@
-import { Redirect, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, Mail, ShieldCheck } from 'lucide-react-native';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { ChevronLeft, Mail, MessageSquareText, ShieldCheck, type LucideIcon } from 'lucide-react-native';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { OtpCodeInput } from '@/presentation/components/OtpCodeInput';
@@ -13,6 +14,8 @@ import { VERIFICATION_CODE_LENGTH, useVerifyEmail } from '@/presentation/hooks/u
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
+import { VerifyBySmsPanel } from '@/presentation/components/VerifyBySmsPanel';
+import { canVerifyBySms, type VerificationMethod } from '@/presentation/utils/verification-methods';
 
 function formatCountdown(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -20,8 +23,42 @@ function formatCountdown(totalSeconds: number): string {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
 
+/** Una de las dos formas de verificar (correo o SMS), como pastilla seleccionable. */
+function MethodOption({
+  icon: Icon,
+  label,
+  selected,
+  onPress,
+}: {
+  icon: LucideIcon;
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      className={`min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full px-3 py-2.5 ${
+        selected ? 'border border-gold/60 bg-gold/15' : 'active:opacity-80'
+      }`}
+    >
+      <Icon size={16} color={selected ? colors.gold : colors.ash} />
+      <Typography weight="semibold" tone={selected ? 'accent' : 'secondary'}>
+        {label}
+      </Typography>
+    </Pressable>
+  );
+}
+
 export function VerifyEmailScreen() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const user = useAuthStore((state) => state.user);
+  // El registro pide correo y celular: el pasajero elige por cual recibir el codigo.
+  const smsAvailable = canVerifyBySms(user);
+  const [method, setMethod] = useState<VerificationMethod>('email');
+  const bySms = smsAvailable && method === 'sms';
   // Desde el registro es el ultimo paso del alta: se muestra la misma barra.
   const { step } = useLocalSearchParams<{ step?: string }>();
   const fromRegister = step === '3';
@@ -81,6 +118,12 @@ export function VerifyEmailScreen() {
           <Typography variant="h2" className="text-center">
             Verifica tu identidad
           </Typography>
+          {bySms ? (
+            <Typography tone="secondary" className="text-center leading-6">
+              Te mandamos un código por SMS a tu celular. Con el celular verificado ya podés pedir viajes.
+            </Typography>
+          ) : (
+          <>
           <Typography tone="secondary" className="text-center leading-6">
             Ingresa el código de 6 dígitos que enviamos a{' '}
             {email ? (
@@ -99,8 +142,28 @@ export function VerifyEmailScreen() {
               </Typography>
             </Pressable>
           )}
+          </>
+          )}
         </View>
       </View>
+
+      {smsAvailable ? (
+        <View className="gap-2">
+          <Typography variant="caption" weight="semibold" tone="secondary" className="text-center uppercase tracking-widest">
+            Recibir el código por
+          </Typography>
+          <View accessibilityRole="radiogroup" className="flex-row gap-2 rounded-full border border-charcoal bg-surface p-1">
+            <MethodOption icon={Mail} label="Correo" selected={!bySms} onPress={() => setMethod('email')} />
+            <MethodOption icon={MessageSquareText} label="SMS" selected={bySms} onPress={() => setMethod('sms')} />
+          </View>
+        </View>
+      ) : null}
+
+      {bySms && user?.phone ? (
+        // Ruta sin grupos, como al validar el correo: `/home` resuelve dentro de `(app)/(tabs)`.
+        <VerifyBySmsPanel phoneE164={user.phone} onVerified={() => router.replace('/home')} />
+      ) : (
+      <>
 
       {isEditingEmail ? (
         <GlassSurface className="gap-4 rounded-2xl px-4 py-5">
@@ -175,6 +238,8 @@ export function VerifyEmailScreen() {
           </Pressable>
         </View>
       </View>
+      </>
+      )}
     </Screen>
   );
 }

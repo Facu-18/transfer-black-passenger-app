@@ -52,7 +52,8 @@ function goBackDefault() {
 
 export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBackDefault }: CompleteProfileScreenProps) {
   const profileComplete = useAuthStore((state) => state.user?.profileComplete ?? false);
-  const emailVerified = useAuthStore((state) => state.user?.emailVerified ?? false);
+  // Correo o celular verificado: cualquiera de los dos habilita pedir viajes.
+  const identityVerified = useAuthStore((state) => (state.user?.emailVerified || state.user?.phoneVerified) ?? false);
   const phoneVerified = useAuthStore((state) => state.user?.phoneVerified ?? false);
   const { form, submit, wasSaved } = useCompleteProfileForm({ onSaved });
   const { control, formState: { errors, isSubmitting } } = form;
@@ -108,7 +109,7 @@ export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBack
         </View>
       ) : null}
 
-      {/* Para pedir un viaje desde la app hace falta el correo verificado. */}
+      {/* Para pedir un viaje hace falta el correo o el celular verificado; el correo sirve igual para recibos. */}
       <AccountEmailCard onVerified={(user) => onSaved?.(user)} />
 
       <GlassSurface className="gap-4 rounded-2xl p-5">
@@ -174,7 +175,7 @@ export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBack
 
         {wasSaved ? (
           <Typography tone="accent" className="text-center" accessibilityLiveRegion="polite">
-            {profileComplete || emailVerified
+            {profileComplete || identityVerified
               ? 'Perfil actualizado correctamente.'
               : 'Datos guardados. Verificá tu correo para poder pedir viajes.'}
           </Typography>
