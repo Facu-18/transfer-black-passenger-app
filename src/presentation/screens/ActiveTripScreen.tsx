@@ -1,6 +1,7 @@
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { LocateFixed } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, View } from 'react-native';
+import { AppState, BackHandler, Pressable, View } from 'react-native';
 
 import type { Coordinates } from '@/infrastructure/interfaces/places';
 import { FINISHED_TRIP_STATUSES, type Trip, type TripStatus } from '@/infrastructure/interfaces/trips';
@@ -24,14 +25,18 @@ import { useDriverEta } from '@/presentation/hooks/useDriverEta';
 import { useLiveTripTracking } from '@/presentation/hooks/useLiveTripTracking';
 import { useNearbyDrivers } from '@/presentation/hooks/useNearbyDrivers';
 import { useResumeCheckout } from '@/presentation/hooks/useResumeCheckout';
+import { useSearchProgress } from '@/presentation/hooks/useSearchProgress';
 import { isReassigningDriver } from '@/presentation/utils/driver-availability';
 import { useTripStore } from '@/presentation/store/useTripStore';
+import { colors } from '@/presentation/theme/colors';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 
 /** Alto estimado del panel hasta que se mide: evita un encuadre raro en el primer frame. */
 const INITIAL_PANEL_HEIGHT = 360;
 /** Lugar para la barra y el aviso de reconexion sobre el mapa. */
 const TOP_BAR_HEIGHT = 64;
+/** Lugar que ocupa el boton para compartir el seguimiento, encima del panel. */
+const SHARE_BUTTON_SPACE = 64;
 /** Misma referencia en cada render: un `[]` nuevo reencuadraria el mapa sin parar. */
 const NO_ROUTE: Coordinates[] = [];
 /** Tiempo sin cerrarse que cuenta a esta pantalla como "estable" (ver `tripResumeAttemptStorage`). */
@@ -132,6 +137,12 @@ export function ActiveTripScreen() {
   const eta = useDriverEta(tripId, driverLocation?.coordinates ?? null, target, view === 'enRoute' || onBoard, quotedRoute);
   // Autos libres cerca de la partida, de fondo mientras se busca chofer.
   const nearbyDrivers = useNearbyDrivers(tripId, view === 'searching');
+  // Barra del radar: cuanto de la ventana de busqueda ya paso.
+  const searchProgress = useSearchProgress(
+    view === 'searching',
+    trip?.searchingAt ?? null,
+    trip?.searchExpiresAt ?? null,
+  );
   // Dynamic Island / pantalla bloqueada (iOS) y notificacion en curso (Android).
   useLiveTripTracking(trip, eta.minutes);
 
@@ -139,6 +150,19 @@ export function ActiveTripScreen() {
   // Cada toque en "Destino" suma uno: el mapa anima la camara al destino.
   const [focusRequest, setFocusRequest] = useState(0);
   const focusDestination = useCallback(() => setFocusRequest((count) => count + 1), []);
+
+  // Buscando chofer el mapa se puede mover; el radar va fijo encima, asi que al
+  // arrastrarlo se oculta (el origen pasa a marcarse en el mapa) hasta recentrar.
+  const [radarDetached, setRadarDetached] = useState(false);
+  const [recenterRequest, setRecenterRequest] = useState(0);
+  const detachRadar = useCallback(() => setRadarDetached(true), []);
+  const recenterRadar = useCallback(() => {
+    setRadarDetached(false);
+    setRecenterRequest((count) => count + 1);
+  }, []);
+  useEffect(() => {
+    if (view !== 'searching') setRadarDetached(false);
+  }, [view]);
 
   const isFinished = trip ? FINISHED_TRIP_STATUSES.includes(trip.status) : false;
   const paymentPending = trip?.status === 'draft';
@@ -277,9 +301,12 @@ export function ActiveTripScreen() {
         focusPoint={dropoff}
         stops={stopPoints}
         nearbyDrivers={nearbyDrivers}
+        onUserPan={view === 'searching' ? detachRadar : undefined}
+        showSearchPickup={radarDetached}
+        recenterRequest={recenterRequest}
       />
 
-      {view === 'searching' && pickup ? (
+      {view === 'searching' && pickup && !radarDetached ? (
         <View
           pointerEvents="none"
           className="absolute left-0 right-0 items-center justify-center"
@@ -287,6 +314,20 @@ export function ActiveTripScreen() {
         >
           <RadarPulse />
         </View>
+      ) : null}
+
+      {view === 'searching' && radarDetached ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Centrar el mapa en el punto de partida"
+          hitSlop={8}
+          onPress={recenterRadar}
+          className="absolute right-5 h-11 w-11 items-center justify-center rounded-full border border-charcoal bg-obsidian/80 active:opacity-80"
+          // Por encima del boton para compartir el seguimiento del invitado, si esta.
+          style={{ bottom: panelHeight + 12 + (trip?.thirdParty && trip.trackingUrl ? SHARE_BUTTON_SPACE : 0) }}
+        >
+          <LocateFixed size={20} color={colors.gold} />
+        </Pressable>
       ) : null}
 
       <View className="absolute left-0 right-0 gap-2 px-5" style={{ top: insets.top + 8 }} pointerEvents="box-none">
@@ -324,6 +365,7 @@ export function ActiveTripScreen() {
                 isCancelling={isCancelling}
                 onCancel={() => void requestCancel('searching')}
                 reassigning={isReassigningDriver(trip)}
+                progress={searchProgress}
               />
             </GlassSurface>
           ) : (view === 'enRoute' || view === 'arrived') && trip ? (

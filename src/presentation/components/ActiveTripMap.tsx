@@ -46,8 +46,8 @@ interface ActiveTripMapProps {
   /** Solo cambia el marcador: circulo gold para el origen, cuadrado para el destino. */
   targetKind: 'pickup' | 'dropoff';
   /**
-   * `searching`: mapa fijo y centrado en el origen, para que el radar que va
-   * encima no se desalinee. `tracking`: el pasajero puede moverlo libremente.
+   * `searching`: centrado en el origen, con el radar encima; se puede mover (y
+   * entonces el radar se oculta, ver `onUserPan`). `tracking`: sigue al auto.
    */
   mode: 'searching' | 'tracking';
   driver: { coordinate: Coordinates } | null;
@@ -67,6 +67,14 @@ interface ActiveTripMapProps {
   stops?: Coordinates[];
   /** Autos disponibles cerca de la partida: solo se dibujan mientras se busca chofer. */
   nearbyDrivers?: Coordinates[];
+  /** El pasajero arrastro el mapa: el radar, que va fijo encima, deja de coincidir con el origen. */
+  onUserPan?: () => void;
+  /**
+   * Buscando chofer con el mapa movido a mano: el origen se marca en el mapa
+   * (el radar esta oculto) y cada vez que sube `recenterRequest` se vuelve a centrar.
+   */
+  showSearchPickup?: boolean;
+  recenterRequest?: number;
 }
 
 export function ActiveTripMap({
@@ -81,6 +89,9 @@ export function ActiveTripMap({
   focusPoint = null,
   stops = NO_STOPS,
   nearbyDrivers = NO_STOPS,
+  onUserPan,
+  showSearchPickup = false,
+  recenterRequest = 0,
 }: ActiveTripMapProps) {
   const mapRef = useRef<MapView>(null);
   const hasDriver = driver !== null;
@@ -106,7 +117,7 @@ export function ActiveTripMap({
   useEffect(() => {
     if (!cameraReady || mode !== 'searching' || !target) return;
     mapRef.current?.animateCamera({ center: target, zoom: SEARCH_ZOOM }, { duration: 600 });
-  }, [cameraReady, mode, target, bottomInset]);
+  }, [cameraReady, mode, target, bottomInset, recenterRequest]);
 
   // Seguimiento: auto y destino a la vista. Solo al aparecer el auto, al cambiar
   // el destino y al recalcularse la ruta; no en cada posicion, porque entonces
@@ -141,8 +152,6 @@ export function ActiveTripMap({
     if (!point) return;
     mapRef.current?.animateCamera({ center: point, zoom: FOCUS_ZOOM }, { duration: 600 });
   }, [mapReady, focusRequest]);
-
-  const locked = mode === 'searching';
 
   // El tramo ya recorrido no se dibuja: se recorta la polilinea desde donde
   // esta el auto, avanzando sobre la ruta (ver `trimRouteAhead`). El progreso se
@@ -185,8 +194,7 @@ export function ActiveTripMap({
       onMapReady={() => setMapReady(true)}
       onMapLoaded={() => setCameraReady(true)}
       initialCamera={{ center: target ?? DEFAULT_CENTER, zoom: SEARCH_ZOOM, heading: 0, pitch: 0 }}
-      scrollEnabled={!locked}
-      zoomEnabled={!locked}
+      onPanDrag={onUserPan}
       rotateEnabled={false}
       pitchEnabled={false}
       showsPointsOfInterests={false}
@@ -206,7 +214,14 @@ export function ActiveTripMap({
           ))
         : null}
 
-      {/* Durante la busqueda el origen lo dibuja el radar, encima del mapa. */}
+      {/* Durante la busqueda el origen lo dibuja el radar, encima del mapa; con el mapa movido, va aca. */}
+      {mode === 'searching' && showSearchPickup && target ? (
+        <ViewMarker key="search-pickup" coordinate={target} anchor={{ x: 0.5, y: 0.5 }}>
+          <View className="h-8 w-8 items-center justify-center rounded-full bg-gold/25">
+            <View className="h-3.5 w-3.5 rounded-full border-2 border-obsidian bg-gold" />
+          </View>
+        </ViewMarker>
+      ) : null}
       {mode === 'tracking' && target ? (
         <ViewMarker key={targetKind} coordinate={target} anchor={{ x: 0.5, y: 0.5 }} redrawKey={targetKind}>
           {targetKind === 'pickup' ? (
