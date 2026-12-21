@@ -27,7 +27,7 @@ const kmFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 })
  * auto de la categoria ni cuanto tarda el chofer en llegar.
  */
 export function QuoteFareCard({ option, selected, stopsCount, onPress }: QuoteFareCardProps) {
-  const arrival = `Llegás en ${option.route.durationMinutes} min`;
+  const arrival = `Llegás al destino en ${option.route.durationMinutes} min`;
   const distance = `${kmFormatter.format(option.route.distanceKm)} km`;
   const stops = stopsCount > 0 ? `${stopsCount} ${stopsCount === 1 ? 'parada' : 'paradas'}` : null;
 

@@ -25,11 +25,17 @@ const PIN_SIZE = 44;
  * de `onMapReady` cierra la app, y aca el puntero queda justo en el centro de
  * la vista (la tarjeta inferior solo lo tapa si la pantalla es muy baja).
  */
+/** Actualizador de estado que nunca achica el valor (ver `cardHeight`). */
+const growOnly = (height: number) => (previous: number) => Math.max(previous, height);
+
 export function MapDestinationScreen() {
   const insets = useSafeInsets();
   const picker = useMapDestinationPicker();
   // Alto de la tarjeta de abajo: el mapa termina donde empieza, asi el logo de
   // Google queda a la vista (es obligatorio) y el puntero marca su centro real.
+  // Solo crece: la tarjeta cambia de alto entre "buscando" y la direccion, y si
+  // el mapa la siguiera se moveria su centro, lo que dispara otra consulta, que
+  // vuelve a cambiar la tarjeta... y el punto quedaba titilando sin resolverse.
   const [cardHeight, setCardHeight] = useState(0);
 
   return (
@@ -79,7 +85,7 @@ export function MapDestinationScreen() {
       <GlassSurface tone="sheet"
         className="bottom-0 left-0 right-0 gap-3 rounded-t-3xl px-5 pt-3"
         style={{ position: 'absolute', paddingBottom: insets.bottom + 16 }}
-        onLayout={(event) => setCardHeight(Math.round(event.nativeEvent.layout.height))}
+        onLayout={(event) => setCardHeight(growOnly(Math.round(event.nativeEvent.layout.height)))}
       >
         <View className="h-1 w-9 self-center rounded-full bg-charcoal" />
         <Typography variant="caption" weight="semibold" tone="secondary" className="uppercase tracking-widest">

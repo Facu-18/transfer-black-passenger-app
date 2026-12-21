@@ -7,10 +7,10 @@ interface NearbyDriversResponse {
 }
 
 /**
- * Autos disponibles cerca de la partida mientras el viaje busca chofer
+ * Autos disponibles cerca de la partida mientras se cotiza (`draft`) o se busca chofer
  * (`GET /rides/{tripId}/nearby-drivers`). Solo posiciones aproximadas (~110 m),
- * sin ids: es una referencia visual, no el despacho. Fuera de `searching` el
- * backend devuelve una lista vacia.
+ * sin ids: es una referencia visual, no el despacho. Fuera de `draft` y
+ * `searching` el backend devuelve una lista vacia.
  */
 export async function getNearbyDriversAction(tripId: string): Promise<Coordinates[]> {
   const { data } = await transferBlackApi.get<ApiDataResponse<NearbyDriversResponse>>(

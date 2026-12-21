@@ -189,6 +189,8 @@ export const TripQuoteMapper = {
       driver: toTripDriver(trip.driver),
       vehicle: toTripVehicle(trip.vehicle),
       formattedFinalFare: trip.final_fare ? formatAmount(trip.final_fare, trip.currency) : null,
+      searchingAt: trip.searching_at ? new Date(trip.searching_at) : null,
+      searchExpiresAt: trip.search_expires_at ? new Date(trip.search_expires_at) : null,
       startedAt: trip.started_at ? new Date(trip.started_at) : null,
       finishedAt: trip.finished_at ? new Date(trip.finished_at) : null,
       cancelledAt: trip.cancelled_at ? new Date(trip.cancelled_at) : null,
