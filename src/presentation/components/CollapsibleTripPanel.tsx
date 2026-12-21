@@ -111,7 +111,9 @@ export function CollapsibleTripPanel({
 
   // `activeOffsetY` deja pasar los toques (botones del panel, la manija): el
   // arrastre recien se activa con unos pixels de movimiento vertical.
-  const pan = Gesture.Pan()
+  // Una instancia por detector: un gesto no se puede compartir entre dos `GestureDetector`.
+  const makePan = () =>
+    Gesture.Pan()
     .activeOffsetY([-10, 10])
     .onStart(() => {
       dragStart.value = offset.value;
@@ -133,6 +135,12 @@ export function CollapsibleTripPanel({
       offset.value = motionEnabled ? withSpring(target, { ...SPRING, velocity: event.velocityY }) : target;
       runOnJS(setExpanded)(toExpanded);
     });
+
+  // Con `dragFromHandleOnly`, abierto se arrastra solo desde la manija (el contenido
+  // se scrollea); minimizado no hay scroll, y toda la hoja tiene que responder: la
+  // manija sola es una franja muy fina y subirlo "a veces no respondia".
+  const panelPan = makePan().enabled(!dragFromHandleOnly || !expanded);
+  const handlePan = makePan().enabled(dragFromHandleOnly && expanded);
 
   const panelStyle = useAnimatedStyle(() => ({ transform: [{ translateY: Math.max(offset.value, 0) }] }));
 
@@ -165,7 +173,7 @@ export function CollapsibleTripPanel({
       className="absolute bottom-0 left-0 right-0 rounded-t-3xl border-t border-charcoal bg-surface px-5"
       style={[{ boxShadow: `0px -10px 28px ${colors.obsidian}` }, panelStyle]}
     >
-      {dragFromHandleOnly ? <GestureDetector gesture={pan}>{handle}</GestureDetector> : handle}
+      {dragFromHandleOnly ? <GestureDetector gesture={handlePan}>{handle}</GestureDetector> : handle}
 
       <View onLayout={(event: LayoutChangeEvent) => setBodyHeight(event.nativeEvent.layout.height)}>
         {/* El detalle sigue montado al minimizar (conserva su estado y no repite su animacion de entrada). */}
@@ -191,8 +199,18 @@ export function CollapsibleTripPanel({
           </Pressable>
         </Animated.View>
       </View>
+
+      {/* Minimizado, tocar en cualquier parte de la hoja la abre (no solo el texto del resumen). */}
+      {!expanded ? (
+        <Pressable
+          className="absolute bottom-0 left-0 right-0 top-0"
+          onPress={() => snapTo(true)}
+          accessible={false}
+          importantForAccessibility="no"
+        />
+      ) : null}
     </Animated.View>
   );
 
-  return dragFromHandleOnly ? panel : <GestureDetector gesture={pan}>{panel}</GestureDetector>;
+  return <GestureDetector gesture={panelPan}>{panel}</GestureDetector>;
 }

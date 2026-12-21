@@ -27,8 +27,7 @@ const kmFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 })
  * auto de la categoria ni cuanto tarda el chofer en llegar.
  */
 export function QuoteFareCard({ option, selected, stopsCount, onPress }: QuoteFareCardProps) {
-  const minutes = `${option.route.durationMinutes} min`;
-  const arrival = `Llegás al destino en ${minutes}`;
+  const arrival = `Llegás al destino en ${option.route.durationMinutes} min`;
   const distance = `${kmFormatter.format(option.route.distanceKm)} km`;
   const stops = stopsCount > 0 ? `${stopsCount} ${stopsCount === 1 ? 'parada' : 'paradas'}` : null;
 
@@ -47,14 +46,10 @@ export function QuoteFareCard({ option, selected, stopsCount, onPress }: QuoteFa
         <Typography variant="h3" tone="inverse" numberOfLines={1}>
           {option.name}
         </Typography>
-        {/* Lo que mas importa al elegir: en una pastilla oscura que contrasta con el metal de la tarjeta. */}
-        <View className="shrink flex-row items-center gap-1.5 self-start rounded-full bg-obsidian px-2.5 py-1">
-          <Clock size={14} strokeWidth={2.5} color={colors.gold} />
-          <Typography variant="body" weight="medium" tone="primary" className="shrink">
-            Llegás al destino en{' '}
-            <Typography variant="body" weight="bold" tone="accent">
-              {minutes}
-            </Typography>
+        <View className="flex-row items-center gap-1.5">
+          <Clock size={14} strokeWidth={2.25} color={colors.obsidian} />
+          <Typography variant="body" weight="semibold" tone="inverse" className="shrink">
+            {arrival}
           </Typography>
         </View>
       </View>
