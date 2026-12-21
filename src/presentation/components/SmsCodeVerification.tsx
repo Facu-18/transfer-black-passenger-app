@@ -5,7 +5,8 @@ import { OtpCodeInput } from '@/presentation/components/OtpCodeInput';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
 import { PhoneInput } from '@/presentation/components/PhoneInput';
-import { SMS_CODE_LENGTH, type useSmsCode } from '@/presentation/hooks/useSmsCode';
+import { OtpDeliveryNotice } from '@/presentation/components/OtpDeliveryNotice';
+import { SMS_CODE_LENGTH, SMS_RESEND_COOLDOWN_SECONDS, type useSmsCode } from '@/presentation/hooks/useSmsCode';
 import { formatPhone, invalidPhoneMessage, phoneValueFromE164, toMobileE164 } from '@/presentation/utils/phone';
 
 interface SmsCodeVerificationProps {
@@ -98,6 +99,15 @@ export function SmsCodeVerification({
           </Typography>
         </Pressable>
       </View>
+
+      {/* Mientras no escribio nada: el codigo esta viajando. */}
+      {flow.code.length === 0 && flow.feedback?.tone !== 'danger' ? (
+        <OtpDeliveryNotice
+          channel="sms"
+          secondsLeft={flow.resendSecondsLeft}
+          totalSeconds={SMS_RESEND_COOLDOWN_SECONDS}
+        />
+      ) : null}
 
       <OtpCodeInput
         ref={flow.otpRef}

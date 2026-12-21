@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, Mail, MessageSquareText, ShieldCheck, type LucideIcon } from 'lucide-react-native';
+import { ChevronLeft, Mail, ShieldCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -10,11 +10,13 @@ import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
 import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { useLogout } from '@/presentation/hooks/useLogout';
-import { VERIFICATION_CODE_LENGTH, useVerifyEmail } from '@/presentation/hooks/useVerifyEmail';
+import { EMAIL_RESEND_COOLDOWN_SECONDS, VERIFICATION_CODE_LENGTH, useVerifyEmail } from '@/presentation/hooks/useVerifyEmail';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { VerifyBySmsPanel } from '@/presentation/components/VerifyBySmsPanel';
+import { ChannelToggle } from '@/presentation/components/ChannelToggle';
+import { OtpDeliveryNotice } from '@/presentation/components/OtpDeliveryNotice';
 import { canVerifyBySms, type VerificationMethod } from '@/presentation/utils/verification-methods';
 
 function formatCountdown(totalSeconds: number): string {
@@ -23,41 +25,13 @@ function formatCountdown(totalSeconds: number): string {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
 
-/** Una de las dos formas de verificar (correo o SMS), como pastilla seleccionable. */
-function MethodOption({
-  icon: Icon,
-  label,
-  selected,
-  onPress,
-}: {
-  icon: LucideIcon;
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
-      onPress={onPress}
-      className={`min-h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full px-3 py-2.5 ${
-        selected ? 'border border-gold/60 bg-gold/15' : 'active:opacity-80'
-      }`}
-    >
-      <Icon size={16} color={selected ? colors.gold : colors.ash} />
-      <Typography weight="semibold" tone={selected ? 'accent' : 'secondary'}>
-        {label}
-      </Typography>
-    </Pressable>
-  );
-}
-
 export function VerifyEmailScreen() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const user = useAuthStore((state) => state.user);
   // El registro pide correo y celular: el pasajero elige por cual recibir el codigo.
   const smsAvailable = canVerifyBySms(user);
-  const [method, setMethod] = useState<VerificationMethod>('email');
+  // Por defecto SMS (si hay celular para verificar): suele llegar mas rapido que el correo.
+  const [method, setMethod] = useState<VerificationMethod>('sms');
   const bySms = smsAvailable && method === 'sms';
   // Desde el registro es el ultimo paso del alta: se muestra la misma barra.
   const { step } = useLocalSearchParams<{ step?: string }>();
@@ -152,10 +126,11 @@ export function VerifyEmailScreen() {
           <Typography variant="caption" weight="semibold" tone="secondary" className="text-center uppercase tracking-widest">
             Recibir el código por
           </Typography>
-          <View accessibilityRole="radiogroup" className="flex-row gap-2 rounded-full border border-charcoal bg-surface p-1">
-            <MethodOption icon={Mail} label="Correo" selected={!bySms} onPress={() => setMethod('email')} />
-            <MethodOption icon={MessageSquareText} label="SMS" selected={bySms} onPress={() => setMethod('sms')} />
-          </View>
+          <ChannelToggle
+            value={bySms ? 'phone' : 'email'}
+            onChange={(channel) => setMethod(channel === 'phone' ? 'sms' : 'email')}
+            labels={{ phone: 'SMS' }}
+          />
         </View>
       ) : null}
 
@@ -191,6 +166,10 @@ export function VerifyEmailScreen() {
             </Typography>
           </Pressable>
         </GlassSurface>
+      ) : null}
+
+      {code.length === 0 && feedback?.tone !== 'danger' && !isEditingEmail ? (
+        <OtpDeliveryNotice channel="email" secondsLeft={resendSecondsLeft} totalSeconds={EMAIL_RESEND_COOLDOWN_SECONDS} />
       ) : null}
 
       <GlassSurface className="gap-4 rounded-2xl px-3 py-5">
