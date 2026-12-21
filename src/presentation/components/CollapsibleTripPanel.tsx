@@ -11,7 +11,6 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useMotionEnabled } from '@/presentation/hooks/useMotionEnabled';
-import { colors } from '@/presentation/theme/colors';
 
 import { Typography } from './Typography';
 
@@ -168,10 +167,11 @@ export function CollapsibleTripPanel({
 
   const panel = (
     <Animated.View
-      // Mismo fondo y borde que el panel del home (Figma). La sombra hacia
-      // arriba lo despega del mapa: se entiende que es una hoja que se baja.
+      // Mismo fondo y borde que el panel del home y la cotizacion (Figma). Sin
+      // sombra: una sombra oscura hacia arriba rellena las esquinas y las hace
+      // ver rectas contra el mapa.
       className="absolute bottom-0 left-0 right-0 rounded-t-3xl border-t border-charcoal bg-surface px-5"
-      style={[{ boxShadow: `0px -10px 28px ${colors.obsidian}` }, panelStyle]}
+      style={panelStyle}
     >
       {dragFromHandleOnly ? <GestureDetector gesture={handlePan}>{handle}</GestureDetector> : handle}
 
