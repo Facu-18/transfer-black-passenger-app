@@ -33,6 +33,13 @@ interface CollapsibleTripPanelProps {
   onHeightChange: (height: number) => void;
   /** Alto de la zona segura inferior del dispositivo. */
   bottomInset: number;
+  /**
+   * El arrastre se toma solo desde la manija, no desde todo el panel: para
+   * contenido que se scrollea (si no, el gesto del panel le gana al scroll).
+   */
+  dragFromHandleOnly?: boolean;
+  /** Cada vez que sube el contador, el panel se minimiza (por ejemplo al tocar el mapa). 0 = ninguno. */
+  collapseRequest?: number;
   children: ReactNode;
 }
 
@@ -48,6 +55,8 @@ export function CollapsibleTripPanel({
   stateKey,
   onHeightChange,
   bottomInset,
+  dragFromHandleOnly = false,
+  collapseRequest = 0,
   children,
 }: CollapsibleTripPanelProps) {
   const motionEnabled = useMotionEnabled();
@@ -84,6 +93,14 @@ export function CollapsibleTripPanel({
       snapTo(true);
     }
   }, [stateKey]);
+
+  // Pedido de afuera para minimizar: solo reacciona al contador (mismo motivo que arriba con `snapTo`).
+  const handledCollapseRequest = useRef(collapseRequest);
+  useEffect(() => {
+    if (collapseRequest === handledCollapseRequest.current) return;
+    handledCollapseRequest.current = collapseRequest;
+    if (expanded) snapTo(false);
+  }, [collapseRequest]);
 
   // El mapa se acomoda al alto visible final (no en cada cuadro del gesto).
   useEffect(() => {
@@ -127,51 +144,55 @@ export function CollapsibleTripPanel({
     opacity: interpolate(offset.value, [range.value * 0.55, range.value || 1], [0, 1], Extrapolation.CLAMP),
   }));
 
-  return (
-    <GestureDetector gesture={pan}>
-      <Animated.View
-        // Mismo fondo y borde que el panel del home (Figma). La sombra hacia
-        // arriba lo despega del mapa: se entiende que es una hoja que se baja.
-        className="absolute bottom-0 left-0 right-0 rounded-t-3xl border-t border-charcoal bg-surface px-5"
-        style={[{ boxShadow: `0px -10px 28px ${colors.obsidian}` }, panelStyle]}
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={expanded ? 'Ocultar detalles del viaje' : 'Mostrar detalles del viaje'}
-          accessibilityHint={expanded ? undefined : summary}
-          onPress={() => snapTo(!expanded)}
-          hitSlop={{ top: 12, bottom: 4 }}
-          onLayout={(event: LayoutChangeEvent) => setHeaderHeight(event.nativeEvent.layout.height)}
-          className="items-center pb-3 pt-3"
-        >
-          <View className="h-1.5 w-12 rounded-full bg-platinum/20" />
-        </Pressable>
-
-        <View onLayout={(event: LayoutChangeEvent) => setBodyHeight(event.nativeEvent.layout.height)}>
-          {/* El detalle sigue montado al minimizar (conserva su estado y no repite su animacion de entrada). */}
-          <Animated.View
-            style={[{ paddingBottom: bottomInset + 16 }, contentStyle]}
-            pointerEvents={expanded ? 'auto' : 'none'}
-            importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}
-            accessibilityElementsHidden={!expanded}
-          >
-            {children}
-          </Animated.View>
-
-          {/* Linea de resumen: tapa el comienzo del detalle cuando el panel baja. */}
-          <Animated.View
-            pointerEvents={expanded ? 'none' : 'auto'}
-            className="absolute left-0 right-0 top-0 justify-center bg-surface"
-            style={[{ height: SUMMARY_HEIGHT }, summaryStyle]}
-          >
-            <Pressable accessibilityRole="button" accessibilityLabel={summary} onPress={() => snapTo(true)}>
-              <Typography weight="semibold" numberOfLines={1} className="text-center">
-                {summary}
-              </Typography>
-            </Pressable>
-          </Animated.View>
-        </View>
-      </Animated.View>
-    </GestureDetector>
+  const handle = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={expanded ? 'Ocultar detalles del viaje' : 'Mostrar detalles del viaje'}
+      accessibilityHint={expanded ? undefined : summary}
+      onPress={() => snapTo(!expanded)}
+      hitSlop={{ top: 12, bottom: 4 }}
+      onLayout={(event: LayoutChangeEvent) => setHeaderHeight(event.nativeEvent.layout.height)}
+      className="items-center pb-3 pt-3"
+    >
+      <View className="h-1.5 w-12 rounded-full bg-platinum/20" />
+    </Pressable>
   );
+
+  const panel = (
+    <Animated.View
+      // Mismo fondo y borde que el panel del home (Figma). La sombra hacia
+      // arriba lo despega del mapa: se entiende que es una hoja que se baja.
+      className="absolute bottom-0 left-0 right-0 rounded-t-3xl border-t border-charcoal bg-surface px-5"
+      style={[{ boxShadow: `0px -10px 28px ${colors.obsidian}` }, panelStyle]}
+    >
+      {dragFromHandleOnly ? <GestureDetector gesture={pan}>{handle}</GestureDetector> : handle}
+
+      <View onLayout={(event: LayoutChangeEvent) => setBodyHeight(event.nativeEvent.layout.height)}>
+        {/* El detalle sigue montado al minimizar (conserva su estado y no repite su animacion de entrada). */}
+        <Animated.View
+          style={[{ paddingBottom: bottomInset + 16 }, contentStyle]}
+          pointerEvents={expanded ? 'auto' : 'none'}
+          importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}
+          accessibilityElementsHidden={!expanded}
+        >
+          {children}
+        </Animated.View>
+
+        {/* Linea de resumen: tapa el comienzo del detalle cuando el panel baja. */}
+        <Animated.View
+          pointerEvents={expanded ? 'none' : 'auto'}
+          className="absolute left-0 right-0 top-0 justify-center bg-surface"
+          style={[{ height: SUMMARY_HEIGHT }, summaryStyle]}
+        >
+          <Pressable accessibilityRole="button" accessibilityLabel={summary} onPress={() => snapTo(true)}>
+            <Typography weight="semibold" numberOfLines={1} className="text-center">
+              {summary}
+            </Typography>
+          </Pressable>
+        </Animated.View>
+      </View>
+    </Animated.View>
+  );
+
+  return dragFromHandleOnly ? panel : <GestureDetector gesture={pan}>{panel}</GestureDetector>;
 }

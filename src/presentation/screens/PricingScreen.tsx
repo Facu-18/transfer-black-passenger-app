@@ -12,11 +12,10 @@ import {
   UserPlus,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { runOnJS } from 'react-native-reanimated';
+import { useCallback, useMemo, useState } from 'react';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
+import { CollapsibleTripPanel } from '@/presentation/components/CollapsibleTripPanel';
 import { GuestPassengerChip } from '@/presentation/components/GuestPassengerChip';
 import {
   PAYMENT_OPTION_DISPLAY,
@@ -52,8 +51,8 @@ import { appAlert } from '@/presentation/utils/app-alert';
 const INITIAL_PANEL_HEIGHT = 400;
 /** Lugar para la barra superior (volver + destino), asi la hoja nunca la tapa. */
 const TOP_BAR_SPACE = 72;
-/** Recorrido vertical del dedo sobre la manija a partir del cual se abre o se minimiza la hoja. */
-const SWIPE_THRESHOLD = 24;
+/** Alto de la manija de la hoja, que queda fuera del contenido que se scrollea. */
+const HANDLE_SPACE = 32;
 
 /** Fila del bloque de opciones del viaje (Figma, 09): abre su hoja al tocarla. */
 function TripOptionRow({
@@ -152,16 +151,10 @@ export function PricingScreen() {
 
   const [panelHeight, setPanelHeight] = useState(INITIAL_PANEL_HEIGHT);
   const [sheet, setSheet] = useState<'payment' | 'services' | null>(null);
-  const onPanelLayout = (event: LayoutChangeEvent) => setPanelHeight(event.nativeEvent.layout.height);
-  // Hoja minimizada: con la fuente del sistema muy grande tapaba todo el mapa y no
-  // se veia la ruta. Queda la manija y una linea con la tarifa elegida.
-  const [collapsed, setCollapsed] = useState(false);
-  const swipeSheet = Gesture.Pan()
-    .activeOffsetY([-10, 10])
-    .onEnd((event) => {
-      if (event.translationY > SWIPE_THRESHOLD) runOnJS(setCollapsed)(true);
-      else if (event.translationY < -SWIPE_THRESHOLD) runOnJS(setCollapsed)(false);
-    });
+  // La hoja se minimiza (con la fuente del sistema muy grande tapaba todo el mapa):
+  // arrastrando la manija o tocando el mapa, que es lo que el pasajero intenta ver.
+  const [collapseRequest, setCollapseRequest] = useState(0);
+  const collapseSheet = useCallback(() => setCollapseRequest((count) => count + 1), []);
 
   // Sin origen y destino no hay nada que cotizar: se vuelve a elegirlos.
   if (!hasTrip || !origin || !destination) {
@@ -205,6 +198,7 @@ export function PricingScreen() {
         points={selectedRoute?.points ?? []}
         bottomInset={panelHeight}
         nearbyDrivers={nearbyDrivers}
+        onUserTouch={collapseSheet}
       />
 
       <View
@@ -258,44 +252,17 @@ export function PricingScreen() {
         ) : null}
       </View>
 
-      <View
-        onLayout={onPanelLayout}
-        className="absolute bottom-0 left-0 right-0 overflow-hidden rounded-t-3xl border-t border-charcoal bg-surface"
-        style={{ maxHeight: windowHeight - insets.top - TOP_BAR_SPACE }}
+      <CollapsibleTripPanel
+        summary={selectedFare ? `${selectedFare.name} · ${selectedFare.formattedTotal}` : 'Ver tarifas'}
+        stateKey={isLoading ? 'loading' : error ? 'error' : 'quote'}
+        onHeightChange={setPanelHeight}
+        bottomInset={insets.bottom}
+        dragFromHandleOnly
+        collapseRequest={collapseRequest}
       >
-        <GestureDetector gesture={swipeSheet}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={collapsed ? 'Mostrar tarifas' : 'Minimizar tarifas para ver el mapa'}
-            hitSlop={{ top: 12 }}
-            onPress={() => setCollapsed((value) => !value)}
-            className="items-center px-5 pb-2 pt-3"
-          >
-            <View className="h-1 w-10 rounded-full bg-charcoal" />
-          </Pressable>
-        </GestureDetector>
-
-        {collapsed ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Mostrar tarifas"
-            onPress={() => setCollapsed(false)}
-            className="px-5 pt-1"
-            style={{ paddingBottom: insets.bottom + 16 }}
-          >
-            <Typography weight="semibold" numberOfLines={1} className="text-center">
-              {selectedFare ? `${selectedFare.name} · ${selectedFare.formattedTotal}` : 'Ver tarifas'}
-            </Typography>
-            <Typography variant="caption" tone="secondary" className="text-center">
-              Tocá para ver las tarifas
-            </Typography>
-          </Pressable>
-        ) : null}
-
       <ScrollView
-        style={collapsed ? { display: 'none' } : undefined}
-        contentContainerClassName="gap-4 px-5 pt-1"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+        style={{ maxHeight: windowHeight - insets.top - TOP_BAR_SPACE - HANDLE_SPACE - insets.bottom - 16 }}
+        contentContainerClassName="gap-4"
         showsVerticalScrollIndicator={false}
       >
 
@@ -428,7 +395,7 @@ export function PricingScreen() {
           </>
         ) : null}
       </ScrollView>
-      </View>
+      </CollapsibleTripPanel>
 
       <PaymentMethodSheet
         visible={sheet === 'payment'}
