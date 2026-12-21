@@ -1,30 +1,37 @@
 import { router } from 'expo-router';
-import { Lock, Mail, ShieldCheck } from 'lucide-react-native';
+import { Lock, Mail } from 'lucide-react-native';
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
-import { AuthMark } from '@/presentation/components/AuthMark';
+import { AuthHero, AuthTrustNote } from '@/presentation/components/AuthHero';
 import { ChannelToggle, type ContactChannel } from '@/presentation/components/ChannelToggle';
-import { PhoneLoginPanel } from '@/presentation/components/PhoneLoginPanel';
-import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { Screen } from '@/presentation/components/Screen';
+import { SmsCodeVerification } from '@/presentation/components/SmsCodeVerification';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
 import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { useLoginForm } from '@/presentation/hooks/useLoginForm';
-import { colors } from '@/presentation/theme/colors';
+import { usePhoneLogin } from '@/presentation/hooks/usePhoneLogin';
 import { emailField } from '@/presentation/utils/auth-form-fields';
 
+/** Cambio de formulario (correo <-> celular): aparece suave y lo de abajo se acomoda sin saltar. */
+const FORM_ENTERING = FadeIn.duration(260);
+const FORM_LAYOUT = LinearTransition.duration(260);
+
+/** Rediseno 02, 02.1 y 02.2: correo y contrasena, o codigo por SMS al celular. */
 export function LoginScreen() {
   const { form, submit, rateLimit } = useLoginForm();
-  // Correo y contrasena, o codigo por SMS al celular (sin contrasena).
+  const phoneFlow = usePhoneLogin();
   const [channel, setChannel] = useState<ContactChannel>('email');
   const {
     control,
     clearErrors,
     formState: { errors, isSubmitting },
   } = form;
+  // Con el SMS enviado, la pantalla pasa al paso del codigo (02.2).
+  const codeSent = channel === 'phone' && phoneFlow.phoneE164 !== null;
 
   // Si ya escribio un correo valido, se lo lleva al paso de recuperacion.
   const goToForgotPassword = () => {
@@ -45,35 +52,29 @@ export function LoginScreen() {
 
   return (
     <Screen scrollable>
-      <View className="-mx-1 gap-6 pt-8">
-        <View className="items-center gap-3.5">
-          <View className="flex-row items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3 py-1.5">
-            <View className="h-1.5 w-1.5 rounded-full bg-gold" />
-            <Typography variant="caption" weight="semibold" tone="accent" className="uppercase tracking-widest">
-              Acceso pasajeros
-            </Typography>
-          </View>
+      <AuthHero
+        overline={codeSent ? 'Acceso por celular' : 'Transfer Black'}
+        onBack={codeSent ? phoneFlow.reset : undefined}
+        backLabel="Cambiar celular"
+      />
 
-          <AuthMark />
+      <Animated.View layout={FORM_LAYOUT} className="mt-1 gap-8">
+        <Animated.View key={codeSent ? 'code-title' : 'title'} entering={FORM_ENTERING}>
+          <Typography variant="h2">{codeSent ? 'Ingresá el código' : 'Iniciá sesión'}</Typography>
+        </Animated.View>
 
-          <View className="items-center gap-2">
-            <Typography variant="h2">Iniciar sesión</Typography>
-            <View className="flex-row items-center gap-3">
-              <View className="h-px w-6 bg-charcoal" />
-              <Typography variant="caption" weight="medium" tone="secondary" className="uppercase tracking-wider">
-                Bienvenido de nuevo
-              </Typography>
-              <View className="h-px w-6 bg-charcoal" />
-            </View>
-          </View>
-        </View>
-
-        <ChannelToggle value={channel} onChange={setChannel} disabled={isSubmitting} />
+        {codeSent ? null : <ChannelToggle value={channel} onChange={setChannel} disabled={isSubmitting} />}
 
         {channel === 'phone' ? (
-          <PhoneLoginPanel />
+          <Animated.View key="phone" entering={FORM_ENTERING}>
+            <SmsCodeVerification
+              flow={phoneFlow}
+              phoneHint="Te vamos a enviar un código por SMS."
+              verifyLabel="Ingresar"
+            />
+          </Animated.View>
         ) : (
-          <GlassSurface className="w-full gap-4 rounded-3xl px-4 py-5">
+          <Animated.View key="email" entering={FORM_ENTERING} className="gap-4">
             <Controller
               control={control}
               name="email"
@@ -81,7 +82,7 @@ export function LoginScreen() {
                 <VIPTextInput
                   label="Correo electrónico"
                   icon={Mail}
-                  placeholder="Tu correo electrónico"
+                  placeholder="tu@correo.com"
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -138,13 +139,15 @@ export function LoginScreen() {
               loading={isSubmitting}
               disabled={rateLimit.isCoolingDown}
               onPress={() => void submit()}
-              className="mt-2"
+              className="mt-4"
             />
-          </GlassSurface>
+          </Animated.View>
         )}
+      </Animated.View>
 
-        <View className="gap-6">
-          <View className="flex-row flex-wrap items-center justify-center gap-1">
+      <Animated.View layout={FORM_LAYOUT} className="flex-1 justify-end gap-6 pt-10">
+        {codeSent ? null : (
+          <View className="flex-row flex-wrap items-center justify-center gap-1.5">
             <Typography tone="secondary">¿Todavía no tenés cuenta?</Typography>
             {/* replace y no push: ir y volver entre login y registro no debe apilar pantallas. */}
             <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.replace('/register')}>
@@ -153,15 +156,10 @@ export function LoginScreen() {
               </Typography>
             </Pressable>
           </View>
+        )}
 
-          <View className="flex-row items-center justify-center gap-2 border-t border-charcoal pt-4">
-            <ShieldCheck size={14} color={colors.gold} />
-            <Typography variant="caption" tone="secondary">
-              Atención 24/7 · Conexión cifrada
-            </Typography>
-          </View>
-        </View>
-      </View>
+        <AuthTrustNote text={codeSent ? 'No compartas este código con nadie.' : 'Atención 24/7 · Conexión cifrada'} />
+      </Animated.View>
     </Screen>
   );
 }
