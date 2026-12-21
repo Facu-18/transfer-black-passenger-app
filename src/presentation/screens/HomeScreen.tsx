@@ -62,10 +62,8 @@ export function HomeScreen() {
   const isLoadingUser = false;
   const { status: gpsStatus, currentLocation, retry: retryLocation } = useLocationPermissions();
   const { recentPlaces } = useRecentPlaces();
-  const origin = useTripStore((state) => state.origin);
   const setDestination = useTripStore((state) => state.setDestination);
-  const clearStops = useTripStore((state) => state.clearStops);
-  const setPreferredPaymentMethod = useTripStore((state) => state.setPreferredPaymentMethod);
+  const startNewTrip = useTripStore((state) => state.startNewTrip);
   const { nextTrip } = useUpcomingTrips();
   const crashedTripId = useSessionRestoreStore((state) => state.crashedTripId);
   const setCrashedTripId = useSessionRestoreStore((state) => state.setCrashedTripId);
@@ -97,18 +95,15 @@ export function HomeScreen() {
   }, [currentLocation]);
 
   const startSearch = () => {
-    setDestination(null);
-    clearStops();
-    setPreferredPaymentMethod(null);
+    startNewTrip(null);
     router.push('/search');
   };
 
   const selectRecent = (place: Place) => {
+    startNewTrip(null);
     setDestination(place);
-    clearStops();
-    setPreferredPaymentMethod(null);
     // Sin origen (no hay ubicación) se completa en la búsqueda; con origen se pasa directo a cotizar.
-    router.push(origin ? '/pricing' : '/search');
+    router.push(useTripStore.getState().origin ? '/pricing' : '/search');
   };
 
   // Viaje que quedo marcado como "en pantalla" al cerrarse la app la vez
@@ -159,9 +154,7 @@ export function HomeScreen() {
       return;
     }
 
-    setDestination(null);
-    clearStops();
-    setPreferredPaymentMethod('corporate');
+    startNewTrip('corporate');
     router.push('/search');
   };
 

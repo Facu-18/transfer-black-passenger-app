@@ -164,6 +164,10 @@ export interface TripDetailResponse extends TripResponse {
     vehicle: TripVehicleResponse | null;
   } | null;
   final_fare?: string | null;
+  /** Cuando paso a buscar chofer. Ausente en un backend anterior. */
+  searching_at?: string | null;
+  /** Solo en `searching`: hasta cuando busca antes de cancelarse por `no_driver_found`. */
+  search_expires_at?: string | null;
   started_at?: string | null;
   finished_at?: string | null;
   /** Cuando `status` es `cancelled`. Ausente en un backend que todavia no lo manda. */

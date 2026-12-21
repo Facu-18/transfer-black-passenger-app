@@ -158,6 +158,10 @@ export interface Trip {
   vehicle: TripVehicle | null;
   /** Lo que se cobro al finalizar, listo para mostrar; `null` hasta que termina. */
   formattedFinalFare: string | null;
+  /** Cuando paso a buscar chofer; `null` si nunca busco o el backend no lo manda. */
+  searchingAt: Date | null;
+  /** Solo buscando chofer: hasta cuando busca antes de cancelarse por `no_driver_found`. */
+  searchExpiresAt: Date | null;
   startedAt: Date | null;
   finishedAt: Date | null;
   /** Cuando `status` es `cancelled`; `null` en cualquier otro caso. */

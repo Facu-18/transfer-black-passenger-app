@@ -101,15 +101,11 @@ function ServiceRow({ service, onPress }: { service: WhatsAppService; onPress: (
 export function ServicesScreen() {
   const insets = useSafeInsets();
   const { width: screenWidth } = useWindowDimensions();
-  const setDestination = useTripStore((state) => state.setDestination);
-  const clearStops = useTripStore((state) => state.clearStops);
-  const setPreferredPaymentMethod = useTripStore((state) => state.setPreferredPaymentMethod);
+  const startNewTrip = useTripStore((state) => state.startNewTrip);
 
   // Igual que "¿A dónde vamos?" del Home: un pedido nuevo, sin restos del anterior.
   const startPrivateTrip = () => {
-    setDestination(null);
-    clearStops();
-    setPreferredPaymentMethod(null);
+    startNewTrip(null);
     router.push('/search');
   };
 

@@ -61,6 +61,12 @@ interface TripState {
   clearGuestPassenger: () => void;
   setPreferredPaymentMethod: (method: PaymentMethod | null) => void;
   resetTrip: () => void;
+  /**
+   * Arranca un pedido nuevo: la partida vuelve a ser la ubicacion actual (se
+   * puede cambiar despues, como siempre) y se limpian destino y paradas. Sin
+   * esto, una partida elegida a mano quedaba guardada para el pedido siguiente.
+   */
+  startNewTrip: (preferredPaymentMethod: PaymentMethod | null) => void;
 }
 
 /** Viaje en armado: se completa en el Home y en "Planifica tu viaje" y lo consume la cotizacion. */
@@ -133,5 +139,12 @@ export const useTripStore = create<TripState>()((set) => ({
       preferredPaymentMethod: null,
       pendingMapPick: false,
       pendingCheckout: null,
+    })),
+  startNewTrip: (preferredPaymentMethod) =>
+    set((state) => ({
+      origin: state.currentPlace,
+      destinationLocation: null,
+      stops: [],
+      preferredPaymentMethod,
     })),
 }));
