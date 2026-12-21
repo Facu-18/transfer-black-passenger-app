@@ -15,7 +15,7 @@ import { VIPButton } from '@/presentation/components/VIPButton';
 import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { useAccountPhone } from '@/presentation/hooks/useAccountPhone';
 import { useLogout } from '@/presentation/hooks/useLogout';
-import { EMAIL_RESEND_COOLDOWN_SECONDS, VERIFICATION_CODE_LENGTH, useVerifyEmail } from '@/presentation/hooks/useVerifyEmail';
+import { VERIFICATION_CODE_LENGTH, useVerifyEmail } from '@/presentation/hooks/useVerifyEmail';
 import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { canVerifyBySms, type VerificationMethod } from '@/presentation/utils/verification-methods';
 
@@ -187,11 +187,7 @@ export function VerifyEmailScreen() {
             </View>
 
             {code.length === 0 && feedback?.tone !== 'danger' ? (
-              <OtpDeliveryNotice
-                channel="email"
-                secondsLeft={resendSecondsLeft}
-                totalSeconds={EMAIL_RESEND_COOLDOWN_SECONDS}
-              />
+              <OtpDeliveryNotice channel="email" />
             ) : null}
 
             <OtpCodeInput
