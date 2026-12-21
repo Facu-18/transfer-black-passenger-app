@@ -11,7 +11,7 @@ import { describeVerificationCodeError } from '@/presentation/utils/verification
 export const SMS_CODE_LENGTH = 6;
 
 /** Igual a la espera del backend entre dos SMS al mismo numero (`PHONE_OTP_RESEND_COOLDOWN_SECONDS`). */
-const RESEND_COOLDOWN_SECONDS = 60;
+export const SMS_RESEND_COOLDOWN_SECONDS = 60;
 
 export type SmsCodeFeedback = { tone: 'danger' | 'accent'; message: string } | null;
 
@@ -62,7 +62,7 @@ export function useSmsCode({ sendCode, verifyCode, describeError, onUnauthorized
       await sendCode(target);
       setPhoneE164(target);
       clearCode();
-      countdown.restart(RESEND_COOLDOWN_SECONDS);
+      countdown.restart(SMS_RESEND_COOLDOWN_SECONDS);
       setFeedback({ tone: 'accent', message: 'Te enviamos un código por SMS.' });
     } catch (error) {
       if (error instanceof ApiRequestError && error.status === 401 && onUnauthorized) {

@@ -18,7 +18,7 @@ import { describeVerificationCodeError, readVerificationCodeDetail } from '@/pre
 export const VERIFICATION_CODE_LENGTH = 6;
 
 /** Igual al cooldown del backend (`EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS`). */
-const RESEND_COOLDOWN_SECONDS = 45;
+export const EMAIL_RESEND_COOLDOWN_SECONDS = 45;
 
 type Feedback = { tone: 'danger' | 'accent'; message: string } | null;
 
@@ -33,7 +33,7 @@ export function useVerifyEmail() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
-  const countdown = useCountdown(RESEND_COOLDOWN_SECONDS);
+  const countdown = useCountdown(EMAIL_RESEND_COOLDOWN_SECONDS);
   const rateLimit = useRateLimitCooldown();
   // Cambiar el correo (lo escribio mal y el codigo nunca le va a llegar).
   const [isEditingEmail, setIsEditingEmail] = useState(false);
@@ -115,7 +115,7 @@ export function useVerifyEmail() {
         }
         // Tambien es un 429, pero no es "demasiados intentos": va antes del rate limit.
         if (error.code === 'VERIFICATION_RECENTLY_SENT') {
-          countdown.restart(readVerificationCodeDetail(error, 'retry_in_seconds') ?? RESEND_COOLDOWN_SECONDS);
+          countdown.restart(readVerificationCodeDetail(error, 'retry_in_seconds') ?? EMAIL_RESEND_COOLDOWN_SECONDS);
           setFeedback({ tone: 'danger', message: 'Ya te enviamos un código hace instantes. Espera para pedir otro.' });
           return;
         }
@@ -167,7 +167,7 @@ export function useVerifyEmail() {
         setUser({ ...user, email: parsed.data, emailVerified: false });
       }
       setIsEditingEmail(false);
-      countdown.restart(RESEND_COOLDOWN_SECONDS);
+      countdown.restart(EMAIL_RESEND_COOLDOWN_SECONDS);
       setCode('');
       otpRef.current?.clear();
       setFeedback({ tone: 'accent', message: `Te enviamos un código nuevo a ${parsed.data}.` });
@@ -192,7 +192,7 @@ export function useVerifyEmail() {
             setNewEmailError('No pudimos cambiar el correo. Escribinos por WhatsApp y lo resolvemos.');
             return;
           case 'VERIFICATION_RECENTLY_SENT': {
-            const seconds = readVerificationCodeDetail(error, 'retry_in_seconds') ?? RESEND_COOLDOWN_SECONDS;
+            const seconds = readVerificationCodeDetail(error, 'retry_in_seconds') ?? EMAIL_RESEND_COOLDOWN_SECONDS;
             countdown.restart(seconds);
             setNewEmailError(`Ya te enviamos un código hace instantes. Esperá ${seconds} s para cambiar el correo.`);
             return;
