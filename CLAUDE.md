@@ -193,9 +193,11 @@ en un dispositivo. Las dependencias nativas se agregan **siempre** con `npx expo
   al confirmar; la app no las manda en el confirm.
 - **Cuenta por celular o por correo:** `AuthUser.email` puede ser `null` (cuenta creada desde el QR de la
   web exprés o por "Ingresar con mi celular"). La zona privada pide correo **o** celular verificado
-  (`hasVerifiedIdentity`), pero pedir un viaje exige el correo verificado: el backend lo cuenta en
-  `profile_complete`. El login de `/auth/login` no trae `phone_verified_at` (`phoneVerified` queda en
-  `false` hasta `GET /users/me`). Detalle en el README, "Una cuenta por persona".
+  (`hasVerifiedIdentity`), y desde el backend `feat/verificar-con-sms` pedir un viaje tambien: el
+  celular verificado por SMS alcanza (`profile_complete`), y si no, hace falta el correo verificado.
+  Al registrarse, la pantalla de verificacion deja elegir el codigo por correo o por SMS
+  (`POST /users/me/phone/send` y `/verify`). El login de `/auth/login` ya trae `phone_verified_at`
+  (un backend anterior no lo mandaba: `phoneVerified` quedaba en `false` hasta `GET /users/me`). Detalle en el README, "Una cuenta por persona".
 - **Registro y celular:** `POST /auth/register` recibe nombre y celular (y `phone_code` si el celular ya se
   validó por SMS); antes de pasar al paso 2 la app consulta `POST /auth/phone/check`, que responde 409
   `PHONE_ALREADY_REGISTERED` si ese celular ya es el verificado de otra cuenta (por ejemplo, la de la web
