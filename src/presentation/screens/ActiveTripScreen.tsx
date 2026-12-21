@@ -25,7 +25,6 @@ import { useDriverEta } from '@/presentation/hooks/useDriverEta';
 import { useLiveTripTracking } from '@/presentation/hooks/useLiveTripTracking';
 import { useNearbyDrivers } from '@/presentation/hooks/useNearbyDrivers';
 import { useResumeCheckout } from '@/presentation/hooks/useResumeCheckout';
-import { useSearchProgress } from '@/presentation/hooks/useSearchProgress';
 import { isReassigningDriver } from '@/presentation/utils/driver-availability';
 import { useTripStore } from '@/presentation/store/useTripStore';
 import { colors } from '@/presentation/theme/colors';
@@ -137,12 +136,6 @@ export function ActiveTripScreen() {
   const eta = useDriverEta(tripId, driverLocation?.coordinates ?? null, target, view === 'enRoute' || onBoard, quotedRoute);
   // Autos libres cerca de la partida, de fondo mientras se busca chofer.
   const nearbyDrivers = useNearbyDrivers(tripId, view === 'searching');
-  // Barra del radar: cuanto de la ventana de busqueda ya paso.
-  const searchProgress = useSearchProgress(
-    view === 'searching',
-    trip?.searchingAt ?? null,
-    trip?.searchExpiresAt ?? null,
-  );
   // Dynamic Island / pantalla bloqueada (iOS) y notificacion en curso (Android).
   useLiveTripTracking(trip, eta.minutes);
 
@@ -365,7 +358,6 @@ export function ActiveTripScreen() {
                 isCancelling={isCancelling}
                 onCancel={() => void requestCancel('searching')}
                 reassigning={isReassigningDriver(trip)}
-                progress={searchProgress}
               />
             </GlassSurface>
           ) : (view === 'enRoute' || view === 'arrived') && trip ? (
