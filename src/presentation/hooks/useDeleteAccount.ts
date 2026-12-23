@@ -18,7 +18,42 @@ const BUSINESS_ERROR_MESSAGES: Record<string, string> = {
     'Tenés una reserva próxima. Cancelala o esperá a que se complete para eliminar tu cuenta.',
 };
 
-/** Elimina (anonimiza) la cuenta del pasajero y cierra la sesion local. */
+/** Mensaje propio de la baja para ese error, o `null` si le corresponde el generico. */
+export function deleteAccountErrorMessage(error: ApiRequestError): string | null {
+  return BUSINESS_ERROR_MESSAGES[error.code] ?? null;
+}
+
+/**
+ * Limpieza local despues de la baja. La cuenta ya se anonimizo y el backend ya
+ * revoco la sesion y el dispositivo push: ningun fallo en esta parte puede hacer
+ * parecer que la eliminacion fallo (la cuenta ya no existe del lado del servidor,
+ * asi que no hay nada que repetir).
+ */
+export async function finishAccountDeletion(): Promise<void> {
+  try {
+    await pushDeviceStorage.clear();
+  } catch {
+    // Es solo un id local que ya no sirve: no revoca nada en el backend
+    // (ya lo hizo la eliminacion), asi que no vale la pena reintentarlo.
+  }
+
+  try {
+    await useAuthStore.getState().clearSession();
+  } catch {
+    // `clearSession` ya limpia la memoria en su propio finally.
+  }
+
+  useTripStore.getState().resetTrip();
+  usePushNotificationsStore.getState().reset();
+
+  appAlert(
+    'Cuenta eliminada',
+    'Eliminamos tu cuenta correctamente. Gracias por haber sido parte de Transfer Black.',
+    [{ text: 'Entendido', onPress: () => router.replace('/login') }],
+  );
+}
+
+/** Elimina (anonimiza) la cuenta del pasajero con su contraseña y cierra la sesion local. */
 export function useDeleteAccount() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -30,48 +65,17 @@ export function useDeleteAccount() {
     setErrorMessage(null);
 
     try {
-      await deleteAccountAction(password);
+      await deleteAccountAction({ password });
     } catch (error: unknown) {
       setIsDeleting(false);
 
-      if (error instanceof ApiRequestError && BUSINESS_ERROR_MESSAGES[error.code]) {
-        setErrorMessage(BUSINESS_ERROR_MESSAGES[error.code]);
-        return;
-      }
-
-      setErrorMessage(getApiErrorMessage(error, 'No pudimos eliminar tu cuenta. Intentá de nuevo.'));
+      const own = error instanceof ApiRequestError ? deleteAccountErrorMessage(error) : null;
+      setErrorMessage(own ?? getApiErrorMessage(error, 'No pudimos eliminar tu cuenta. Intentá de nuevo.'));
       return;
     }
 
-    // La cuenta ya se anonimizo y el backend ya revoco la sesion y el
-    // dispositivo push: de aca en mas es solo limpieza local, y ningun fallo
-    // en esta parte puede hacer parecer que la eliminacion fallo (la cuenta
-    // ya no existe del lado del servidor, asi que no hay nada que repetir).
-    try {
-      await pushDeviceStorage.clear();
-    } catch {
-      // Es solo un id local que ya no sirve: no revoca nada en el backend
-      // (ya lo hizo la eliminacion), asi que no vale la pena reintentarlo.
-    }
-
-    try {
-      await useAuthStore.getState().clearSession();
-    } catch {
-      // `clearSession` ya limpia la memoria en su propio finally.
-    }
-
-    try {
-      useTripStore.getState().resetTrip();
-      usePushNotificationsStore.getState().reset();
-    } finally {
-      setIsDeleting(false);
-    }
-
-    appAlert(
-      'Cuenta eliminada',
-      'Eliminamos tu cuenta correctamente. Gracias por haber sido parte de Transfer Black.',
-      [{ text: 'Entendido', onPress: () => router.replace('/login') }],
-    );
+    await finishAccountDeletion();
+    setIsDeleting(false);
   };
 
   return { submit, isDeleting, errorMessage };

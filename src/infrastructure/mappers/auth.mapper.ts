@@ -21,6 +21,7 @@ export const AuthMapper = {
       ratingCount: 0,
       // La respuesta de auth es resumida. GET /users/me define el valor real.
       profileComplete: false,
+      hasPassword: true,
       boardingPinEnabled: false,
       boardingPin: null,
       tripPreferences: [],

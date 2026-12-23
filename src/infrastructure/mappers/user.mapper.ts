@@ -32,6 +32,8 @@ export const UserMapper = {
       ratingAverage: user.rating_average,
       ratingCount: user.rating_count,
       profileComplete: user.profile_complete,
+      // Opcional: un backend anterior no lo manda y solo aceptaba la contraseña.
+      hasPassword: user.has_password ?? true,
       // Opcionales: un backend anterior al PIN fijo no los manda.
       boardingPinEnabled: user.boarding_pin_enabled ?? false,
       boardingPin: user.boarding_pin ?? null,

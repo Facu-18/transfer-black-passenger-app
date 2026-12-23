@@ -9,12 +9,13 @@ import type { DeleteAccountRequest, DeleteAccountResponse } from '@/infrastructu
  * obligacion contable; se revocan la sesion y el dispositivo push del lado
  * del backend.
  *
- * Errores: 400 `VALIDATION_ERROR`, 401/403 `INVALID_PASSWORD`,
+ * Se confirma con la contraseña o, en una cuenta creada con el celular, con un
+ * codigo por SMS pedido con `POST /auth/phone/send`.
+ *
+ * Errores: 400 `VALIDATION_ERROR`, 401/403 `INVALID_PASSWORD`, los `VERIFICATION_CODE_*`,
  * 409 `ACCOUNT_HAS_ACTIVE_TRIP`, 409 `ACCOUNT_HAS_UPCOMING_RESERVATION`.
  */
-export async function deleteAccountAction(password: string): Promise<void> {
-  const body: DeleteAccountRequest = { password };
-
+export async function deleteAccountAction(body: DeleteAccountRequest): Promise<void> {
   // El `Content-Type` se repite a proposito: un DELETE con cuerpo es el caso
   // menos probado de los adaptadores HTTP, y conviene no depender de que el
   // header por defecto de la instancia se arrastre para este metodo.

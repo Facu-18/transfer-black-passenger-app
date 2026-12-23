@@ -12,6 +12,8 @@ export interface AuthUser {
   /** Null en una cuenta que entro con el celular y todavia no cargo su mail. */
   email: string | null;
   emailVerified: boolean;
+  /** False en una cuenta creada con el celular: para eliminarla confirma con un codigo por SMS. */
+  hasPassword: boolean;
   /** Celular confirmado por SMS: con el, el ingreso por celular y el QR entran a esta cuenta. */
   phoneVerified: boolean;
   firstName: string | null;
