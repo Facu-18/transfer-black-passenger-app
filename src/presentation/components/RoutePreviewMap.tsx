@@ -24,6 +24,8 @@ interface RoutePreviewMapProps {
   topInset?: number;
   /** Autos disponibles cerca de la partida, de referencia mientras se cotiza. */
   nearbyDrivers?: Coordinates[];
+  /** El pasajero toco o arrastro el mapa (por ejemplo, para bajar la hoja que lo tapa). */
+  onUserTouch?: () => void;
 }
 
 const NONE: Coordinates[] = [];
@@ -43,11 +45,13 @@ export function RoutePreviewMap({
   bottomInset,
   topInset = 140,
   nearbyDrivers = NONE,
+  onUserTouch,
 }: RoutePreviewMapProps) {
   const mapRef = useRef<MapView>(null);
   const [mapReady, setMapReady] = useState(false);
   // Alto del mapa ya medido: con cada cambio de tamaño se vuelve a encuadrar.
   const [mapHeight, setMapHeight] = useState(0);
+  const dragNotified = useRef(false);
 
   // Lo que se encuadra: la ruta cotizada o, mientras llega, los puntos del recorrido.
   const fitCoordinates = useMemo(
@@ -87,6 +91,16 @@ export function RoutePreviewMap({
       customMapStyle={darkMapStyle}
       userInterfaceStyle="dark"
       onMapReady={() => setMapReady(true)}
+      onPress={onUserTouch}
+      // `onPanDrag` llega en cada cuadro del arrastre: se avisa una sola vez por gesto.
+      onPanDrag={() => {
+        if (dragNotified.current) return;
+        dragNotified.current = true;
+        onUserTouch?.();
+      }}
+      onRegionChangeComplete={() => {
+        dragNotified.current = false;
+      }}
       initialRegion={{
         latitude: origin.latitude,
         longitude: origin.longitude,

@@ -48,7 +48,7 @@ export function QuoteFareCard({ option, selected, stopsCount, onPress }: QuoteFa
         </Typography>
         <View className="flex-row items-center gap-1.5">
           <Clock size={14} strokeWidth={2.25} color={colors.obsidian} />
-          <Typography variant="body" weight="semibold" tone="inverse">
+          <Typography variant="body" weight="semibold" tone="inverse" className="shrink">
             {arrival}
           </Typography>
         </View>
