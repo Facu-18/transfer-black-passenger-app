@@ -65,8 +65,8 @@ Expo solo expone al código las variables con prefijo `EXPO_PUBLIC_`, y las **es
 | `EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY` | Key del Maps SDK for Android (ver "Mapa y ubicación" más abajo); queda en el bundle, por eso se restringe por paquete + SHA-1 en Google Cloud Console, no por dominio. Sin ella el mapa de Android funciona pero sin tiles de Google. iOS no la necesita: usa Apple Maps |
 | `EXPO_PUBLIC_SENTRY_DSN` | DSN del proyecto de Sentry (ver "Monitoreo de errores" más abajo). Sin ella, Sentry queda desactivado |
 | `EXPO_PUBLIC_SENTRY_ENABLE_DEV` | `true` para activar Sentry en desarrollo (`__DEV__`) y poder probar el envío a mano; cualquier otro valor (o ausente) lo deja desactivado en desarrollo aunque haya DSN |
-| `EXPO_PUBLIC_TERMS_URL` | URL de los Términos de Servicio; sin ella se usa la del panel por defecto |
-| `EXPO_PUBLIC_PRIVACY_URL` | URL de la Política de Privacidad; sin ella se usa la del panel por defecto |
+| `EXPO_PUBLIC_TERMS_URL` | URL de los Términos de Servicio; sin ella se usa la de la landing (`www.transferblackcba.com/terminos`) |
+| `EXPO_PUBLIC_PRIVACY_URL` | URL de la Política de Privacidad; sin ella se usa la de la landing (`www.transferblackcba.com/privacidad`) |
 
 En un teléfono físico `localhost` apunta al propio teléfono: usar la IP de la PC en la red local. Después de cambiar `.env`, reiniciar Metro.
 
@@ -455,7 +455,7 @@ Si falla solo el paso 2, la cuenta ya existe y la sesión es válida: se sigue i
 
 Las reglas de contraseña del formulario replican las del backend: 8 a 128 caracteres, con minúscula, mayúscula y número.
 
-"Términos de Servicio" y "Política de Privacidad" (acá y en "Mi cuenta" → Ajustes → "Legales") abren esas páginas del panel con `expo-web-browser` (`WebBrowser.openBrowserAsync`); las URLs están en `presentation/utils/legal-links.ts` (`TERMS_URL`, `PRIVACY_URL`), overrideables por `EXPO_PUBLIC_TERMS_URL` / `EXPO_PUBLIC_PRIVACY_URL`.
+"Términos de Servicio" y "Política de Privacidad" (acá y en "Mi cuenta" → Ajustes → "Legales") abren esas páginas de la landing con `expo-web-browser` (`WebBrowser.openBrowserAsync`); las URLs están en `presentation/utils/legal-links.ts` (`TERMS_URL`, `PRIVACY_URL`), overrideables por `EXPO_PUBLIC_TERMS_URL` / `EXPO_PUBLIC_PRIVACY_URL`.
 
 ### Inicio de sesión
 
