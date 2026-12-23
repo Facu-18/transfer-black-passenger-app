@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { OtpCodeInput } from '@/presentation/components/OtpCodeInput';
+import { OtpDeliveryNotice } from '@/presentation/components/OtpDeliveryNotice';
+import { PhoneInput } from '@/presentation/components/PhoneInput';
 import { Typography } from '@/presentation/components/Typography';
 import { VIPButton } from '@/presentation/components/VIPButton';
-import { PhoneInput } from '@/presentation/components/PhoneInput';
 import { SMS_CODE_LENGTH, type useSmsCode } from '@/presentation/hooks/useSmsCode';
 import { formatPhone, invalidPhoneMessage, phoneValueFromE164, toMobileE164 } from '@/presentation/utils/phone';
 
@@ -14,6 +16,10 @@ interface SmsCodeVerificationProps {
   initialPhone?: string | null;
   sendLabel?: string;
   verifyLabel: string;
+  /** Linea debajo del campo del celular, antes de pedir el codigo. */
+  phoneHint?: string;
+  /** Accion extra debajo de "Reenviar codigo" (por ejemplo, "Recibir por correo"). */
+  codeFooter?: ReactNode;
   /**
    * Sin paso del numero: el llamador ya lo tiene (por ejemplo, el campo del
    * formulario) y llama a `flow.send`. Antes de enviar solo se ve el aviso.
@@ -24,19 +30,25 @@ interface SmsCodeVerificationProps {
 function formatSeconds(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 }
 
+/** Entrada de cada paso: aparece suave en vez de reemplazar al anterior de golpe. */
+const STEP_ENTERING = FadeIn.duration(260);
+
 /**
- * Pedir el codigo por SMS para un celular y validarlo. La logica vive en
- * `useSmsCode`; esto es solo la vista, compartida por el ingreso con el celular
- * y la verificacion del celular de la cuenta.
+ * Pedir el codigo por SMS para un celular y validarlo (rediseno 02.1 / 02.2 y
+ * 03.1 / 03.3). La logica vive en `useSmsCode`; esto es solo la vista,
+ * compartida por el ingreso con el celular, la verificacion del registro y la
+ * del celular de la cuenta. El titulo de cada paso lo pone la pantalla.
  */
 export function SmsCodeVerification({
   flow,
   initialPhone = null,
-  sendLabel = 'Enviarme el código',
+  sendLabel = 'Enviar código',
   verifyLabel,
+  phoneHint,
+  codeFooter,
   withPhoneStep = true,
 }: SmsCodeVerificationProps) {
   const [phone, setPhone] = useState(() => phoneValueFromE164(initialPhone));
@@ -64,7 +76,7 @@ export function SmsCodeVerification({
 
   if (!flow.phoneE164) {
     return (
-      <View className="gap-4">
+      <Animated.View key="phone" entering={STEP_ENTERING} className="gap-4">
         <PhoneInput
           returnKeyType="send"
           value={phone}
@@ -76,28 +88,33 @@ export function SmsCodeVerification({
           error={phoneError}
           editable={!flow.isSending}
         />
+        {phoneHint ? (
+          <Typography variant="caption" tone="secondary">
+            {phoneHint}
+          </Typography>
+        ) : null}
         {feedback}
-        <VIPButton title={sendLabel} loading={flow.isSending} onPress={requestCode} />
-      </View>
+        <VIPButton title={sendLabel} loading={flow.isSending} onPress={requestCode} className="mt-4" />
+      </Animated.View>
     );
   }
 
   return (
-    <View className="gap-4">
-      <View className="items-center gap-1">
-        <Typography tone="secondary" className="text-center">
-          Ingresá el código de 6 dígitos que enviamos al{' '}
-          <Typography weight="semibold" tone="accent">
-            {formatPhone(flow.phoneE164)}
-          </Typography>
-          .
-        </Typography>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={flow.reset}>
-          <Typography variant="caption" weight="semibold" tone="accent" className="underline">
-            Cambiar número
+    <Animated.View key="code" entering={STEP_ENTERING} className="gap-6">
+      <View className="gap-1">
+        <Typography tone="secondary">Te enviamos un SMS al</Typography>
+        <Typography weight="semibold">{formatPhone(flow.phoneE164)}</Typography>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={flow.reset} className="mt-2 self-start">
+          <Typography variant="caption" weight="semibold" tone="accent">
+            Cambiar celular
           </Typography>
         </Pressable>
       </View>
+
+      {/* Mientras no escribio nada: el codigo esta viajando. */}
+      {flow.code.length === 0 && flow.feedback?.tone !== 'danger' ? (
+        <OtpDeliveryNotice channel="sms" />
+      ) : null}
 
       <OtpCodeInput
         ref={flow.otpRef}
@@ -109,31 +126,33 @@ export function SmsCodeVerification({
 
       {feedback}
 
-      <VIPButton
-        title={verifyLabel}
-        loading={flow.isVerifying}
-        disabled={flow.code.length !== SMS_CODE_LENGTH}
-        onPress={() => void flow.verify()}
-      />
+      <View className="gap-5">
+        <VIPButton
+          title={verifyLabel}
+          loading={flow.isVerifying}
+          disabled={flow.code.length !== SMS_CODE_LENGTH}
+          onPress={() => void flow.verify()}
+        />
 
-      <View className="flex-row flex-wrap items-center justify-center gap-1">
-        <Typography tone="secondary">¿No te llegó?</Typography>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ disabled: !flow.canResend, busy: flow.isSending }}
           disabled={!flow.canResend}
           hitSlop={8}
           onPress={() => void flow.resend()}
+          className="self-center"
         >
-          <Typography weight="semibold" tone={flow.canResend ? 'accent' : 'secondary'}>
+          <Typography variant="caption" weight="semibold" tone={flow.canResend ? 'accent' : 'secondary'}>
             {flow.isSending
               ? 'Enviando…'
               : flow.resendSecondsLeft > 0
-                ? `Reenviar en ${formatSeconds(flow.resendSecondsLeft)}`
+                ? `Reenviar código en ${formatSeconds(flow.resendSecondsLeft)}`
                 : 'Reenviar código'}
           </Typography>
         </Pressable>
+
+        {codeFooter}
       </View>
-    </View>
+    </Animated.View>
   );
 }

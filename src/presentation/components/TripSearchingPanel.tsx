@@ -17,35 +17,6 @@ interface TripSearchingPanelProps {
   onCancel: () => void;
   /** El chofer reservado no tomo el viaje y se busca otro: copia neutra, sin el motivo. */
   reassigning?: boolean;
-  /** Avance de la busqueda (0 a 1) sobre el tiempo maximo que se busca chofer. */
-  progress: number;
-}
-
-/** Barra del tiempo de busqueda: cuanto de la ventana para conectar con un chofer ya paso. */
-function SearchProgressBar({ progress }: { progress: number }) {
-  const percent = Math.round(progress * 100);
-
-  return (
-    <View
-      className="gap-2"
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel="Tiempo de búsqueda de chofer"
-      accessibilityValue={{ min: 0, max: 100, now: percent }}
-    >
-      <View className="flex-row items-center justify-between gap-3">
-        <Typography variant="caption" weight="semibold" tone="secondary" className="shrink">
-          Conectando con un chofer
-        </Typography>
-        <Typography variant="caption" weight="semibold" tone="accent">
-          {percent}%
-        </Typography>
-      </View>
-      <View className="h-1.5 w-full overflow-hidden rounded-full bg-charcoal">
-        <View className="h-full rounded-full bg-gold" style={{ width: `${percent}%` }} />
-      </View>
-    </View>
-  );
 }
 
 /** Panel del radar: la busqueda en curso y la salida para cancelarla. */
@@ -57,7 +28,6 @@ export function TripSearchingPanel({
   isCancelling,
   onCancel,
   reassigning = false,
-  progress,
 }: TripSearchingPanelProps) {
   return (
     <View className="gap-5">
@@ -77,8 +47,6 @@ export function TripSearchingPanel({
             : 'Le avisamos a los choferes más cercanos. Te confirmamos apenas uno acepte.'}
         </Typography>
       </View>
-
-      <SearchProgressBar progress={progress} />
 
       <TripRouteCard origin={origin} stops={stops} destination={destination} fare={fare} />
 

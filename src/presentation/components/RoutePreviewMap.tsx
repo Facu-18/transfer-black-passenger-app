@@ -27,6 +27,12 @@ interface RoutePreviewMapProps {
 }
 
 const NONE: Coordinates[] = [];
+/**
+ * Radio de las esquinas superiores del panel (`rounded-t-3xl`): el mapa se mete
+ * esa medida debajo del panel para que detras de las esquinas se vea mapa y no
+ * el fondo negro de la pantalla.
+ */
+const SHEET_CORNER_RADIUS = 24;
 
 /** Mapa oscuro con la ruta del viaje, encuadrada entre origen y destino. */
 export function RoutePreviewMap({
@@ -58,10 +64,10 @@ export function RoutePreviewMap({
     const coordinates = fitCoordinatesRef.current;
 
     if (!mapReady || mapHeight === 0) return;
-    // El mapa ya termina donde empieza el panel (ver `marginBottom`): solo hace
-    // falta margen para la barra de arriba y un respiro abajo.
+    // El mapa termina casi donde empieza el panel (ver `marginBottom`): margen para
+    // la barra de arriba y, abajo, un respiro mas lo que tapan las esquinas.
     mapRef.current?.fitToCoordinates(coordinates, {
-      edgePadding: { top: topInset, right: 64, bottom: 48, left: 64 },
+      edgePadding: { top: topInset, right: 64, bottom: 48 + SHEET_CORNER_RADIUS, left: 64 },
       animated: true,
     });
   }, [fitKey, mapReady, mapHeight, topInset]);
@@ -69,10 +75,13 @@ export function RoutePreviewMap({
   return (
     <MapView
       ref={mapRef}
-      // El mapa termina donde empieza el panel: asi el logo de Google queda a la
-      // vista (es obligatorio) y el encuadre no depende de `mapPadding`, que en
-      // Android llega al mapa nativo despues del comando de encuadre del mismo render.
-      style={{ flex: 1, marginBottom: bottomInset }}
+      // El mapa termina donde empieza el panel, salvo el redondeo de sus esquinas:
+      // asi el logo de Google queda a la vista (es obligatorio) y el encuadre no
+      // depende de un `mapPadding` que cambie, que en Android llega al mapa nativo
+      // despues del comando de encuadre del mismo render.
+      style={{ flex: 1, marginBottom: Math.max(0, bottomInset - SHEET_CORNER_RADIUS) }}
+      // Fijo, asi no compite con el encuadre: sube el logo por encima de las esquinas del panel.
+      mapPadding={{ top: 0, right: 0, bottom: SHEET_CORNER_RADIUS, left: 0 }}
       onLayout={(event) => setMapHeight(Math.round(event.nativeEvent.layout.height))}
       provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
       customMapStyle={darkMapStyle}
