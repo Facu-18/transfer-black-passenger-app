@@ -190,7 +190,7 @@ Expo Router con rutas en `src/app/` (`package.json` → `"main": "expo-router/en
 | `/activity` | `(app)/(tabs)/activity.tsx` | "Viajes": historial paginado, con filtros |
 | `/account` | `(app)/(tabs)/account.tsx` | Provisoria; con el perfil completo muestra un resumen de solo lectura con "Modificar datos", notificaciones, legales, "Eliminar mi cuenta" y permite cerrar sesión |
 | `/complete-profile` | `(app)/complete-profile.tsx` | A donde manda el guard de perfil incompleto al pedir un viaje; mismo formulario que `/account`, con el aviso de por qué y vuelta al pedido en curso al guardar |
-| `/delete-account` | `(app)/delete-account.tsx` | "Eliminar mi cuenta": explica las consecuencias y pide la contraseña para confirmar |
+| `/delete-account` | `(app)/delete-account.tsx` | "Eliminar mi cuenta": explica las consecuencias y pide la contraseña (o un código por SMS) para confirmar |
 | `/search` | `(app)/search.tsx` | "Planifica tu viaje" |
 | `/guest` | `(app)/guest.tsx` | "Pasajero invitado": carga los datos de un tercero para viajar en su nombre |
 | `/pricing` | `(app)/pricing.tsx` | Cotización, categoría y confirmación |
@@ -415,7 +415,8 @@ Catálogo de descuentos en comercios para pasajeros (`BenefitsScreen`), su detal
 
 "Mi cuenta" → Ajustes → "Eliminar mi cuenta" (`DeleteAccountScreen`, hook `useDeleteAccount`, ruta `/delete-account`) explica las consecuencias (se borran los datos personales; los viajes y comprobantes se conservan anonimizados por obligación contable; no se puede deshacer), pide la contraseña y confirma con una alerta destructiva antes de llamar a `DELETE /users/me` con `{ password }`.
 
-- **No es un borrado físico**: el backend anonimiza la cuenta. Errores propios: `INVALID_PASSWORD` (401/403), `ACCOUNT_HAS_ACTIVE_TRIP` y `ACCOUNT_HAS_UPCOMING_RESERVATION` (409, con un mensaje propio cada uno); cualquier otro cae al genérico de `getApiErrorMessage`.
+- **Cuenta sin contraseña** (creada con el celular, `hasPassword` en `false`): confirma con un código por SMS a su celular verificado (`useDeleteAccountByPhone`, `POST /auth/phone/send` y `DELETE /users/me` con `{ code }`). La alerta va antes de enviar el código, porque al completarlo se valida solo. `deleteAccountMethod` decide cuál corresponde.
+- **No es un borrado físico**: el backend anonimiza la cuenta. Errores propios: `INVALID_PASSWORD` (403), `ACCOUNT_HAS_ACTIVE_TRIP` y `ACCOUNT_HAS_UPCOMING_RESERVATION` (409, con un mensaje propio cada uno); cualquier otro cae al genérico de `getApiErrorMessage`.
 - **Éxito**: el backend ya revocó la sesión y el dispositivo push; la app solo limpia lo local (revoca el dispositivo push si falla no bloquea, `clearSession()`, `resetTrip()`, reset de notificaciones) y vuelve a `/login` con un aviso de confirmación.
 
 ## API y sesión
