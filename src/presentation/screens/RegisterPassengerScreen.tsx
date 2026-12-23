@@ -6,7 +6,6 @@ import { Pressable, View } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { AuthHero } from '@/presentation/components/AuthHero';
-import { GlassSurface } from '@/presentation/components/GlassSurface';
 import { PhoneInput } from '@/presentation/components/PhoneInput';
 import { Screen } from '@/presentation/components/Screen';
 import { Typography } from '@/presentation/components/Typography';
@@ -67,14 +66,14 @@ export function RegisterPassengerScreen() {
         backDisabled={isSubmitting}
       />
 
-      {/* Cambio de paso: el titulo y el formulario aparecen suaves y la tarjeta cambia de alto sin saltar. */}
+      {/* Cambio de paso: el titulo y el formulario aparecen suaves y lo de abajo se acomoda sin saltar. */}
       <Animated.View key={`title-${step}`} entering={STEP_ENTERING} className="mt-1 gap-2">
         <Typography variant="h2">{copy.title}</Typography>
         <Typography tone="secondary">{copy.subtitle}</Typography>
       </Animated.View>
 
       <Animated.View layout={STEP_LAYOUT} className="mt-6">
-        <GlassSurface className="w-full rounded-3xl px-4 py-5">
+        <View className="w-full">
           {step === 1 ? (
             <Animated.View key="step-1" entering={STEP_ENTERING} className="gap-4">
               <Controller
@@ -255,7 +254,7 @@ export function RegisterPassengerScreen() {
               <VIPButton title="Crear cuenta" loading={isSubmitting} onPress={() => void submit()} className="mt-2" />
             </Animated.View>
           )}
-        </GlassSurface>
+        </View>
       </Animated.View>
 
       <Animated.View layout={STEP_LAYOUT} className="flex-row flex-wrap items-center justify-center gap-1.5 pt-6">
