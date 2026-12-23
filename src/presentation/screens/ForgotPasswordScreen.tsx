@@ -9,7 +9,6 @@ import { VIPButton } from '@/presentation/components/VIPButton';
 import { VIPTextInput } from '@/presentation/components/VIPTextInput';
 import { useForgotPasswordForm } from '@/presentation/hooks/useForgotPasswordForm';
 import { colors } from '@/presentation/theme/colors';
-import { GlassSurface } from '@/presentation/components/GlassSurface';
 
 export function ForgotPasswordScreen() {
   const { email: emailParam } = useLocalSearchParams<{ email?: string }>();
@@ -49,7 +48,7 @@ export function ForgotPasswordScreen() {
         </View>
       </View>
 
-      <GlassSurface className="w-full gap-4 rounded-2xl p-5">
+      <View className="w-full gap-4">
         <Controller
           control={control}
           name="email"
@@ -87,7 +86,7 @@ export function ForgotPasswordScreen() {
           onPress={() => void submit()}
           className="mt-2"
         />
-      </GlassSurface>
+      </View>
     </Screen>
   );
 }
