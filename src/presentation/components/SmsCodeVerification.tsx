@@ -25,6 +25,8 @@ interface SmsCodeVerificationProps {
    * formulario) y llama a `flow.send`. Antes de enviar solo se ve el aviso.
    */
   withPhoneStep?: boolean;
+  /** Falso si el codigo solo vale para ese celular (el de la cuenta): no se ofrece usar otro. */
+  canChangePhone?: boolean;
 }
 
 function formatSeconds(totalSeconds: number): string {
@@ -50,6 +52,7 @@ export function SmsCodeVerification({
   phoneHint,
   codeFooter,
   withPhoneStep = true,
+  canChangePhone = true,
 }: SmsCodeVerificationProps) {
   const [phone, setPhone] = useState(() => phoneValueFromE164(initialPhone));
   const [phoneError, setPhoneError] = useState<string | undefined>(undefined);
@@ -104,11 +107,13 @@ export function SmsCodeVerification({
       <View className="gap-1">
         <Typography tone="secondary">Te enviamos un SMS al</Typography>
         <Typography weight="semibold">{formatPhone(flow.phoneE164)}</Typography>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={flow.reset} className="mt-2 self-start">
-          <Typography variant="caption" weight="semibold" tone="accent">
-            Cambiar celular
-          </Typography>
-        </Pressable>
+        {canChangePhone ? (
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={flow.reset} className="mt-2 self-start">
+            <Typography variant="caption" weight="semibold" tone="accent">
+              Cambiar celular
+            </Typography>
+          </Pressable>
+        ) : null}
       </View>
 
       {/* Mientras no escribio nada: el codigo esta viajando. */}

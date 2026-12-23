@@ -7,6 +7,7 @@ export interface CurrentUserResponse {
   id: string;
   email: string | null;
   email_verified_at: string | null;
+  has_password?: boolean;
   status: 'active' | 'blocked' | 'deleted';
   first_name: string | null;
   last_name: string | null;
@@ -57,10 +58,8 @@ export interface UpdateCurrentUserRequest {
   trip_preferences?: string[];
 }
 
-/** Cuerpo de `DELETE /users/me`: pide la contraseña para confirmar. */
-export interface DeleteAccountRequest {
-  password: string;
-}
+/** Cuerpo de `DELETE /users/me`: la contraseña, o el codigo por SMS si la cuenta no tiene. */
+export type DeleteAccountRequest = { password: string } | { code: string };
 
 /** `DELETE /users/me` anonimiza la cuenta (no la borra fisicamente): no hay nada mas que confirmar. */
 export interface DeleteAccountResponse {
