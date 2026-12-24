@@ -23,7 +23,13 @@ export interface FareOption {
   expiresAt: Date;
   /** Recargo por Zona Roja ya incluido en `totalAmount`; `null` si no hay. */
   redZoneSurcharge: FareBreakdownItem | null;
+  /** Peaje de la ruta de esta tarifa, ya incluido en `totalAmount` (nunca se suma); `null` si no hay. */
+  tolls: FareBreakdownItem | null;
+  /** `unknown`: hay un peaje sin precio conocido, que el total no incluye. */
+  tollsStatus: TollsStatus;
 }
+
+export type TollsStatus = 'none' | 'known' | 'unknown';
 
 export interface QuotedRoute {
   distanceKm: number;
@@ -187,6 +193,8 @@ export interface Trip {
   serviceType: { code: string; name: string } | null;
   /** Desglose de la cotizacion confirmada; `null` con un backend que todavia no lo manda. */
   fareBreakdown: FareBreakdown | null;
+  /** Peaje ya incluido en la tarifa cotizada y en la cobrada; `null` si no hay. */
+  tolls: FareBreakdownItem | null;
   /** Indica si el conductor debe validar un codigo antes de iniciar el viaje. */
   requirePin: boolean;
   /** Codigo visible para el pasajero; `null` cuando no se solicito o no esta disponible. */
@@ -220,6 +228,8 @@ export interface FareBreakdown {
   discount: FareBreakdownItem;
   /** Cargos adicionales; se muestra solo cuando es mayor a cero. */
   fees: FareBreakdownItem;
+  /** Peaje, ya incluido en `total`; se muestra solo cuando es mayor a cero. */
+  tolls: FareBreakdownItem;
   total: FareBreakdownItem;
   currency: string;
 }

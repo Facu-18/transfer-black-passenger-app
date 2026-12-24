@@ -46,6 +46,7 @@ import {
   getCorporateRemainingMessage,
 } from '@/presentation/utils/corporate-eligibility-copy';
 import { appAlert } from '@/presentation/utils/app-alert';
+import { tollWarning } from '@/presentation/utils/toll-copy';
 
 /** Alto estimado del panel hasta que se mide: evita un encuadre raro en el primer frame. */
 const INITIAL_PANEL_HEIGHT = 400;
@@ -164,6 +165,8 @@ export function PricingScreen() {
   const confirmLabel = selectedFare ? `Confirmar ${selectedFare.name} · ${selectedFare.formattedTotal}` : 'Confirmar viaje';
   // El mapa y el resumen muestran la ruta de la tarifa elegida: Estandar va por otra que Prioridad.
   const selectedRoute = selectedFare?.route ?? quote?.route ?? null;
+  // El peaje depende de la ruta: se avisa el de la tarifa elegida.
+  const tollNotice = selectedFare ? tollWarning(selectedFare.tollsStatus) : null;
   const changeRoute = () => (router.canGoBack() ? router.back() : router.replace('/search'));
 
   // Zona Roja: con `blocked` no se puede pedir hasta cambiar el punto; con una
@@ -321,6 +324,15 @@ export function PricingScreen() {
                 </View>
               ) : null}
             </View>
+
+            {tollNotice ? (
+              <View accessibilityRole="alert" className="flex-row items-start gap-3 rounded-2xl border border-gold/30 bg-gold/10 px-4 py-3">
+                <CircleAlert size={18} color={colors.gold} />
+                <Typography variant="caption" tone="secondary" className="flex-1 leading-5">
+                  {tollNotice}
+                </Typography>
+              </View>
+            ) : null}
 
             {redZone ? (
               <RedZoneNoticeBanner
