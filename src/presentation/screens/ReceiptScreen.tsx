@@ -18,6 +18,7 @@ import { useTripReceipt } from '@/presentation/hooks/useTripReceipt';
 import { useTripStore } from '@/presentation/store/useTripStore';
 import { colors } from '@/presentation/theme/colors';
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from '@/presentation/utils/payment-labels';
+import { tollIncludedLabel } from '@/presentation/utils/toll-copy';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
 
 /** Tiempo que se ve el agradecimiento antes de volver al Home. */
@@ -58,6 +59,7 @@ function ReceiptCard({ trip }: { trip: Trip }) {
   const method = PAYMENT_METHOD_LABELS[trip.paymentMethod] ?? 'Pago';
   const status = trip.paymentStatus ? PAYMENT_STATUS_LABELS[trip.paymentStatus] : null;
   const paid = trip.paymentStatus === 'paid';
+  const tolls = tollIncludedLabel(trip.tolls);
 
   return (
     <>
@@ -89,6 +91,11 @@ function ReceiptCard({ trip }: { trip: Trip }) {
         <Typography variant="h1" style={{ fontSize: 40, lineHeight: 46 }} accessibilityLabel={`Monto total ${trip.formattedFinalFare ?? trip.formattedFare ?? ''}`}>
           {trip.formattedFinalFare ?? trip.formattedFare ?? '—'}
         </Typography>
+        {tolls ? (
+          <Typography variant="caption" tone="secondary">
+            {tolls}
+          </Typography>
+        ) : null}
       </View>
 
       {tripFacts(trip).length > 0 ? (
