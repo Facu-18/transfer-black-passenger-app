@@ -84,7 +84,7 @@ test('peaje conocido: se avisa que esta incluido y el total no se duplica', () =
 
   assert.equal(option.tolls.amount, 1500);
   assert.equal(option.tollsStatus, 'known');
-  assert.equal(plain(tollIncludedLabel(option.tolls)), 'Incluye$1.500depeaje');
+  assert.equal(plain(tollIncludedLabel(option.tolls)), 'Yasumadoaltotal·Peajes:$1.500');
   assert.equal(tollWarning(option.tollsStatus), null);
   assert.equal(option.totalAmount, '21500.00');
   assert.equal(plain(option.formattedTotal), '$21.500');

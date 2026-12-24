@@ -1,8 +1,8 @@
 import type { FareBreakdownItem, TollsStatus } from '@/infrastructure/interfaces/trips';
 
-/** "Incluye $ 1.500 de peaje": aclara el total, que ya lo trae sumado. `null` sin peaje. */
+/** "Ya sumado al total · Peajes: $ 1.500": aclara que el total ya lo trae. `null` sin peaje. */
 export function tollIncludedLabel(tolls: FareBreakdownItem | null): string | null {
-  return tolls ? `Incluye ${tolls.formattedAmount} de peaje` : null;
+  return tolls ? `Ya sumado al total · Peajes: ${tolls.formattedAmount}` : null;
 }
 
 /** Aviso cuando la ruta pasa por un peaje cuyo precio el backend no conoce; `null` si no hace falta. */
