@@ -189,6 +189,10 @@ en un dispositivo. Las dependencias nativas se agregan **siempre** con `npx expo
   cada categoría viene aparte, en `pricing.red_zone_surcharge_amount`, y ya está sumado a `total_amount`. El backend
   guarda la evaluación en el borrador y al confirmar responde 422 `RED_ZONE_BLOCKED` si estaba bloqueada; no hay
   campo para "aceptar" una condición especial, así que esa confirmación es solo de la app (`red-zone.mapper.ts`).
+- **Peaje:** `total_amount`, `estimated_fare` y `final_fare` **ya lo incluyen: nunca sumarlo**. En la cotización viene
+  por categoría (`pricing.tolls_amount` y `tolls_status`), porque cada una va por su propia ruta; `unknown` es un peaje
+  sin precio conocido, que el total no incluye, y la app lo advierte. En el detalle, `fare_breakdown.tolls` trae, si el
+  viaje se cortó en curso, solo el que se llegó a pasar. Los textos salen de `presentation/utils/toll-copy.ts`.
 - **Preferencias de viaje:** viven en la cuenta (`trip_preferences` de `/users/me`) y el backend las copia al viaje
   al confirmar; la app no las manda en el confirm.
 - **Cuenta por celular o por correo:** `AuthUser.email` puede ser `null` (cuenta creada desde el QR de la

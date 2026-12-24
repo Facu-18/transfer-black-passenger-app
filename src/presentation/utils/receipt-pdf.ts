@@ -63,6 +63,8 @@ function fareBreakdownRows(trip: Trip): string {
     row('Tiempo', breakdown.time.formattedAmount),
     breakdown.discount.amount > 0 ? row('Descuento', `- ${breakdown.discount.formattedAmount}`) : '',
     breakdown.fees.amount > 0 ? row('Cargos', breakdown.fees.formattedAmount) : '',
+    // Informativo: el total ya lo incluye.
+    breakdown.tolls.amount > 0 ? row('Peaje', breakdown.tolls.formattedAmount) : '',
   ].join('');
 
   return `
@@ -189,6 +191,7 @@ export function buildReceiptHtml(trip: Trip): string {
                 <tr><th colspan="2">Viaje finalizado antes de llegar</th></tr>
                 ${row('Finalizado por', endedByShortLabel(trip.earlySettlement.endedBy))}
                 ${row('Total cotizado', trip.earlySettlement.quoted?.formattedAmount ?? null)}
+                ${row('Peaje', trip.tolls?.formattedAmount ?? null)}
                 ${row('Total cobrado', trip.earlySettlement.charged.formattedAmount)}
               </table>`
             : fareBreakdownRows(trip)

@@ -200,6 +200,8 @@ export function TripDetailScreen() {
                   <BreakdownRow label="Descuento" value={`- ${breakdown.discount.formattedAmount}`} />
                 ) : null}
                 {breakdown.fees.amount > 0 ? <BreakdownRow label="Cargos" value={breakdown.fees.formattedAmount} /> : null}
+                {/* Informativo: el total ya lo incluye. */}
+                {breakdown.tolls.amount > 0 ? <BreakdownRow label="Peaje" value={breakdown.tolls.formattedAmount} /> : null}
                 {/* Con paradas la distancia (y el precio) es la del recorrido completo: se aclara. */}
                 {trip.stops.length > 0 ? (
                   <Typography variant="caption" tone="secondary">

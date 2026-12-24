@@ -4,6 +4,7 @@ import type { Coordinates } from '@/infrastructure/interfaces/places';
 import type {
   ConfirmedTrip,
   FareBreakdown,
+  FareBreakdownItem,
   FareOption,
   QuotedRoute,
   RideQuote,
@@ -108,6 +109,13 @@ function toTripThirdParty(thirdParty: TripDetailResponse['third_party']): TripTh
     : null;
 }
 
+/** Importe opcional que ya esta dentro del total (recargo, peaje): `null` si no vino o es cero. */
+function toIncludedAmount(amount: string | undefined, currency: string): FareBreakdownItem | null {
+  return amount && Number(amount) > 0
+    ? { amount: Number(amount), formattedAmount: formatAmount(amount, currency) }
+    : null;
+}
+
 function toFareBreakdown(fareBreakdown: TripFareBreakdownResponse | null | undefined): FareBreakdown | null {
   if (!fareBreakdown) {
     return null;
@@ -124,6 +132,7 @@ function toFareBreakdown(fareBreakdown: TripFareBreakdownResponse | null | undef
     time: toItem(fareBreakdown.time),
     discount: toItem(fareBreakdown.discount),
     fees: toItem(fareBreakdown.fees),
+    tolls: toItem(fareBreakdown.tolls ?? '0'),
     total: toItem(fareBreakdown.total),
     currency: fareBreakdown.currency,
   };
@@ -205,6 +214,7 @@ export const TripQuoteMapper = {
       coordinator: toTripCoordinator(trip.chat ?? null),
       serviceType: trip.service_type ?? null,
       fareBreakdown: toFareBreakdown(trip.fare_breakdown),
+      tolls: toIncludedAmount(trip.fare_breakdown?.tolls ?? trip.tolls_amount, trip.currency),
       requirePin: trip.require_pin ?? false,
       boardingPin: trip.boarding_pin ?? null,
       bookingType: trip.booking_type ?? 'immediate',
@@ -239,13 +249,9 @@ export const TripQuoteMapper = {
       formattedTotal: formatAmount(quote.pricing.total_amount, quote.currency),
       currency: quote.currency,
       expiresAt: new Date(quote.expires_at),
-      redZoneSurcharge:
-        quote.pricing.red_zone_surcharge_amount && Number(quote.pricing.red_zone_surcharge_amount) > 0
-          ? {
-              amount: Number(quote.pricing.red_zone_surcharge_amount),
-              formattedAmount: formatAmount(quote.pricing.red_zone_surcharge_amount, quote.currency),
-            }
-          : null,
+      redZoneSurcharge: toIncludedAmount(quote.pricing.red_zone_surcharge_amount, quote.currency),
+      tolls: toIncludedAmount(quote.pricing.tolls_amount, quote.currency),
+      tollsStatus: quote.pricing.tolls_status ?? 'none',
     }));
 
     return {

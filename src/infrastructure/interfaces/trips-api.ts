@@ -28,7 +28,14 @@ export interface RideQuoteResponse {
     /** Ruta con la que se cotizo esta tarifa. Opcional: un backend anterior solo manda el `route` raiz. */
     route?: { distance_km: number; duration_minutes: number; polyline: string };
     /** `red_zone_surcharge_amount` solo viene si la Zona Roja suma recargo; ya esta incluido en `total_amount`. */
-    pricing: { total_amount: string; red_zone_surcharge_amount?: string };
+    pricing: {
+      total_amount: string;
+      red_zone_surcharge_amount?: string;
+      /** Peaje de la ruta de esta tarifa; ya esta incluido en `total_amount`. Ausente en un backend anterior. */
+      tolls_amount?: string;
+      /** `unknown`: la ruta pasa por un peaje sin precio conocido, que no esta en el total. */
+      tolls_status?: TollsStatusResponse;
+    };
     currency: string;
     expires_at: string;
   }>;
@@ -41,6 +48,8 @@ export interface RideQuoteResponse {
   redZoneAlert?: RedZoneAlertResponse;
   safetyFlags?: RedZoneAlertResponse;
 }
+
+export type TollsStatusResponse = 'none' | 'known' | 'unknown';
 
 /** Politica que Operaciones le asigna a una Zona Roja. */
 export type RedZonePolicyResponse =
@@ -190,6 +199,8 @@ export interface TripDetailResponse extends TripResponse {
   chat?: ChatInfoResponse | null;
   /** Categoria elegida al confirmar. Ausente en un backend que todavia no la manda. */
   service_type?: TripServiceTypeResponse | null;
+  /** Peaje ya incluido en `estimated_fare` y `final_fare`. Ausente en un backend anterior. */
+  tolls_amount?: string;
   /** Desglose de la cotizacion. Ausente en un backend que todavia no lo manda. */
   fare_breakdown?: TripFareBreakdownResponse | null;
   /**
@@ -237,6 +248,8 @@ export interface TripFareBreakdownResponse {
   time: string;
   discount: string;
   fees: string;
+  /** Peaje ya incluido en `total`; en un viaje cortado en curso, solo el que se llego a pasar. */
+  tolls?: string;
   total: string;
   currency: string;
 }
