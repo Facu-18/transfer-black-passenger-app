@@ -1,4 +1,4 @@
-import { Clock, Route } from 'lucide-react-native';
+import { Clock, Coins, Route } from 'lucide-react-native';
 import { View } from 'react-native';
 
 import type { FareOption } from '@/infrastructure/interfaces/trips';
@@ -23,10 +23,10 @@ const kmFormatter = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 1 })
  * Tarifa de una categoria (Figma, 09 · "Tarifa · Estándar" / "Tarifa ·
  * Prioridad"): la elegida en metal dorado y la otra en metal plateado; el
  * color es lo que marca la seleccion. Las dos usan el mismo auto: lo que
- * cambia es el recorrido, por eso cada una muestra en cuanto llega (bajo el
- * nombre) y los km de su propia ruta (bajo el precio). El backend no manda el
+ * cambia es el recorrido, por eso cada una muestra en cuanto llega y los km de
+ * su propia ruta. El backend no manda el
  * auto de la categoria ni cuanto tarda el chofer en llegar. El peaje es el de
- * la ruta de esta tarifa y ya esta dentro del precio.
+ * la ruta de esta tarifa, ya esta dentro del precio y va debajo del nombre.
  */
 export function QuoteFareCard({ option, selected, stopsCount, onPress }: QuoteFareCardProps) {
   const arrival = `Llegás al destino en ${option.route.durationMinutes} min`;
@@ -46,36 +46,37 @@ export function QuoteFareCard({ option, selected, stopsCount, onPress }: QuoteFa
       <VisualGradient tone={selected ? 'electrum' : 'rhodium'} />
 
       <View className="flex-row items-center justify-between gap-3">
-        <View className="shrink gap-1">
-          <Typography variant="h3" tone="inverse" numberOfLines={1}>
-            {option.name}
-          </Typography>
-          <View className="flex-row items-center gap-1.5">
-            <Clock size={14} strokeWidth={2.25} color={colors.obsidian} />
-            <Typography variant="body" weight="semibold" tone="inverse" className="shrink">
-              {arrival}
-            </Typography>
-          </View>
-        </View>
-
-        <View className="items-end gap-1">
-          <Typography variant="h2" tone="inverse">
-            {option.formattedTotal}
-          </Typography>
-          <View className="flex-row items-center gap-1.5">
-            <Route size={14} strokeWidth={2.25} color={colors.obsidian} />
-            <Typography variant="body" weight="semibold" tone="inverse" numberOfLines={1}>
-              {[distance, stops].filter(Boolean).join(' · ')}
-            </Typography>
-          </View>
-        </View>
+        <Typography variant="h3" tone="inverse" numberOfLines={1} className="shrink">
+          {option.name}
+        </Typography>
+        <Typography variant="h2" tone="inverse">
+          {option.formattedTotal}
+        </Typography>
       </View>
 
       {tolls ? (
-        <Typography variant="caption" weight="semibold" tone="inverse" className="text-right">
-          {tolls}
-        </Typography>
+        <View className="flex-row items-center gap-1.5">
+          <Coins size={14} strokeWidth={2.25} color={colors.obsidian} />
+          <Typography variant="caption" weight="semibold" tone="inverse" className="shrink">
+            {tolls}
+          </Typography>
+        </View>
       ) : null}
+
+      <View className="flex-row items-center justify-between gap-3">
+        <View className="shrink flex-row items-center gap-1.5">
+          <Clock size={14} strokeWidth={2.25} color={colors.obsidian} />
+          <Typography variant="body" weight="semibold" tone="inverse" className="shrink">
+            {arrival}
+          </Typography>
+        </View>
+        <View className="flex-row items-center gap-1.5">
+          <Route size={14} strokeWidth={2.25} color={colors.obsidian} />
+          <Typography variant="body" weight="semibold" tone="inverse" numberOfLines={1}>
+            {[distance, stops].filter(Boolean).join(' · ')}
+          </Typography>
+        </View>
+      </View>
     </MotionPressable>
   );
 }
