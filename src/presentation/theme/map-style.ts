@@ -3,11 +3,11 @@ import type { MapStyleElement } from 'react-native-maps';
 import { colors } from './colors';
 
 /**
- * Estilo oscuro de Google Maps (Android): paleta de la marca y sin puntos de
+ * Estilo oscuro de Google Maps: paleta de la marca y sin puntos de
  * interes, transporte ni etiquetas de negocios. Los nombres de las calles se
  * ven (con el mismo tono que el resto de las etiquetas) para que el pasajero
- * se ubique. En iOS el mapa es Apple Maps y
- * el modo oscuro sale de `userInterfaceStyle`.
+ * se ubique. Cuando iOS cae en Apple Maps (ver `utils/map-provider.ts`) no se
+ * aplica: ahi el modo oscuro sale de `userInterfaceStyle`.
  *
  * Los tonos intermedios no son tokens de la app: solo existen dentro del mapa
  * para separar agua, calles y manzanas.

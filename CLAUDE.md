@@ -67,7 +67,8 @@ en un dispositivo. Las dependencias nativas se agregan **siempre** con `npx expo
   aparte); no hay proveedor de rutas para el chofer en movimiento (el backend no expone eso), así que
   `useDriverEta` siempre estima en línea recta. En Android, el Maps SDK usa la key de
   `EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY` vía `app.config.ts` (restringida por paquete + SHA-1); iOS
-  sigue con Apple Maps, sin key ni provider forzado.
+  usa Google con `EXPO_PUBLIC_GOOGLE_MAPS_IOS_KEY` (restringida por bundle id), solo en un build propio:
+  Expo Go para iOS no trae el SDK y cae en Apple Maps (`presentation/utils/map-provider.ts`).
 
 ## Cosas del backend que sorprenden
 

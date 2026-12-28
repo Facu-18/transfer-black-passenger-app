@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
-import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
+import { View } from 'react-native';
+import MapView from 'react-native-maps';
 
 import type { Coordinates } from '@/infrastructure/interfaces/places';
 import { nearbyDriverKey } from '@/presentation/hooks/useNearbyDrivers';
 import { darkMapStyle } from '@/presentation/theme/map-style';
 import { distanceMeters, trimRouteAhead } from '@/presentation/utils/geo';
+import { MAP_PROVIDER } from '@/presentation/utils/map-provider';
 
 import { DriverCarMarker } from './DriverCarMarker';
 import { RouteLine } from './RouteLine';
@@ -187,7 +188,7 @@ export function ActiveTripMap({
     <MapView
       ref={mapRef}
       style={{ flex: 1 }}
-      provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+      provider={MAP_PROVIDER}
       customMapStyle={darkMapStyle}
       userInterfaceStyle="dark"
       mapPadding={mapReady ? { top: topInset, right: 0, bottom: bottomInset, left: 0 } : undefined}
