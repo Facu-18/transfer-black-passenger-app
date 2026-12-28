@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
-import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
+import { View } from 'react-native';
+import MapView from 'react-native-maps';
 
 import type { Coordinates } from '@/infrastructure/interfaces/places';
 import { DriverCarMarker } from '@/presentation/components/DriverCarMarker';
@@ -9,6 +9,7 @@ import { StopMarkerBadge } from '@/presentation/components/StopMarkerBadge';
 import { ViewMarker } from '@/presentation/components/ViewMarker';
 import { nearbyDriverKey } from '@/presentation/hooks/useNearbyDrivers';
 import { darkMapStyle } from '@/presentation/theme/map-style';
+import { MAP_PROVIDER } from '@/presentation/utils/map-provider';
 import { routeFitKey } from '@/presentation/utils/route-fit-key';
 
 interface RoutePreviewMapProps {
@@ -87,7 +88,7 @@ export function RoutePreviewMap({
       // Fijo, asi no compite con el encuadre: sube el logo por encima de las esquinas del panel.
       mapPadding={{ top: 0, right: 0, bottom: SHEET_CORNER_RADIUS, left: 0 }}
       onLayout={(event) => setMapHeight(Math.round(event.nativeEvent.layout.height))}
-      provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+      provider={MAP_PROVIDER}
       customMapStyle={darkMapStyle}
       userInterfaceStyle="dark"
       onMapReady={() => setMapReady(true)}

@@ -10,8 +10,8 @@ import {
   UserPlus,
 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
+import { Image, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import MapView from 'react-native-maps';
 
 import type { Place } from '@/infrastructure/interfaces/places';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
@@ -34,6 +34,7 @@ import { getCorporateIneligibilityMessage } from '@/presentation/utils/corporate
 import { darkMapStyle } from '@/presentation/theme/map-style';
 import { appAlert } from '@/presentation/utils/app-alert';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
+import { MAP_PROVIDER } from '@/presentation/utils/map-provider';
 
 /** Centro de Córdoba: se muestra hasta tener la ubicación del usuario (o si no la comparte). */
 const DEFAULT_REGION = { latitude: -31.4201, longitude: -64.1888, latitudeDelta: 0.05, longitudeDelta: 0.05 };
@@ -168,7 +169,7 @@ export function HomeScreen() {
         <MapView
           ref={mapRef}
           style={{ flex: 1 }}
-          provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+          provider={MAP_PROVIDER}
           customMapStyle={darkMapStyle}
           userInterfaceStyle="dark"
           // Al volver a montarse (ver `isFocused`) arranca donde esta el pasajero, no en el centro de la ciudad.
