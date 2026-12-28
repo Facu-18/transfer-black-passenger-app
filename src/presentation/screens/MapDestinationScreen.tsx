@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { ArrowRight, ChevronLeft, Map, MapPin, RefreshCw } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, View } from 'react-native';
-import MapView, { PROVIDER_GOOGLE } from 'react-native-maps';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import MapView from 'react-native-maps';
 
 import { SecondaryButton } from '@/presentation/components/SecondaryButton';
 import { GlassSurface } from '@/presentation/components/GlassSurface';
@@ -12,6 +12,7 @@ import { useMapDestinationPicker } from '@/presentation/hooks/useMapDestinationP
 import { colors } from '@/presentation/theme/colors';
 import { darkMapStyle } from '@/presentation/theme/map-style';
 import { useSafeInsets } from '@/presentation/hooks/useSafeInsets';
+import { MAP_PROVIDER } from '@/presentation/utils/map-provider';
 
 const MAP_ZOOM = 16;
 const PIN_SIZE = 44;
@@ -42,7 +43,7 @@ export function MapDestinationScreen() {
     <View className="flex-1 bg-obsidian">
       <MapView
         style={{ flex: 1, marginBottom: cardHeight }}
-        provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
+        provider={MAP_PROVIDER}
         customMapStyle={darkMapStyle}
         userInterfaceStyle="dark"
         initialCamera={{ center: picker.initialCenter, zoom: MAP_ZOOM, heading: 0, pitch: 0 }}

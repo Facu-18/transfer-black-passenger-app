@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from 'expo';
 import { PermissionsAndroid, Platform } from 'react-native';
 
 import { colors } from '@/presentation/theme/colors';
@@ -8,7 +9,9 @@ import type { TripTrackingProps } from '@/presentation/utils/trip-tracking-conte
  * Live Activity en iOS (`expo-widgets`) y Live Update en Android
  * (`expo-live-updates`). Las dos librerias necesitan un build nativo; en Expo
  * Go no existen, asi que se cargan de forma perezosa y, si faltan, todo esto
- * queda en no-op en vez de romper la pantalla del viaje.
+ * queda en no-op en vez de romper la pantalla del viaje. En Expo Go ni se
+ * intenta: Metro reporta como fatal el error de un `require` perezoso aunque
+ * este dentro de un `try/catch`, y aparecia la pantalla roja al iniciar el viaje.
  */
 
 type LiveActivityFactory = typeof import('@/presentation/live-activity/TripTrackingActivity').default;
@@ -19,7 +22,7 @@ let iosFactory: LiveActivityFactory | null | undefined;
 let androidModule: LiveUpdatesModule | null | undefined;
 
 function getIosFactory(): LiveActivityFactory | null {
-  if (Platform.OS !== 'ios') return null;
+  if (Platform.OS !== 'ios' || isRunningInExpoGo()) return null;
   if (iosFactory !== undefined) return iosFactory;
 
   try {
@@ -32,7 +35,7 @@ function getIosFactory(): LiveActivityFactory | null {
 }
 
 function getAndroidModule(): LiveUpdatesModule | null {
-  if (Platform.OS !== 'android') return null;
+  if (Platform.OS !== 'android' || isRunningInExpoGo()) return null;
   if (androidModule !== undefined) return androidModule;
 
   try {

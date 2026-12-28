@@ -62,7 +62,8 @@ Expo solo expone al código las variables con prefijo `EXPO_PUBLIC_`, y las **es
 | Variable | Para qué |
 |---|---|
 | `EXPO_PUBLIC_API_URL` | URL base del backend, con `/api/v1` |
-| `EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY` | Key del Maps SDK for Android (ver "Mapa y ubicación" más abajo); queda en el bundle, por eso se restringe por paquete + SHA-1 en Google Cloud Console, no por dominio. Sin ella el mapa de Android funciona pero sin tiles de Google. iOS no la necesita: usa Apple Maps |
+| `EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY` | Key del Maps SDK for Android (ver "Mapa y ubicación" más abajo); queda en el bundle, por eso se restringe por paquete + SHA-1 en Google Cloud Console, no por dominio. Sin ella el mapa de Android funciona pero sin tiles de Google. |
+| `EXPO_PUBLIC_GOOGLE_MAPS_IOS_KEY` | Key del Maps SDK for iOS, restringida al bundle id `com.transferblack.passenger`. Se lee al hacer el build: sin ella, el build de iOS sale con Apple Maps |
 | `EXPO_PUBLIC_SENTRY_DSN` | DSN del proyecto de Sentry (ver "Monitoreo de errores" más abajo). Sin ella, Sentry queda desactivado |
 | `EXPO_PUBLIC_SENTRY_ENABLE_DEV` | `true` para activar Sentry en desarrollo (`__DEV__`) y poder probar el envío a mano; cualquier otro valor (o ausente) lo deja desactivado en desarrollo aunque haya DSN |
 | `EXPO_PUBLIC_TERMS_URL` | URL de los Términos de Servicio; sin ella se usa la de la landing (`www.transferblackcba.com/terminos`) |
@@ -209,7 +210,7 @@ Dentro de `(app)`, `(tabs)` tiene la barra inferior flotante: en Android, `Float
 
 ### Mapa y ubicación
 
-- `react-native-maps` con `PROVIDER_GOOGLE` en Android (estilo oscuro de `theme/map-style.ts`, sin puntos de interés) y Apple Maps en iOS (`userInterfaceStyle="dark"`, sin provider forzado). La key del Maps SDK for Android se configura en `android.config.googleMaps.apiKey`, que `app.config.ts` llena desde `EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY` (en Google Cloud Console, restringida al paquete `com.transferblack.passenger` + el SHA-1 de cada build). En Expo Go no se usa (va con el build de Expo Go, no con el de esta app); hace falta para un build nativo propio (`expo run:android`, EAS Build) o prebuild.
+- `react-native-maps` con Google Maps en las dos plataformas (estilo oscuro de `theme/map-style.ts`, sin puntos de interés). El provider sale de `presentation/utils/map-provider.ts`: en iOS, Expo Go no trae el SDK de Google, así que ahí (y en un build sin `EXPO_PUBLIC_GOOGLE_MAPS_IOS_KEY`) se ve Apple Maps. En iOS el SDK lo agrega el plugin de `react-native-maps` desde `app.config.ts`, que también recibe la key de Android porque si no la borra del manifest. La key del Maps SDK for Android se configura en `android.config.googleMaps.apiKey`, que `app.config.ts` llena desde `EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY` (en Google Cloud Console, restringida al paquete `com.transferblack.passenger` + el SHA-1 de cada build). En Expo Go no se usa (va con el build de Expo Go, no con el de esta app); hace falta para un build nativo propio (`expo run:android`, EAS Build) o prebuild.
 - `useLocationPermissions` pide el permiso en primer plano al montar el Home, toma la última posición conocida (centra rápido) y después la actual. Guarda `currentLocation` en `useTripStore` y la convierte en dirección (geocodificación inversa) para proponerla como origen. Sin permiso o sin señal, el chip del mapa permite reintentar o abrir Ajustes.
 - **Emulador de Android**: si Google Play Services está desactualizado, rechaza la firma de Expo Go (`GoogleCertificatesRslt: not allowed` en logcat) y el mapa queda sin tiles. En un teléfono con Play Services al día funciona.
 
