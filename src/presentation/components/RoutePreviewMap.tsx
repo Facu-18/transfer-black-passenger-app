@@ -112,12 +112,8 @@ export function RoutePreviewMap({
       showsCompass={false}
       toolbarEnabled={false}
     >
-      {points.length > 0 ? (
-        <RouteLine coordinates={points} />
-      ) : (
-        // Sin ruta cotizada todavia: el orden del recorrido en linea punteada.
-        <RouteLine coordinates={[origin, ...stops, destination]} dashed />
-      )}
+      {/* Mientras llega la cotizacion van solo los marcadores: una recta entre ellos no es el recorrido. */}
+      {points.length > 1 ? <RouteLine coordinates={points} /> : null}
 
       {/* Partida con halo: se distingue de las paradas numeradas. */}
       <ViewMarker coordinate={origin} anchor={{ x: 0.5, y: 0.5 }}>
