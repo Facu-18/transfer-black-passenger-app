@@ -25,10 +25,16 @@ function pathMeters(points: Coordinates[]): number {
   return total;
 }
 
-/** Ultimo recurso, sin ruta del backend: linea recta con un factor de desvio. */
+/** Misma referencia siempre: el mapa reencuadra cuando cambian los puntos. */
+const NO_POINTS: Coordinates[] = [];
+
+/**
+ * Ultimo recurso, sin ruta del backend: distancia en linea recta con un factor de
+ * desvio. Sin puntos, porque solo sirve para estimar: esa recta no se dibuja.
+ */
 function straightLine(from: Coordinates, to: Coordinates): DrivingRoute {
   const meters = distanceMeters(from, to) * DETOUR_FACTOR;
-  return { points: [from, to], distanceMeters: meters, durationSeconds: meters / FALLBACK_SPEED_METERS_PER_SECOND };
+  return { points: NO_POINTS, distanceMeters: meters, durationSeconds: meters / FALLBACK_SPEED_METERS_PER_SECOND };
 }
 
 /**
@@ -54,7 +60,8 @@ function remainingOf(route: DrivingRoute, from: Coordinates, progress: { current
  * - Si no: la ruta real del chofer que calcula el backend
  *   (`GET /rides/{tripId}/driver-route`), pedida al llegar la primera
  *   posicion, al cambiar el destino y despues cada 30 s.
- * - Si el backend no la da (sin red, backend viejo): linea recta estimada.
+ * - Si el backend no la da (sin red, backend viejo): minutos y distancia estimados
+ *   en linea recta, sin trazado en el mapa.
  */
 export function useDriverEta(
   tripId: string | null,
@@ -120,7 +127,7 @@ export function useDriverEta(
         setRoute(remainingOf(fresh, driver, routeProgress));
       })
       .catch(() => {
-        // Sin ruta del backend queda la linea recta; se reintenta en el proximo turno.
+        // Sin ruta del backend queda la estimacion; se reintenta en el proximo turno.
       })
       .finally(() => {
         fetching.current = false;
