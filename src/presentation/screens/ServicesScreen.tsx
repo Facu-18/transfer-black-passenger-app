@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowRight, ArrowUpRight, Building2, CalendarCheck, Phone, type LucideIcon } from 'lucide-react-native';
+import { ArrowRight, ArrowUpRight, Building2, CalendarCheck, type LucideIcon } from 'lucide-react-native';
 import { Fragment } from 'react';
 import { Image, type ImageSourcePropType, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -95,8 +95,9 @@ function ServiceRow({ service, onPress }: { service: WhatsAppService; onPress: (
 
 /**
  * Pestaña Servicios (Figma 05 · Servicios): el viaje privado que se pide en la
- * app, reserva y empresas, los servicios que se coordinan por WhatsApp y el
- * acceso a Emergencias (05.1).
+ * app como banner de encabezado (igual que Beneficios e Historial), reserva y
+ * empresas, y los servicios que se coordinan por WhatsApp. A Emergencias (05.1)
+ * se entra por "Otros".
  */
 export function ServicesScreen() {
   const insets = useSafeInsets();
@@ -117,31 +118,14 @@ export function ServicesScreen() {
       <View className="bg-obsidian" style={{ height: insets.top }} />
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: TAB_BAR_SPACE + insets.bottom }}
+        contentContainerStyle={{ paddingBottom: TAB_BAR_SPACE + insets.bottom }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="flex-row items-center justify-between px-5">
-          <Typography variant="h2" accessibilityRole="header">
-            Servicios
-          </Typography>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Emergencias"
-            onPress={openEmergencies}
-            className="min-h-11 flex-row items-center gap-2.5 rounded-full bg-danger/15 px-4 active:opacity-80"
-          >
-            <Phone size={17} color={colors.danger} />
-            <Typography variant="caption" weight="semibold" tone="danger">
-              Emergencias
-            </Typography>
-          </Pressable>
-        </View>
-
         <MotionPressable
           accessibilityRole="button"
           accessibilityLabel="Viaje privado. Pedir viaje"
           onPress={startPrivateTrip}
-          className="mt-3.5 justify-center overflow-hidden px-5"
+          className="justify-center overflow-hidden px-5"
           style={{ height: HERO_HEIGHT }}
         >
           <Image
