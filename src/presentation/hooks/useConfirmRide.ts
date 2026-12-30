@@ -6,12 +6,12 @@ import { ApiRequestError } from '@/core/api/api-request-error';
 import { newIdempotencyKey } from '@/core/api/idempotency';
 import type { FareOption, RideQuote } from '@/infrastructure/interfaces/trips';
 import { invalidateCorporateEligibility, useCorporateEligibility } from '@/presentation/hooks/useCorporateEligibility';
+import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { useTripStore } from '@/presentation/store/useTripStore';
 import { getApiErrorMessage } from '@/presentation/utils/api-error-message';
 import { getCorporateErrorMessage } from '@/presentation/utils/corporate-error-message';
 import { exceedsCompanyBalance } from '@/presentation/utils/corporate-eligibility-copy';
 import { handleExpiredSession } from '@/presentation/utils/expired-session';
-import { handleIncompleteProfile } from '@/presentation/utils/incomplete-profile';
 import { openCheckout } from '@/presentation/utils/open-checkout';
 import { appAlert } from '@/presentation/utils/app-alert';
 import { NO_CASH_DRIVERS_MESSAGE, NO_CASH_DRIVERS_TITLE, shouldSuggestMercadoPago } from '@/presentation/utils/driver-availability';
@@ -142,7 +142,8 @@ export function useConfirmRide({ quote, selectedFare, onQuoteExpired }: UseConfi
         }
 
         if (error.code === 'PROFILE_INCOMPLETE') {
-          handleIncompleteProfile();
+          // La ruta muestra el formulario en este mismo lugar (`RequireCompleteProfile`).
+          useAuthStore.getState().markProfileIncomplete();
           return;
         }
 
