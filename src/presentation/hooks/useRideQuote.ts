@@ -6,11 +6,11 @@ import type { Place } from '@/infrastructure/interfaces/places';
 import type { FareOption, RideQuote } from '@/infrastructure/interfaces/trips';
 import { DEFAULT_RATE_LIMIT_SECONDS, isRateLimitError, useRateLimitCooldown } from '@/presentation/hooks/useRateLimitCooldown';
 import { useToast } from '@/presentation/hooks/useToast';
+import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { useTripStore } from '@/presentation/store/useTripStore';
 import { getApiErrorMessage } from '@/presentation/utils/api-error-message';
 import { pickFareCode } from '@/presentation/utils/default-fare';
 import { handleExpiredSession } from '@/presentation/utils/expired-session';
-import { handleIncompleteProfile } from '@/presentation/utils/incomplete-profile';
 
 /**
  * Espera antes de recotizar cuando cambian origen o destino. Evita una solicitud
@@ -107,7 +107,8 @@ export function useRideQuote() {
       }
 
       if (reason instanceof ApiRequestError && reason.code === 'PROFILE_INCOMPLETE') {
-        handleIncompleteProfile();
+        // La ruta muestra el formulario en este mismo lugar (`RequireCompleteProfile`).
+        useAuthStore.getState().markProfileIncomplete();
         return;
       }
 

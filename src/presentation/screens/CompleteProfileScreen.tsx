@@ -4,7 +4,6 @@ import { ChevronLeft, FileText, Info, MapPin, User } from 'lucide-react-native';
 import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 
-import type { AuthUser } from '@/infrastructure/interfaces/auth';
 import { AccountEmailCard } from '@/presentation/components/AccountEmailCard';
 import { AccountPhoneSection } from '@/presentation/components/AccountPhoneSection';
 import { BirthDateField } from '@/presentation/components/BirthDateField';
@@ -33,11 +32,6 @@ interface CompleteProfileScreenProps {
   footer?: ReactNode;
   /** Explica por que se interrumpio el pedido de viaje para pedir estos datos. */
   reason?: string;
-  /**
-   * Se llama despues de guardar bien o de verificar el correo, con el perfil
-   * actualizado: el pedido de viaje se retoma solo si `profileComplete`.
-   */
-  onSaved?: (user: AuthUser) => void;
   /** Salir sin guardar. Por defecto vuelve a la pantalla anterior. */
   onBack?: () => void;
 }
@@ -50,12 +44,12 @@ function goBackDefault() {
   }
 }
 
-export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBackDefault }: CompleteProfileScreenProps) {
+export function CompleteProfileScreen({ footer, reason, onBack = goBackDefault }: CompleteProfileScreenProps) {
   const profileComplete = useAuthStore((state) => state.user?.profileComplete ?? false);
   // Correo o celular verificado: cualquiera de los dos habilita pedir viajes.
   const identityVerified = useAuthStore((state) => (state.user?.emailVerified || state.user?.phoneVerified) ?? false);
   const phoneVerified = useAuthStore((state) => state.user?.phoneVerified ?? false);
-  const { form, submit, wasSaved } = useCompleteProfileForm({ onSaved });
+  const { form, submit, wasSaved } = useCompleteProfileForm();
   const { control, formState: { errors, isSubmitting } } = form;
   const typedPhone = form.watch('phone');
   const savedGender = useAuthStore((state) => state.user?.gender ?? null);
@@ -110,7 +104,7 @@ export function CompleteProfileScreen({ footer, reason, onSaved, onBack = goBack
       ) : null}
 
       {/* Para pedir un viaje hace falta el correo o el celular verificado; el correo sirve igual para recibos. */}
-      <AccountEmailCard onVerified={(user) => onSaved?.(user)} />
+      <AccountEmailCard />
 
       <GlassSurface className="gap-4 rounded-2xl p-5">
         <Controller control={control} name="firstName" render={({ field: { onChange, onBlur, value } }) => (
