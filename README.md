@@ -190,7 +190,6 @@ Expo Router con rutas en `src/app/` (`package.json` → `"main": "expo-router/en
 | `/emergencies` | `(app)/emergencies.tsx` | "Emergencias" (Figma 05.1): 911, 107 y el contacto de Transfer Black, con llamada directa |
 | `/activity` | `(app)/(tabs)/activity.tsx` | "Viajes": historial paginado, con filtros |
 | `/account` | `(app)/(tabs)/account.tsx` | Provisoria; con el perfil completo muestra un resumen de solo lectura con "Modificar datos", notificaciones, legales, "Eliminar mi cuenta" y permite cerrar sesión |
-| `/complete-profile` | `(app)/complete-profile.tsx` | A donde manda el guard de perfil incompleto al pedir un viaje; mismo formulario que `/account`, con el aviso de por qué y vuelta al pedido en curso al guardar |
 | `/delete-account` | `(app)/delete-account.tsx` | "Eliminar mi cuenta": explica las consecuencias y pide la contraseña (o un código por SMS) para confirmar |
 | `/search` | `(app)/search.tsx` | "Planifica tu viaje" |
 | `/guest` | `(app)/guest.tsx` | "Pasajero invitado": carga los datos de un tercero para viajar en su nombre |
@@ -500,7 +499,7 @@ El flujo (pedir, validar, reenviar, cambiar número) vive en `useSmsCode` y la v
 ### Una cuenta por persona: correo y celular
 
 - **Entrar a la app** pide el correo **o** el celular verificado (`hasVerifiedIdentity`, en los dos layouts). Quien entró con el celular usa la app sin correo.
-- **Pedir un viaje** pide el **correo verificado, siempre**: el backend lo incluye en `profile_complete` (y responde `PROFILE_INCOMPLETE` con `missing_fields` `email` / `email_verified`). El guard de `(app)/_layout.tsx` lleva a `/complete-profile`, donde `AccountEmailCard` carga el correo (`POST /users/me/email`) y confirma el PIN (`POST /auth/verify-email`). Con el perfil completo vuelve al pedido; si falta algo, se queda ahí.
+- **Pedir un viaje** pide el **correo verificado, siempre**: el backend lo incluye en `profile_complete` (y responde `PROFILE_INCOMPLETE` con `missing_fields` `email` / `email_verified`). `/search`, `/guest` y `/pricing` están envueltas en `RequireCompleteProfile`, que muestra `CompleteProfileScreen` en el mismo lugar, sin redirigir (hacerlo desde el layout desmontaba la navegación y en iOS titilaba); ahí `AccountEmailCard` carga el correo (`POST /users/me/email`) y confirma el PIN (`POST /auth/verify-email`). Con el perfil completo aparece la pantalla pedida; si falta algo, se queda ahí.
 - **Celular de la cuenta** (`AccountPhoneSection`): sin verificar se edita como siempre y se puede verificar por SMS (opcional, `POST /users/me/phone/send|verify`). Verificado, el campo queda fijo: el backend rechaza cambiarlo por `PATCH /users/me` (`PHONE_CHANGE_REQUIRES_VERIFICATION`) y "Cambiar celular" confirma el nuevo por SMS.
 - **No se fusionan cuentas:** un correo de otra cuenta responde `EMAIL_ALREADY_EXISTS` ("ingresá con tu mail y contraseña") y un celular verificado en otra, `PHONE_ALREADY_REGISTERED` ("ingresá con tu celular").
 
@@ -544,8 +543,8 @@ El correo trae un PIN de 6 dígitos. `POST /auth/verify-email` con `{ "token": "
   "Verificar por SMS". Tocar una fila abre su editor (`ProfileFieldEditor`,
   pantalla que sube desde abajo) y guarda **solo ese dato** (`PATCH /users/me` es parcial). El celular verificado
   no se edita: se cambia verificando el nuevo por SMS. El formulario completo (`CompleteProfileScreen`) queda solo
-  para `/complete-profile`, cuando faltan datos para pedir el primer viaje.
-- **Género**: el registro no lo pide; se elige en Datos personales (o en `/complete-profile`). En los dos lugares
+  para `RequireCompleteProfile`, cuando faltan datos para pedir el primer viaje.
+- **Género**: el registro no lo pide; se elige en Datos personales (o en el formulario que aparece al pedir un viaje). En los dos lugares
   hay un aviso fijo (declarar un género falso puede llevar a la suspensión de la cuenta u otras consecuencias,
   como dicen los Términos) y, si se cambia un género ya cargado, guardar pide confirmación con el mismo texto.
 - **PIN de abordaje** (`/boarding-pin`): como en Uber, es **fijo por cuenta**. Se activa con

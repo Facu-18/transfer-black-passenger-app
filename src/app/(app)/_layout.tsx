@@ -1,4 +1,4 @@
-import { Redirect, Stack, usePathname } from 'expo-router';
+import { Redirect, Stack } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 
 import { useCurrentUser } from '@/presentation/hooks/useCurrentUser';
@@ -8,20 +8,15 @@ import { useAuthStore } from '@/presentation/store/useAuthStore';
 import { colors } from '@/presentation/theme/colors';
 import { hasVerifiedIdentity } from '@/presentation/utils/account-access';
 
-const PROFILE_REQUIRED_ROUTES = new Set(['/search', '/guest', '/pricing']);
-
-/** Clave corta del pedido interrumpido, para volver ahi despues de completar el perfil. */
-const RETURN_KEY_BY_ROUTE: Record<string, string> = { '/search': 'search', '/guest': 'guest', '/pricing': 'pricing' };
-
 /**
  * Zona privada: solo con sesion y el correo o el celular verificado (ver
  * `hasVerifiedIdentity`). Sin sesion vuelve al login; sin ninguno de los dos,
- * a la pantalla del PIN del correo.
+ * a la pantalla del PIN del correo. Los datos incompletos no se miran aca: solo
+ * frenan un pedido de viaje, en esas rutas (`RequireCompleteProfile`).
  */
 export default function AppLayout() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const verified = useAuthStore((state) => hasVerifiedIdentity(state.user));
-  const pathname = usePathname();
   const { user, isLoading } = useCurrentUser(isAuthenticated && verified);
   usePushNotificationRegistration(isAuthenticated && verified);
   // Solo con el perfil cargado: antes, la zona privada todavia puede redirigir al login.
@@ -47,13 +42,6 @@ export default function AppLayout() {
     return <Redirect href="/login" />;
   }
 
-  // El perfil incompleto no bloquea la app: solo frena las rutas que inician
-  // una solicitud, y lleva al formulario, con el aviso de por que y la vuelta
-  // al pedido en curso cuando se guarda.
-  if (!user.profileComplete && PROFILE_REQUIRED_ROUTES.has(pathname)) {
-    return <Redirect href={{ pathname: '/complete-profile', params: { returnTo: RETURN_KEY_BY_ROUTE[pathname] } }} />;
-  }
-
   return (
     <Stack
       screenOptions={{
@@ -66,8 +54,6 @@ export default function AppLayout() {
       }}
     >
       <Stack.Screen name="(tabs)" />
-      {/* Perfil incompleto al pedir un viaje: ver el guard arriba. */}
-      <Stack.Screen name="complete-profile" />
       {/* "Mi cuenta" → "Eliminar mi cuenta": explica las consecuencias y pide la contraseña. */}
       <Stack.Screen name="delete-account" />
       {/* Desde "Mi cuenta": notificaciones, legales, eliminar la cuenta y cerrar sesion. */}
